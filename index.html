@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 358</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 359</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 358</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 359</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2260,7 +2260,7 @@ function policyDocHTML(mode,opts){
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   var tiers=(mode==="session")?SQ_TIERS:GQ_TIERS;
   var head=function(t){return "<div style='font-weight:700;color:#20302b;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px'>"+t+"</div>";};
-  var box=function(inner){return "<div style='font-size:11px;color:#5a6b62;background:#fafcfb;border:1px solid #e6efe9;border-radius:10px;padding:11px 14px;line-height:1.7;margin-bottom:12px'>"+inner+"</div>";};
+  var box=function(inner){return "<div class='pol-box' style='font-size:11px;color:#5a6b62;background:#fafcfb;border:1px solid #e6efe9;border-radius:10px;padding:11px 14px;line-height:1.7;margin-bottom:12px'>"+inner+"</div>";};
   var lines=function(arr){return (arr||[]).filter(function(x){return String(x).trim();}).map(function(b){return "• "+esc(b);}).join("<br>");};
   var html="";
   if(P.includes&&!opts.noIncludes)html+="<div style='font-size:12px;color:#5a6b62;margin-bottom:14px'><span style='font-weight:700;color:#20302b;font-size:11px;text-transform:uppercase;letter-spacing:.06em'>Includes</span><br>"+esc(P.includes)+"</div>";
@@ -7807,9 +7807,22 @@ function printQuotation() {
         body.inv-print #quotationBody,body.inv-print #quotationBody *{font-size:13.5px !important}
         body.inv-print #quotationBody .doc-title{font-size:15px !important}
         body.inv-print #quotationBody .pay-amt{font-size:28px !important}
-        body.inv-print #quotationBody img{max-height:96px !important;margin-bottom:2px !important}
+        body.inv-print #invPage1 img{max-height:96px !important;margin-bottom:2px !important}
         body.inv-print #quotationBody .itbl td,body.inv-print #quotationBody .itbl th{padding:6px 10px !important}
-        body.inv-print #quotationBody .pay-opts{flex-direction:row !important;align-items:stretch}body.inv-print #quotationBody .pay-opt{flex:1 1 0;min-width:0}
+        /* page 2: bank cards side by side, QR at a readable size, pay options in a row */
+        body.inv-print .pay-cards{display:flex;gap:12px;align-items:flex-start}
+        body.inv-print .pay-cards>table{flex:1 1 0;min-width:0;margin-bottom:10px !important}
+        body.inv-print .pay-cards td{padding:4px 10px !important;overflow-wrap:anywhere}body.inv-print .pay-cards td:first-child{width:112px !important;white-space:normal !important}
+        body.inv-print .pay-online-body{padding:10px 14px !important;gap:16px !important;align-items:flex-start !important}
+        body.inv-print .pay-online>div:first-child{padding:8px 16px !important}
+        body.inv-print .pay-online img{width:168px !important;height:168px !important;padding:6px !important}
+        body.inv-print #quotationBody .pay-opts{flex-direction:row !important;align-items:stretch;gap:8px !important;margin-bottom:8px !important}body.inv-print #quotationBody .pay-opt{flex:1 1 0;min-width:0;padding:8px 10px !important}
+        body.inv-print #quotationBody .pay-amt{font-size:21px !important}
+        body.inv-print #invPage2 .doc-title{margin-bottom:6px !important}
+        body.inv-print .pol-box,body.inv-print #invPage2 table{break-inside:avoid;page-break-inside:avoid}
+        body.inv-print .pol-box{line-height:1.4 !important;padding:7px 12px !important;margin-bottom:7px !important}
+        body.inv-print #invPage2 table td,body.inv-print #invPage2 table th{padding-top:4px !important;padding-bottom:4px !important}
+        body.inv-print .pay-online{margin-bottom:10px !important}body.inv-print .pay-cards>table{margin-bottom:8px !important}
         body.inv-print #invPage2{padding-top:6px}
         @media print{
           @page{size:A4 portrait;margin:8mm 10mm}
@@ -7853,7 +7866,8 @@ function printQuotation() {
           var d=printWindow.document,p1=d.createElement('div'),p2=d.createElement('div');p1.id='invPage1';p2.id='invPage2';
           var after=false;Array.prototype.slice.call(el.childNodes).forEach(function(n){if(after)p2.appendChild(n);else{p1.appendChild(n);if(n===top)after=true;}});
           el.appendChild(p1);el.appendChild(p2);
-          [p1,p2].forEach(function(part){var zz=Math.min(px(274)/Math.max(1,part.scrollHeight),1);part.style.zoom=zz;});
+          p1.style.zoom=Math.min(px(274)/Math.max(1,p1.scrollHeight),1);
+          p2.style.zoom=Math.max(0.78,Math.min(px(274)/Math.max(1,p2.scrollHeight),1));
         }else{
           var z=isInv?1:Math.min(px(276)/el.scrollHeight, 1);
           el.style.zoom=z;
@@ -9322,7 +9336,7 @@ function payNowHTML(amount,ref,acc,amountLabel,amounts){
   acc=acc||"both";
   var cards=acc==="none"?"":((acc==="in"?c.inCard:(acc==="x"?c.xCard:c.inCard+c.xCard))||(c.inCard||c.xCard));
   return "<div style='margin-bottom:16px'><div class='doc-title' style='font-weight:700;font-size:13px;color:#15563c;margin-bottom:10px'>Payment details"+(amount>0?" · amount payable "+fmt(amount):"")+"</div>"+
-    cards+c.online+"</div>";
+    (cards?"<div class='pay-cards'>"+cards+"</div>":"")+c.online+"</div>";
 }
 function payNowHTML_legacy(amount){
   if(!payCfg.upi&&!payCfg.payPage)return "";
