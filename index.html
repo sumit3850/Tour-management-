@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 355</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 356</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 355</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 356</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -9118,7 +9118,7 @@ function setQuoteStatus(id,val){
   r.status=val;audit("quotation",val.toLowerCase(),r.qid+" · "+(r.tour||""));
   var note="";
   if(val==="Sent")leadSync(r.guest,"Proposal");
-  if(val==="Accepted"){var b=bookingFromQuote(r);note=b?"Booking "+(b.fromQuote===r.id&&b.notes&&/From quotation/.test(b.notes)?"created":"updated")+" for "+b.guest+" · total "+fmt(b.totalOverride||0)+(b.lastPendingDate?" · due "+dDash(b.lastPendingDate):"")+".":"";}
+  if(val==="Accepted"){var _tn=(tours||[]).length;var b=bookingFromQuote(r);var _t=r.tourRef?(tours||[]).find(function(x){return x.id===r.tourRef;}):null;note=((tours||[]).length>_tn&&_t?"Tour "+tourCode(_t)+" · "+(_t.name||"")+" added to the Tours board.\n":"")+(b?"Booking "+(b.fromQuote===r.id&&b.notes&&/From quotation/.test(b.notes)?"created":"updated")+" for "+b.guest+" · total "+fmt(b.totalOverride||0)+(b.lastPendingDate?" · due "+dDash(b.lastPendingDate):"")+".":"");if((tours||[]).length>_tn){if(typeof renderTours==="function")renderTours();if(typeof renderCalendar==="function")renderCalendar();}}
   persistData();renderSavedQuotes();if(typeof renderAcceptedQuotes==="function")renderAcceptedQuotes();
   if(typeof renderBookings==="function")renderBookings();if(typeof refreshDashboardIfActive==="function")refreshDashboardIfActive();if(typeof updateNotifBadge==="function")updateNotifBadge();
   if(note)alert(note);
@@ -9338,7 +9338,9 @@ function generateInvoice(src){
   var _ds=fromInv?((document.getElementById("inv_start")||{}).value||""):"";
   var _de=fromInv?((document.getElementById("inv_end")||{}).value||""):"";
   var _fts=fromInv?document.getElementById("invFromTour"):null;
-  var linkTour=(_fts&&_fts.value?(tours||[]).find(function(x){return x.id===_fts.value;}):null)||(tours||[]).find(function(x){return tourCode(x)===sel.key;});
+  /* only the tour picked in the form links the invoice — a rate-card key such as "T1"
+     is not a Tour ID, so a typed-in tour never borrows another tour's dates */
+  var linkTour=(_fts&&_fts.value)?(tours||[]).find(function(x){return x.id===_fts.value;})||null:null;
   var startD=_ds?dmy(new Date(_ds+"T00:00:00")):(linkTour?dmy(new Date(linkTour.start+"T00:00:00")):"");
   var endD=_de?dmy(new Date(_de+"T00:00:00")):(linkTour?dmy(new Date(linkTour.end+"T00:00:00")):"");
   /* Line items as data so rows can be edited / deleted with live totals. */
@@ -9358,7 +9360,7 @@ function generateInvoice(src){
   var qt=0; /* the quoted total is on the tour line itself now */
   _curInvoice={invid:vid,tour:tourName,title:tourName,clientType:clientType,client:JSON.parse(JSON.stringify(qClient)),date:today,nights:nights,
     tourCode:(linkTour?tourCode(linkTour):""),tourRef:(linkTour?linkTour.id:""),
-    startDate:startD,endDate:endD,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
+    startDate:startD,endDate:endD,startISO:_isoS,endISO:_isoE,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
     gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?invAccFromTicks():"",
     dueDate:(fromInv&&gv("inv_due"))||autoDueFor(isSess,_isoS)||invDueFromTour(linkTour)};
   invGstCfg(_curInvoice);
@@ -9400,10 +9402,11 @@ function leadSync(name,stage,email,phone){
 function bookingFromQuote(r){
   if(!r)return null;
   var name=String(r.guest||"").trim();if(!name)return null;
-  var t=r.tourRef?(tours||[]).find(function(x){return x.id===r.tourRef;}):null;
-  var c=(typeof findCustomer==="function")?findCustomer(name,"",""):null;
   var grand=parseFloat(r.grand)||parseFloat(r.total)||0;
   var pax=parseInt(r.pax||r.participants,10)||1;
+  var t=ensureTourForDoc({tourRef:r.tourRef,name:r.tour||r.title,startISO:r.startISO||r.departure,endISO:r.endISO||r.endDate,isSess:(r.kind==="session"||r.invMode==="session"),pax:pax,grand:grand,paid:0,due:r.dueDate,docLabel:"quotation "+(r.qid||"")});
+  if(t){r.tourRef=t.id;r.tourCode=tourCode(t);delete t._createdByDoc;}
+  var c=(typeof findCustomer==="function")?findCustomer(name,"",""):null;
   var existing=(bookings||[]).find(function(b){return b.fromQuote===r.id;})||
     (bookings||[]).find(function(b){return b.status!=="Cancelled"&&String(b.guest||"").toLowerCase()===name.toLowerCase()&&(t?b.tour===t.id:(b.customTour||"")===(r.tour||""));});
   if(!existing){
@@ -9415,6 +9418,9 @@ function bookingFromQuote(r){
     bookings.unshift(existing);
     audit("booking","created",name+" · from quotation "+(r.qid||""));
   }
+  if(t&&!t.pocId){t.pocId=existing.id;t.updatedAt=new Date().toISOString();}
+  if(t&&!(parseFloat(t.tourCost)>0)&&grand>0)t.tourCost=grand;
+  if(t&&r.dueDate&&!t.due)t.due=r.dueDate;
   existing.fromQuote=r.id;
   if(grand>0)existing.totalOverride=grand;
   if(!existing.lastPendingDate)existing.lastPendingDate=r.dueDate||"";
@@ -9422,6 +9428,66 @@ function bookingFromQuote(r){
   leadSync(name,"Confirmed",existing.email,existing.phone);
   if(typeof pushBooking==="function")pushBooking(existing);
   return existing;
+}
+/* DD-MM-YYYY (or DD/MM/YYYY) → YYYY-MM-DD; ISO passes through. */
+function dmyToISO(s){s=String(s||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;var m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);return m?m[3]+"-"+pad2(+m[1])+"-"+pad2(+m[2]):"";}
+/* A saved invoice or an accepted quotation must have a tour on the Tours board:
+   the one it was made from, else one with the same name and start date, else a
+   new tour built from the document (name, dates, type, group size, cost, due). */
+function ensureTourForDoc(o){
+  var t=o.tourRef?(tours||[]).find(function(x){return x.id===o.tourRef;}):null;
+  if(t)return t;
+  var name=String(o.name||"").trim(),st=dmyToISO(o.startISO),en=dmyToISO(o.endISO)||st;
+  if(!name||!st)return null;
+  t=(tours||[]).find(function(x){return !x.archived&&String(x.name||"").trim().toLowerCase()===name.toLowerCase()&&tourDates(x).start===st;});
+  if(t)return t;
+  var isSess=!!o.isSess,pax=Math.max(1,parseInt(o.pax,10)||1);
+  var sd=isSess?(en&&en!==st?[st,en]:[st]):undefined;
+  t={id:"T"+Date.now()+Math.floor(Math.random()*100),name:name,tourType:isSess?"session":"group",sessionDates:sd,activity:(catalog.activities||[])[0]||"Birding tour",
+    cat:Object.keys(CATS||{})[0]||"",start:st,end:en,cap:pax,status:"open",pickup:"—",startLoc:"—",stay:"—",
+    tourCost:Math.max(0,parseFloat(o.grand)||0),tourDeposit:Math.max(0,parseFloat(o.paid)||0),due:o.due||autoDueFor(isSess,st)||"",species:"",
+    notes:"Created from "+(o.docLabel||"a document"),updatedAt:new Date().toISOString()};
+  tours.push(t);tourCode(t);
+  audit("tour","created",tourCode(t)+" · "+name+" · from "+(o.docLabel||"document"));
+  if(typeof opFromTour==="function")opFromTour(t);
+  t._createdByDoc=true;
+  return t;
+}
+/* The guest on a document gets a booking on that tour (unless one is there already). */
+function ensureBookingForDoc(t,o){
+  var name=String(o.guest||"").trim();if(!t||!name)return null;
+  var b=(bookings||[]).find(function(x){return x.tour===t.id&&x.status!=="Cancelled"&&String(x.guest||"").toLowerCase().trim()===name.toLowerCase();});
+  if(b)return b;
+  var c=(typeof findCustomer==="function")?findCustomer(name,"",""):null;
+  var pax=Math.max(1,parseInt(o.pax,10)||1),ds=tourDates(t);
+  b={id:"B"+Date.now()+Math.floor(Math.random()*100),bookingDate:dShort(new Date()),tour:t.id,customTour:"",guest:name,members:"",party:pax,
+    country:(c&&c.country)||(/foreign/i.test(o.clientType||"")?"—":"India"),email:(c&&(c.email||(c.details||{}).email))||"",phone:(c&&(c.phone||(c.details||{}).phone))||"",
+    status:"Confirmed",pay:"Deposit",deposit:Math.max(0,parseFloat(o.paid)||0),notes:"From "+(o.docLabel||"document"),start:ds.start,end:ds.end,
+    lastPendingDate:o.due||t.due||autoDueFor(t.tourType==="session",ds.start)||""};
+  if(parseFloat(o.grand)>0)b.totalOverride=parseFloat(o.grand);
+  bookings.unshift(b);
+  if(!t.pocId){t.pocId=b.id;t.updatedAt=new Date().toISOString();}
+  audit("booking","created",name+" · "+tourCode(t)+" · from "+(o.docLabel||"document"));
+  if(typeof ensureCustomer==="function")ensureCustomer(name,{country:b.country,email:b.email,phone:b.phone});
+  leadSync(name,"Confirmed",b.email,b.phone);
+  if(typeof pushBooking==="function")pushBooking(b);
+  b._createdByDoc=true;
+  return b;
+}
+/* Saving an invoice: tour + booking exist, the invoice points at them, both carry the figures. */
+function invEnsureTourBooking(inv){
+  if(!inv)return {};
+  var t=ensureTourForDoc({tourRef:inv.tourRef,name:inv.title||inv.tour,startISO:inv.startISO||inv.startDate,endISO:inv.endISO||inv.endDate,isSess:inv.isSess,pax:inv.participants,
+    grand:inv.grandTotal||inv.total,paid:inv.paid,due:inv.dueDate,docLabel:"invoice "+(inv.invid||"")});
+  var out={tour:t,newTour:!!(t&&t._createdByDoc)};if(t)delete t._createdByDoc;
+  if(!t)return out;
+  inv.tourRef=t.id;inv.tourCode=tourCode(t);
+  var b=ensureBookingForDoc(t,{guest:(inv.client||{}).name,pax:inv.participants,clientType:inv.clientType,grand:inv.grandTotal||inv.total,paid:inv.paid,due:inv.dueDate,docLabel:"invoice "+(inv.invid||"")});
+  out.booking=b;out.newBooking=!!(b&&b._createdByDoc);if(b)delete b._createdByDoc;
+  if(b){b.totalOverride=inv.grandTotal||inv.total||b.totalOverride;if(inv.dueDate)b.lastPendingDate=inv.dueDate;var pend=Math.max(0,(inv.grandTotal||inv.total||0)-(b.deposit||0));b.pay=pend<=0&&(b.deposit||0)>0?"Paid":((b.deposit||0)>0?"Deposit":"Balance due");}
+  if(inv.dueDate&&!t.due)t.due=inv.dueDate;
+  if(!(parseFloat(t.tourCost)>0)&&(inv.grandTotal||inv.total)>0)t.tourCost=inv.grandTotal||inv.total;
+  return out;
 }
 function invLinkedBooking(inv){
   var name=String(((inv||{}).client||{}).name||"").toLowerCase().trim();
@@ -9442,7 +9508,9 @@ function invApplyToBooking(inv){
   b.pay=pend<=0?"Paid":(b.deposit>0?"Deposit":"Balance due");
   if(b.status==="Pending")b.status="Confirmed";
   var t=(tours||[]).find(function(x){return x.id===b.tour;});
-  if(t){if(inv.dueDate)t.due=inv.dueDate;if(pend<=0&&t.tourCost>0&&!(t.tourDeposit>=t.tourCost))t.tourDeposit=t.tourCost;}
+  if(t){if(inv.dueDate)t.due=inv.dueDate;if(!(parseFloat(t.tourCost)>0)&&inv.grandTotal>0)t.tourCost=inv.grandTotal;
+    if(t.pocId===b.id&&t.tourCost>0)t.tourDeposit=Math.min(t.tourCost,Math.max(parseFloat(t.tourDeposit)||0,b.deposit));
+    if(pend<=0&&t.tourCost>0&&!(t.tourDeposit>=t.tourCost))t.tourDeposit=t.tourCost;t.updatedAt=new Date().toISOString();}
   leadSync(b.guest,"Confirmed",b.email,b.phone);
   return b;
 }
@@ -9822,6 +9890,7 @@ function saveCurrentInvoice(){
   try{docSyncFigures();}catch(e){}
   var body=document.getElementById("quotationBody");
   var _cn=docClientFromHtml(body?body.innerHTML:"");if(_cn){_curInvoice.client=_curInvoice.client||{};_curInvoice.client.name=_cn;}
+  var _link=invEnsureTourBooking(_curInvoice);
   var docHtml=docFinalizeHtml(body?body.innerHTML:"");
   var editedNo=docNoFrom(docHtml,"inv");
   if(editedNo)_curInvoice.invid=editedNo;
@@ -9842,7 +9911,7 @@ function saveCurrentInvoice(){
     invoiceLog.unshift({
       id:id, invid:_curInvoice.invid, tour:_curInvoice.title, title:_curInvoice.title,
       clientType:_curInvoice.clientType, guest:cl.name||"", address:cl.address||"", gst:cl.gst||"",
-      date:_curInvoice.date, startDate:_curInvoice.startDate||"", endDate:_curInvoice.endDate||"",
+      date:_curInvoice.date, startDate:_curInvoice.startDate||"", endDate:_curInvoice.endDate||"", startISO:_curInvoice.startISO||"", endISO:_curInvoice.endISO||"",
       participants:_curInvoice.participants, accommodation:_curInvoice.accommodation, travel:_curInvoice.travel,
       food:_curInvoice.food, entry:_curInvoice.entry, ship:_curInvoice.ship, guide:_curInvoice.guide,
       referral:_curInvoice.referral, total:_curInvoice.total,
@@ -9860,13 +9929,21 @@ function saveCurrentInvoice(){
   }
   persistData();
   if(typeof renderSavedInvoices==="function")renderSavedInvoices();
+  if(_link.newTour||_link.newBooking){
+    if(typeof renderTours==="function")renderTours();if(typeof renderCalendar==="function")renderCalendar();if(typeof renderBookings==="function")renderBookings();
+    if(typeof refreshDashboardIfActive==="function")refreshDashboardIfActive();if(typeof updateNotifBadge==="function")updateNotifBadge();
+    var _m=[];if(_link.newTour)_m.push("Tour "+tourCode(_link.tour)+" · "+(_link.tour.name||"")+" added to the Tours board");if(_link.newBooking)_m.push("Booking made for "+_link.booking.guest+(_link.booking.totalOverride?" · total "+fmt(_link.booking.totalOverride):"")+(_link.booking.lastPendingDate?" · due "+dDash(_link.booking.lastPendingDate):""));
+    setTimeout(function(){alert("Invoice "+(_curInvoice.invid||"")+" saved.\n\n"+_m.join("\n"));},50);
+  }else if(!_link.tour&&!(_curInvoice.startISO||_curInvoice.startDate)){
+    setTimeout(function(){alert("Invoice saved. No tour was created because the invoice has no start date — pick a tour or enter the dates in the form to have the tour and booking made automatically.");},50);
+  }
   var btn=document.getElementById("qSaveBtn");
   if(btn){btn.textContent="Saved ✓";setTimeout(function(){btn.textContent="Saved";},1400);}
 }
 function openSavedInvoice(id){
   var rec=invoiceLog.find(function(x){return x.id===id;});if(!rec)return;
   _curInvoice={invid:rec.invid,title:rec.title,clientType:rec.clientType,client:{name:rec.guest,address:rec.address,gst:rec.gst},date:rec.date,savedId:rec.id,
-    total:rec.total,grandTotal:rec.grandTotal,gstRate:rec.gstRate,gstAmount:rec.gstAmount,deposit:rec.deposit,pending:rec.pending,quotedTotal:rec.quotedTotal,isSess:!!rec.isSess,stage:rec.stage||"tax",tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",
+    total:rec.total,grandTotal:rec.grandTotal,gstRate:rec.gstRate,gstAmount:rec.gstAmount,deposit:rec.deposit,pending:rec.pending,quotedTotal:rec.quotedTotal,isSess:!!rec.isSess,stage:rec.stage||"tax",tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",startDate:rec.startDate||"",endDate:rec.endDate||"",startISO:rec.startISO||"",endISO:rec.endISO||"",participants:rec.participants,
     gstMode:rec.gstMode||undefined,cgstPct:rec.cgstPct,sgstPct:rec.sgstPct,igstPct:rec.igstPct,payAcc:rec.payAcc||"",dueDate:rec.dueDate||"",fromQuote:rec.fromQuote||"",tourRef:rec.tourRef||"",depositReceived:!!rec.depositReceived,paidInFull:!!rec.paidInFull,paid:+rec.paid||0};
   var foot="<div class='modal-foot' style='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap'>"+
     "<button class='btn btn-ghost' onclick='closeModal()'>Close</button>"+
