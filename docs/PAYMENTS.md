@@ -1,3 +1,10 @@
+> **Not active in the console at present.** The automatic matching, the
+> Settings card and the Reminders entries were taken out in build 358 at the
+> operator's request: payments are marked by hand on the invoice with
+> **Deposit received** / **Paid in full**, and the invoice keeps its Pay online
+> (Razorpay link) buttons. The backend files below stay in the repository for
+> the day it is wanted again.
+
 # Online payments landing by themselves (Razorpay → console)
 
 When a guest pays through your Razorpay page or UPI link, the console can mark

@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 357</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 358</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 357</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 358</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3758,7 +3758,6 @@ async function cloudInit(){
        per-record state. If the tables don't exist yet, this just fails harmlessly and
        everything keeps working exactly as it did before this layer existed. */
     _perRecordActive=await pullAllRecords();
-    try{if(typeof pullPayments==="function")await pullPayments();}catch(e){}
     /* The tables are the precise source for the list collections: when they
        differ from the blob, repaint (sign-in hook) or refresh the open view. */
     if(_perRecordActive&&_recordsChanged){if(typeof window._onCloudLoaded==="function"){try{window._onCloudLoaded();}catch(e){}}else refreshUI();}
@@ -4716,10 +4715,6 @@ function ncDays(n,past){var a=Math.abs(n);return a+" day"+(a===1?"":"s");}
 function notifItems(){
   var items=[],rd=remindDays(),st=notifState();
   var push=function(o){o.act=(o.act||[]).filter(Boolean);items.push(o);};
-  /* online payments the console could not place on an invoice */
-  (typeof unmatchedPayments==="function"?unmatchedPayments():[]).forEach(function(p){
-    push({id:"payin-"+p.id,cat:"payments",level:"due",tag:"Received",date:String(p.created_at||"").slice(0,10),title:"Online payment of "+fmt(+p.amount||0)+" — not matched to an invoice.",sub:[p.email,p.phone,p.reference].filter(Boolean).join(" · ")||"no reference given by the payer",kind:"view",arg:"invoices",act:[{l:"Match to invoice",f:"payMatchDlg('"+String(p.id).replace(/'/g,"")+"')"}]});
-  });
   /* payments */
   (typeof receivables==="function"?receivables():[]).forEach(function(r){
     var b=r.b,t=r.t,name=b.guest||"Guest",tn=t?shortName(t):(b.customTour||"");
@@ -7808,6 +7803,14 @@ function printQuotation() {
         .doc-kv{border-collapse:collapse;font-size:13px;display:block}.doc-kv td{border:0 !important;background:transparent !important}
         .doc-kv tbody{display:grid;grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content minmax(0,1fr);align-items:start}
         .doc-kv tr{display:contents}.doc-kv td{display:block}
+        /* invoice print layout (measured and printed alike): larger type, compact rows, pay options side by side */
+        body.inv-print #quotationBody,body.inv-print #quotationBody *{font-size:13.5px !important}
+        body.inv-print #quotationBody .doc-title{font-size:15px !important}
+        body.inv-print #quotationBody .pay-amt{font-size:28px !important}
+        body.inv-print #quotationBody img{max-height:96px !important;margin-bottom:2px !important}
+        body.inv-print #quotationBody .itbl td,body.inv-print #quotationBody .itbl th{padding:6px 10px !important}
+        body.inv-print #quotationBody .pay-opts{flex-direction:row !important;align-items:stretch}body.inv-print #quotationBody .pay-opt{flex:1 1 0;min-width:0}
+        body.inv-print #invPage2{padding-top:6px}
         @media print{
           @page{size:A4 portrait;margin:8mm 10mm}
           body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -7816,12 +7819,15 @@ function printQuotation() {
              past one page. The payment page always starts on its own page. */
           #quotationBody,#payPage{margin:0 auto;padding:4px 10px !important}
           #payPage{page-break-before:always}
+          /* invoice: page 1 ends after Includes; payment details and terms open page 2 */
+          body.inv-print #quotationBody table.itbl{page-break-inside:auto}body.inv-print #quotationBody table.itbl tr{page-break-inside:avoid}
+          body.inv-print #invPage2{page-break-before:always;break-before:page}
           #quotationBody table,#payPage table{page-break-inside:avoid;min-width:0 !important;width:100% !important}
           #quotationBody div{overflow:visible !important}
         }
       </style>
     </head>
-    <body>
+    <body class="${isInv?'inv-print':''}">
       ${body.outerHTML}
       ${payHtml}
     <\/body>
@@ -7837,9 +7843,21 @@ function printQuotation() {
       if(el&&!el.getAttribute('data-fitted')){
         el.setAttribute('data-fitted','1');
         var px=function(mm){return mm*96/25.4;};
-        el.style.width='176mm';el.style.maxWidth='176mm';
-        var z=Math.min(px(276)/el.scrollHeight, 1);
-        el.style.zoom=z;
+        /* invoices print at full size on as many pages as needed (page 1 ends at
+           Includes); quotations keep the one-page fit */
+        el.style.width=isInv?'188mm':'176mm';el.style.maxWidth=el.style.width;
+        var inc=isInv?el.querySelector('.doc-inc'):null;
+        if(inc){
+          /* split at Includes: each part is fitted to its own A4 page */
+          var top=inc;while(top.parentNode&&top.parentNode!==el)top=top.parentNode;
+          var d=printWindow.document,p1=d.createElement('div'),p2=d.createElement('div');p1.id='invPage1';p2.id='invPage2';
+          var after=false;Array.prototype.slice.call(el.childNodes).forEach(function(n){if(after)p2.appendChild(n);else{p1.appendChild(n);if(n===top)after=true;}});
+          el.appendChild(p1);el.appendChild(p2);
+          [p1,p2].forEach(function(part){var zz=Math.min(px(274)/Math.max(1,part.scrollHeight),1);part.style.zoom=zz;});
+        }else{
+          var z=isInv?1:Math.min(px(276)/el.scrollHeight, 1);
+          el.style.zoom=z;
+        }
         var pp=printWindow.document.getElementById('payPage');
         if(pp){pp.style.width='176mm';pp.style.maxWidth='176mm';}
       }
@@ -9531,116 +9549,6 @@ function invMarkPayment(kind){
   var msg=kind==="full"?"Marked paid in full.":"Deposit of "+fmt(inv.deposit||0)+" marked received.";
   alert(msg+(b?"\n\nBooking updated: "+b.guest+" · total "+fmt(b.totalOverride||0)+" · paid "+fmt(b.deposit||0)+" · pending "+fmt(Math.max(0,(b.totalOverride||0)-(b.deposit||0)))+".":"\n\nNo matching booking was found (same guest on the same tour), so only the invoice changed."));
 }
-/* ===== Online payments (Razorpay → payments table → here) =========================
-   _payments holds the rows pulled by list_payments(); reconcilePayments() applies
-   every "new" row it can match to an invoice and reports the rest in Reminders. */
-var _payments=[];
-async function pullPayments(){
-  var cl=sbClient();if(!cl)return false;
-  try{var r=await cl.rpc("list_payments");if(r&&!r.error&&Array.isArray(r.data)){_payments=r.data;reconcilePayments();return true;}}catch(e){}
-  return false;
-}
-function invoiceRecByNo(no){no=String(no||"").toUpperCase().replace(/\s+/g,"");return (invoiceLog||[]).find(function(x){return String(x.invid||"").toUpperCase().replace(/\s+/g,"")===no;})||null;}
-/* The invoice a payment belongs to: a number in its reference, else guest contact + amount. */
-function matchPaymentToInvoice(p){
-  var ref=String(p.reference||"").toUpperCase();
-  var byNo=null;(invoiceLog||[]).forEach(function(x){if(!byNo&&x.invid&&ref.indexOf(String(x.invid).toUpperCase())>-1)byNo=x;});
-  if(byNo)return byNo;
-  var em=String(p.email||"").toLowerCase().trim(),ph=String(p.phone||"").replace(/\D/g,"").slice(-10);
-  var amt=parseFloat(p.amount)||0;if(!(amt>0))return null;
-  var open=(invoiceLog||[]).filter(function(x){return x&&x.status!=="Cancelled"&&(+x.pending||0)>0;});
-  var near=function(a,b){return Math.abs((+a||0)-(+b||0))<=2;};
-  var cands=open.filter(function(x){
-    var b=invLinkedBooking({client:{name:x.guest},tourRef:x.tourRef,fromQuote:x.fromQuote})||{};
-    var c=(typeof findCustomer==="function")?findCustomer(x.guest,"",""):null;var cd=(c&&c.details)||{};
-    var emails=[b.email,c&&c.email,cd.email].map(function(v){return String(v||"").toLowerCase().trim();}).filter(Boolean);
-    var phones=[b.phone,c&&c.phone,cd.phone].map(function(v){return String(v||"").replace(/\D/g,"").slice(-10);}).filter(function(v){return v.length>=7;});
-    var contact=(em&&emails.indexOf(em)>-1)||(ph.length>=7&&phones.indexOf(ph)>-1);
-    if(!contact)return false;
-    x._amtHit=near(amt,x.deposit)||near(amt,x.pending)||near(amt,x.grandTotal);
-    return true;
-  });
-  /* one open invoice for that guest → it is theirs, whatever the amount (a ₹1 test
-     payment included); several → only an amount that fits exactly one of them */
-  if(cands.length===1){delete cands[0]._amtHit;return cands[0];}
-  var hits=cands.filter(function(x){return x._amtHit;});cands.forEach(function(x){delete x._amtHit;});
-  return hits.length===1?hits[0]:null;
-}
-/* Settings → Online payments → Check connection: where does the chain stop? */
-async function payCheckConnection(){
-  var box=document.getElementById("pay_check");if(!box)return;
-  var rows=[];var ok=function(t){return "<div style='color:#1f8f5f'>✓ "+t+"</div>";},bad=function(t){return "<div style='color:#c0392b'>✗ "+t+"</div>";};
-  box.innerHTML="<div style='color:var(--ink-soft)'>Checking…</div>";
-  var url=paymentsWebhookUrl();
-  if(!url){box.innerHTML=bad("No webhook URL yet — sign in and run supabase/saas/lead-intake.sql (the URL carries your workspace token).");return;}
-  rows.push(ok("Webhook URL ready"));
-  var cl=sbClient();
-  try{var r=cl?await cl.rpc("list_payments"):null;if(r&&!r.error&&Array.isArray(r.data)){rows.push(ok("Payments table: "+r.data.length+" payment"+(r.data.length===1?"":"s")+" received so far"+(unmatchedPayments().length?" · "+unmatchedPayments().length+" waiting under Reminders → Payments":"")));_payments=r.data;reconcilePayments();}
-    else rows.push(bad("Payments table not found — run supabase/saas/payments.sql in the Supabase SQL editor"));}catch(e){rows.push(bad("Payments table not found — run supabase/saas/payments.sql"));}
-  try{var res=await fetch(url,{method:"GET"});var j=null;try{j=await res.json();}catch(e){}
-    if(!res.ok||!j||!j.deployed)rows.push(bad("Webhook function not deployed — run: supabase functions deploy razorpay-webhook --no-verify-jwt"));
-    else{rows.push(ok("Webhook function deployed"));
-      rows.push(j.secret?ok("Webhook secret set"):bad("Webhook secret missing — run: supabase secrets set RAZORPAY_WEBHOOK_SECRET=… (the same string typed into Razorpay)"));
-      rows.push(j.workspace?ok("Workspace token recognised"):bad("Workspace token not recognised — copy the URL again after Rotate token"));
-      if(j.table===false)rows.push(bad("Function cannot see the payments table — run supabase/saas/payments.sql"));}
-  }catch(e){rows.push(bad("Webhook function not reachable — deploy it: supabase functions deploy razorpay-webhook --no-verify-jwt"));}
-  rows.push("<div style='color:var(--ink-soft);margin-top:6px'>If everything is ticked and a payment still does not arrive: in Razorpay → Settings → Webhooks open the webhook and check its delivery log — a 401 means the secret differs, a 403 the URL token. Note that a payment made by scanning the UPI QR or the UPI tap-to-pay link on an invoice goes straight to your bank and never passes through Razorpay; only payments made through the Razorpay payment page or a Razorpay payment link arrive here.</div>");
-  box.innerHTML=rows.join("");
-  renderLeadSourceFields();
-}
-/* Add a received amount to an invoice record and push it through to the booking. */
-function applyPaymentToInvoice(rec,amount,p){
-  if(!rec)return false;amount=parseFloat(amount)||0;if(!(amount>0))return false;
-  var grand=+rec.grandTotal||+rec.total||0;
-  rec.paid=Math.min(grand||Infinity,Math.round(((+rec.paid||0)+amount)*100)/100);
-  rec.deposit=Math.max(+rec.deposit||0,rec.paid);
-  rec.pending=Math.max(0,Math.round((grand-rec.deposit)*100)/100);
-  rec.depositReceived=rec.paid>0;if(grand>0&&rec.paid>=grand-2)rec.paidInFull=true;rec.stage="tax";
-  rec.payments=(rec.payments||[]).concat([{id:p&&p.id,provider_id:p&&p.provider_id,amount:amount,at:(p&&p.created_at)||new Date().toISOString()}]);
-  rec.updatedAt=new Date().toISOString();
-  /* the printed document: deposit / pending rows and the stamp follow the record */
-  try{var tmp=document.createElement("div");tmp.innerHTML=rec.html||"";var tbl=tmp.querySelector("table.itbl");if(tbl){var rows=tbl.querySelectorAll("tr");Array.prototype.forEach.call(rows,function(tr){var c=tr.firstElementChild,t=(c&&c.textContent||"").trim();if(!c)return;if(/^Deposit (amount|to confirm)/i.test(t))tr.lastElementChild.textContent=fmt(rec.deposit);else if(/^Pending amount/i.test(t))tr.lastElementChild.textContent=fmt(rec.pending);});rec.html=tmp.innerHTML;}}catch(e){}
-  invApplyToBooking({client:{name:rec.guest},tourRef:rec.tourRef,fromQuote:rec.fromQuote,grandTotal:grand,deposit:rec.deposit,paid:rec.paid,dueDate:rec.dueDate});
-  audit("payment","applied",fmt(amount)+" → "+rec.invid+(p&&p.provider_id?" ("+p.provider_id+")":""));
-  return true;
-}
-function reconcilePayments(){
-  var changed=false,cl=sbClient();
-  (_payments||[]).forEach(function(p){
-    if(!p||p.status!=="new")return;
-    if((invoiceLog||[]).some(function(x){return (x.payments||[]).some(function(q){return q.provider_id&&q.provider_id===p.provider_id;});})){p.status="applied";return;}
-    var rec=matchPaymentToInvoice(p);if(!rec)return;
-    if(applyPaymentToInvoice(rec,p.amount,p)){p.status="applied";p.matched_doc=rec.invid;changed=true;
-      if(cl){try{cl.rpc("mark_payment",{p_id:p.id,p_status:"applied",p_doc:rec.invid}).catch(function(){});}catch(e){}}}
-  });
-  if(changed){persistData();if(typeof renderSavedInvoices==="function")renderSavedInvoices();if(typeof refreshDashboardIfActive==="function")refreshDashboardIfActive();if(typeof updateNotifBadge==="function")updateNotifBadge();}
-  return changed;
-}
-function unmatchedPayments(){return (_payments||[]).filter(function(p){return p&&p.status==="new";});}
-/* Manual match from Reminders: pick the invoice for a payment the console could not place. */
-function payMatchDlg(pid){
-  var p=(_payments||[]).find(function(x){return x.id===pid;});if(!p)return;
-  var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
-  var open=(invoiceLog||[]).filter(function(x){return x&&x.status!=="Cancelled"&&(+x.pending||0)>0;});
-  document.getElementById("modal").innerHTML="<div class='modal-head'><div><span class='eyebrow'>Online payment</span><h2 class='display' style='font-size:20px;margin-top:6px'>Match "+fmt(+p.amount||0)+" to an invoice</h2></div>"+XBTN+"</div>"+
-    "<div class='modal-body' style='padding:14px 24px 20px'><p class='rv-note'>"+esc([p.email,p.phone,p.reference,p.provider_id].filter(Boolean).join(" · "))+(p.created_at?" · "+dDash(String(p.created_at).slice(0,10)):"")+"</p>"+
-    (open.length?open.map(function(x){return "<div class='fd-row'><div class='fd-main' style='cursor:default'><div class='fd-t'><span class='id'>"+esc(x.invid)+"</span>"+esc(x.title)+"</div><div class='fd-s'>"+esc(x.guest||"")+" · pending "+fmt(+x.pending||0)+" of "+fmt(+x.grandTotal||+x.total||0)+"</div></div><div class='fd-acts'><button class='btn btn-sea btn-sm' style='flex:none;min-width:0' onclick=\"payMatchApply('"+esc(p.id)+"','"+esc(x.id)+"')\">Apply here</button></div></div>";}).join(""):"<div class='empty'>No invoice has a balance due.</div>")+
-    "<div style='margin-top:12px'><button class='btn btn-ghost btn-sm' onclick=\"payIgnore('"+esc(p.id)+"')\">Not an invoice payment — ignore</button></div></div>";
-  openScrim();
-}
-function payMatchApply(pid,invRecId){
-  var p=(_payments||[]).find(function(x){return x.id===pid;}),rec=(invoiceLog||[]).find(function(x){return x.id===invRecId;});if(!p||!rec)return;
-  if(!applyPaymentToInvoice(rec,p.amount,p))return;
-  p.status="applied";p.matched_doc=rec.invid;var cl=sbClient();if(cl){try{cl.rpc("mark_payment",{p_id:p.id,p_status:"applied",p_doc:rec.invid}).catch(function(){});}catch(e){}}
-  persistData();closeModal();if(typeof renderSavedInvoices==="function")renderSavedInvoices();if(typeof renderReminders==="function")renderReminders();if(typeof updateNotifBadge==="function")updateNotifBadge();refreshDashboardIfActive();
-}
-function payIgnore(pid){
-  var p=(_payments||[]).find(function(x){return x.id===pid;});if(!p)return;
-  p.status="ignored";var cl=sbClient();if(cl){try{cl.rpc("mark_payment",{p_id:p.id,p_status:"ignored",p_doc:""}).catch(function(){});}catch(e){}}
-  closeModal();if(typeof renderReminders==="function")renderReminders();if(typeof updateNotifBadge==="function")updateNotifBadge();
-}
-function paymentsWebhookUrl(){try{var u=(sbConfig()&&sbConfig().url)||"";var tok=_leadSource&&_leadSource.token;return (u&&tok)?u.replace(/\/$/,"")+"/functions/v1/razorpay-webhook?t="+tok:"";}catch(e){return "";}}
-setInterval(function(){try{if(sbClient()&&(sbConfig()||{}).auto&&!window.__DEMO__)pullPayments();}catch(e){}},5*60*1000);
 /* Form helpers: client type picks the bank details; a client GSTIN from another state picks IGST. */
 function invTypeChanged(){var t=document.getElementById("inv_type"),a=document.getElementById("inv_acc_in"),x=document.getElementById("inv_acc_x");if(!t||!a||!x)return;var f=(t.value==="foreign");a.checked=!f;x.checked=f;}
 /* "in" / "x" / "both" from the two tick boxes (nothing ticked = the client-type default). */
@@ -12476,13 +12384,6 @@ function viewSettings(){
     "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'><button class='btn btn-sea btn-sm' onclick='testLeadCapture()'>Send test lead</button><button class='btn btn-ghost btn-sm' onclick='toggleLeadCapture()' id='ls_toggle'>…</button><button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick='rotateLeadToken()'>Rotate token</button></div>"+
     "<p style='font-size:11.5px;color:var(--ink-soft);margin-top:8px'>Rotating the token instantly revokes every endpoint above (update n8n/webhooks with the new ones).</p>"+
   "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'><div class='eyebrow'>Online payments</div><div class='h-sec' style='margin-bottom:4px'>Razorpay → invoices, by themselves</div>"+
-    "<div class='bl-sub'>Paste this URL in Razorpay → Settings → Webhooks (events <b>payment.captured</b> and <b>payment_link.paid</b>) with the secret you set in Supabase. Every payment then lands here, is matched to its invoice and updates the booking. Setup: <span class='mono'>docs/PAYMENTS.md</span>.</div>"+
-    "<div class='field' style='margin-top:10px'><label>Webhook URL</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='pay_hook' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' style='flex:none;min-width:0' onclick=\"copyLS('pay_hook')\">Copy</button></div></div>"+
-    "<div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px'><span class='pill plain' id='pay_state'>—</span><button class='btn btn-ghost btn-sm' onclick='pullPayments().then(function(ok){renderLeadSourceFields();alert(ok?\"Payments pulled.\":\"Could not read payments — run supabase/saas/payments.sql and sign in.\");})'>Pull now</button><button class='btn btn-sea btn-sm' onclick='payCheckConnection()'>Check connection</button></div>"+
-    "<div id='pay_check' style='font-size:12.5px;line-height:1.6;margin-top:10px'></div>"+
-    "<p style='font-size:11.5px;color:var(--ink-soft);margin-top:8px'>Only payments made through your Razorpay payment page or a Razorpay payment link arrive here. A guest who scans the UPI QR or taps the UPI link on an invoice pays your bank directly — Razorpay never sees it, so mark that one with <b>Deposit received</b> on the invoice.</p>"+
-  "</div>"+
   (function(){var gw=msgGateway();var def=msgGatewayUrl();return "<div class='card card-pad' style='margin-top:16px'>"+
     "<div class='eyebrow'>Automation</div><div class='h-sec' style='margin-bottom:6px'>Messaging gateway <span class='pill "+(gw.on?"completed":"plain")+"' style='font-size:11px'>"+(gw.on?"Automatic sending on":"Manual")+"</span></div>"+
     "<p style='font-size:12.5px;color:var(--ink-soft);margin-bottom:10px'>Sends the Notify team messages through the WhatsApp Business API, SMS (MSG91 / Twilio) and email (Resend) without opening your apps, and sends the tour-updated notice automatically. Setup guide: docs/MESSAGING.md.</p>"+
@@ -13227,13 +13128,10 @@ function renderLeadSourceFields(){
   var st=document.getElementById("ls_state");
   if(st){var on=_leadSource&&_leadSource.enabled;st.textContent=_leadSource?(on?"On":"Paused"):"Not set up";st.className="pill "+(on?"completed":"open");}
   var tg=document.getElementById("ls_toggle");if(tg)tg.textContent=(_leadSource&&_leadSource.enabled)?"Pause capture":"Resume capture";
-  var pw=document.getElementById("pay_hook");if(pw)pw.value=paymentsWebhookUrl()||"—";
-  var ps=document.getElementById("pay_state");if(ps){var n=(_payments||[]).length,u=unmatchedPayments().length;ps.textContent=n?(n+" payment"+(n===1?"":"s")+" received"+(u?" · "+u+" to match":"")):"No payments yet";}
 }
 function loadLeadSources(){
   if(!document.getElementById("ls_email"))return;
   renderLeadSourceFields();
-  var pw=document.getElementById("pay_hook");if(pw)pw.value=paymentsWebhookUrl()||"— run payments.sql and lead-intake.sql, then sign in —";
   var cl=sbClient();if(!cl){return;}
   try{cl.rpc("my_lead_source").then(function(r){
     if(r&&r.data&&!r.data.error){_leadSource=r.data;renderLeadSourceFields();}
