@@ -1862,6 +1862,9 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
 .fd-sel{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:999px;padding:4px 24px 4px 10px;font-size:11px;font-weight:600;line-height:1.4;color:var(--ink);background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2358667a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 7px center/12px;cursor:pointer}
 .fd-sel.ok{background-color:#eaf7ef;border-color:#bfe3cc;color:#157a3f}.fd-sel.info{background-color:#eef1fc;border-color:#c9d2f3;color:#2945ba}.fd-sel.bad{background-color:#fdeeee;border-color:#f3c3c3;color:#c43c3c}.fd-sel.plain{background-color:#f7f8fa;border-color:#e1e5ee;color:#58667a}
 .fd-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px 6px}.fd-stat{border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;background:var(--surface-2);min-width:0}.fd-stat b{display:block;font-size:17px;font-family:var(--font-mono);font-weight:700;line-height:1.2}.fd-stat span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-soft);margin-top:2px}.fd-stat.ok b{color:#157a3f}.fd-stat.bad b{color:#c43c3c}.fd-stat.info b{color:#2945ba}
+.gq-simple{margin-top:10px}.gq-simple .field label{font-size:12.5px}
+.gq-more{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:4px}.gq-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:600;font-size:13px}.gq-more summary::-webkit-details-marker{display:none}.gq-more summary .s{font-weight:400;color:var(--ink-soft);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gq-more summary svg{width:16px;height:16px;stroke:var(--ink-soft);fill:none;stroke-width:2;transition:transform .2s;flex:none}.gq-more[open] summary svg{transform:rotate(180deg)}
+@media(max-width:600px){.gq-more summary .s{display:none}}
 .fd-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line-soft)}.fd-tools>.btn{flex:none !important;min-width:0 !important}.fd-tools label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer}.fd-tools .sp{flex:1}.fd-tools .cnt{font-size:12px;color:var(--ink-soft)}
 @media(max-width:600px){.fd-row{flex-wrap:wrap;gap:8px 10px;padding:12px 12px}.fd-side{order:3;flex:0 0 100%;min-width:0;text-align:left;display:flex;gap:10px;align-items:baseline;padding-left:0}.fd-tag,.fd-date,.fd-amt{display:inline;margin:0}.fd-row .fd-chk+.fd-main+.fd-side,.fd-row .fd-chk~.fd-side{padding-left:27px}.fd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-tools>.btn{flex:1 1 45% !important}.fd-tools .sp{display:none}.fd-tools label{flex-basis:100%}}
 
@@ -1909,7 +1912,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 347</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 348</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1918,7 +1921,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 347</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 348</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -8347,10 +8350,14 @@ function viewGroupQuote(){
   return "<section class='view' id='v-groupquote'>"+calcTabsBar('groupquote')+
     "<div class='card card-pad' style='margin-bottom:16px'>"+
       "<div class='eyebrow'>New quotation</div><div class='h-sec' style='margin-bottom:4px'>Create a quotation</div>"+
-      "<div class='bl-sub'>Pick the tour, pick the guest, check the prices, then press Generate. Next number: <b class='mono'>"+peekQuoteNo()+"</b></div>"+
-      "<div class='gq-step first'><span>1</span>Tour</div>"+
-      "<div class='cost-grid'>"+
-        "<div class='field full'><label>Tour ID &amp; name"+hint("(from your Tours list — fills the title, dates, client type and guest)")+"</label><select class='input' id='gqFromTour' onchange='gqPickTour(this.value)'>"+docTourListOptions(_gqFromTour)+"</select></div>"+
+      "<div class='bl-sub'>Pick the tour and the guest, check the prices below, then press Generate. Next number: <b class='mono'>"+peekQuoteNo()+"</b></div>"+
+      "<div class='cost-grid gq-simple'>"+
+        "<div class='field'><label>Tour"+hint("(fills the prices, dates and client type)")+"</label><select class='input' id='gqFromTour' onchange='gqPickTour(this.value)'>"+docTourListOptions(_gqFromTour)+"</select></div>"+
+        "<div class='field'><label>Guest"+hint("(type a name or pick one)")+"</label><input class='input' id='qcName' list='gqGuestList' placeholder='Guest name' autocomplete='off' value='"+(qClient.name||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()' onchange='gqGuestTyped(this.value)'><datalist id='gqGuestList'>"+docGuestDatalist()+"</datalist></div>"+
+        "<div class='field'><label>Group sizes"+hint("(one column each)")+"</label><input class='input mono' id='gqSizes' value='"+(gqSizes.join(", ")||"2, 4, 6, 8")+"' placeholder='2, 4, 6, 8' onchange='gqReadSizes();renderGroupQuote()'></div>"+
+      "</div>"+
+      "<details class='gq-more'"+(gqMode==="session"?" open":"")+"><summary><span>More options</span><span class='s'>session tours · rate card · title · dates · client type · GST No. · address · deposit</span><svg viewBox='0 0 24 24'><path d='M6 9l6 6 6-6'/></svg></summary>"+
+      "<div class='cost-grid' style='margin-top:12px'>"+
         "<div class='field'><label>Quotation for</label><div class='tourist-toggle' id='gqModeToggle'>"+
           "<button class='btn btn-sm "+(gqMode==="group"?"btn-primary":"btn-ghost")+"' onclick='setGqMode(\"group\")'>Group tour</button>"+
           "<button class='btn btn-sm "+(gqMode==="session"?"btn-primary":"btn-ghost")+"' onclick='setGqMode(\"session\")'>Session tour</button>"+
@@ -8367,21 +8374,14 @@ function viewGroupQuote(){
         "<div class='field'><label>"+(gqMode==="session"?"Session start date":"Tour start date")+hint("(sets the deposit tier)")+"</label><input class='input' type='date' id='gqDeparture' onchange='gqAutoTier();renderGroupQuote()'></div>"+
         "<div class='field'><label>"+(gqMode==="session"?"Session end date":"Tour end date")+"</label><input class='input' type='date' id='gqEnd' onchange='renderGroupQuote()'></div>"+
       "</div>"+
-      "<div class='gq-step'><span>2</span>Guest</div>"+
-      "<div class='cost-grid'>"+
-        "<div class='field full'><label>Guest"+hint("(customer database — fills the name and address)")+"</label><select class='input' id='gqGuest' onchange='gqPickGuest(this.value)'>"+docGuestOptions(qClient.name)+"</select></div>"+
-        "<div class='field'><label>Guest name"+hint("(as printed)")+"</label><input class='input' id='qcName' placeholder='Guest Name' value='"+(qClient.name||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()'></div>"+
         "<div class='field'><label>GST No."+hint("(optional)")+"</label><input class='input' id='qcGst' placeholder='GST No.' value='"+(qClient.gst||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()'></div>"+
-        "<div class='field full'><label>Address</label><input class='input' id='qcAddress' placeholder='Address' value='"+(qClient.address||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()'></div>"+
-      "</div>"+
-      "<div class='gq-step'><span>3</span>Prices <small>— check the table below, then Generate</small></div>"+
-      "<div class='cost-grid'>"+
-        "<div class='field'><label>Group sizes"+hint("(comma separated)")+"</label><input class='input mono' id='gqSizes' value='"+(gqSizes.join(", ")||"2, 4, 6, 8")+"' placeholder='2, 4, 6, 8' onchange='gqReadSizes();renderGroupQuote()'></div>"+
+        "<div class='field'><label>Address</label><input class='input' id='qcAddress' placeholder='Address' value='"+(qClient.address||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()'></div>"+
         "<div class='field'><label>Deposit tier</label><select class='input' id='gqTierSel' onchange='gqSetTier(this.value)'>"+
           gqTiers().map(function(t){return "<option value='"+t.id+"'>"+t.text+" ("+t.label+")</option>";}).join("")+
         "</select></div>"+
         "<div class='field'><label>Deposit %</label><input class='input mono' type='number' id='gqPct' min='0' max='100' oninput='renderGroupQuote()'></div>"+
       "</div>"+
+      "</details>"+
     "</div>"+
     "<div class='card' id='gqResult'></div>"+
     "<div class='card' style='margin-top:16px'>"+
@@ -8640,6 +8640,12 @@ function docGuestOptions(sel){
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");};
   return "<option value=''>— pick from the customer database, or type the name below —</option>"+list.map(function(c){var d=c.details||{};return "<option value='"+esc(c.name)+"' "+(c.name===sel?"selected":"")+">"+esc(c.name+(c.country&&c.country!=="—"?" · "+c.country:"")+(d.tourCode?" · "+d.tourCode:""))+"</option>";}).join("");
 }
+function docGuestDatalist(){
+  var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");};
+  return (customers||[]).filter(function(c){return c&&c.name;}).slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name));}).map(function(c){return "<option value='"+esc(c.name)+"'>"+esc((c.country&&c.country!=="—"?c.country:"")+((c.details||{}).tourCode?" · "+c.details.tourCode:""))+"</option>";}).join("");
+}
+/* A guest typed or picked in the simple quotation form: a database match fills address / GST / client type. */
+function gqGuestTyped(name){if(findCustomerByName(name))gqPickGuest(name);else gqReadClient();}
 function guestAddress(c){var d=(c&&c.details)||{};return [d.address,d.city,d.state,c&&c.country].filter(function(x){return x&&String(x).trim()&&x!=="—";}).join(", ");}
 function findCustomerByName(name){name=String(name||"").trim();return name?(customers||[]).find(function(x){return x&&x.name===name;}):null;}
 function gqPickGuest(name){
@@ -8759,7 +8765,7 @@ function renderGroupQuote(){
   }
   var sessSel=document.getElementById("gqSession");if(sessSel)sessSel.value=gqSession;
   var ftSel=document.getElementById("gqFromTour");if(ftSel){ftSel.innerHTML=docTourListOptions(_gqFromTour);ftSel.value=_gqFromTour||"";}
-  var gsSel=document.getElementById("gqGuest");if(gsSel&&document.activeElement!==gsSel){gsSel.innerHTML=docGuestOptions(qClient.name);gsSel.value=findCustomerByName(qClient.name)?qClient.name:"";}
+  var gdl=document.getElementById("gqGuestList");if(gdl)gdl.innerHTML=docGuestDatalist();
   var tIn=document.getElementById("gqTitle");if(tIn&&document.activeElement!==tIn)tIn.value=(gqTitleOverride||"").trim()||(gqMode==="session"?sessionById(gqSession).name:catName(gqTour));
   document.querySelectorAll("#gqTypeToggle .btn").forEach(function(b){
     var on=b.getAttribute("data-gqt")===gqType;b.classList.toggle("btn-primary",on);b.classList.toggle("btn-ghost",!on);});
