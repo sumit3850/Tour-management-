@@ -1852,6 +1852,18 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
 /* bookings: messaging tools fold away so the list leads */
 .bk-msg{margin-bottom:14px}.bk-msg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:600;font-size:13.5px}.bk-msg summary::-webkit-details-marker{display:none}.bk-msg summary .s{font-weight:400;color:var(--ink-soft);font-size:12.5px}.bk-msg summary svg{width:16px;height:16px;stroke:var(--ink-soft);fill:none;stroke-width:2;transition:transform .2s}.bk-msg[open] summary svg{transform:rotate(180deg)}.bk-msg[open] summary{border-bottom:1px solid var(--line-soft)}
 .bk-msg-body{padding:14px 18px 16px}.bk-msg-body .card{box-shadow:none;border-color:var(--line-soft)}.bk-msg-body .bk-tools{margin-bottom:14px}
+/* ---- Folder rows (saved cost analyses, quotations, invoices) ---- */
+.fd-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line-soft);transition:background .12s}.fd-row:last-child{border-bottom:0}.fd-row:hover{background:rgba(52,84,209,.025)}.fd-row.sel{background:#eef1fc;box-shadow:inset 3px 0 0 var(--sea)}
+.fd-chk{width:17px;height:17px;flex:none;accent-color:var(--sea);cursor:pointer;margin:0}
+.fd-main{flex:1 1 0;min-width:0;cursor:pointer}.fd-t{font-weight:600;font-size:13.5px;line-height:1.35;color:var(--ink)}.fd-t .id{font-family:var(--font-mono);font-weight:600;font-size:12px;color:var(--ink-soft);margin-right:6px}.fd-s{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.45}
+.fd-side{text-align:right;flex:none;min-width:90px}.fd-tag{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft)}.fd-tag.ok{color:#157a3f}.fd-tag.bad{color:#c43c3c}.fd-tag.info{color:#2945ba}.fd-tag.warn{color:#9a5b00}
+.fd-date{display:block;font-family:var(--font-mono);font-size:12px;margin-top:3px;color:var(--ink)}.fd-amt{display:block;font-family:var(--font-mono);font-weight:700;font-size:13.5px;margin-top:3px;color:var(--ink)}.fd-amt.ok{color:#157a3f}.fd-amt.bad{color:#c43c3c}
+.fd-acts{display:flex;gap:6px;flex:none;align-items:center}.fd-ic{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink-soft);flex:none}.fd-ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fd-ic:hover{border-color:var(--sea);color:var(--sea)}.fd-ic.del{color:var(--coral)}.fd-ic.del:hover{border-color:var(--coral);color:var(--coral)}
+.fd-sel{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:999px;padding:4px 24px 4px 10px;font-size:11px;font-weight:600;line-height:1.4;color:var(--ink);background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2358667a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 7px center/12px;cursor:pointer}
+.fd-sel.ok{background-color:#eaf7ef;border-color:#bfe3cc;color:#157a3f}.fd-sel.info{background-color:#eef1fc;border-color:#c9d2f3;color:#2945ba}.fd-sel.bad{background-color:#fdeeee;border-color:#f3c3c3;color:#c43c3c}.fd-sel.plain{background-color:#f7f8fa;border-color:#e1e5ee;color:#58667a}
+.fd-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px 6px}.fd-stat{border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;background:var(--surface-2);min-width:0}.fd-stat b{display:block;font-size:17px;font-family:var(--font-mono);font-weight:700;line-height:1.2}.fd-stat span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-soft);margin-top:2px}.fd-stat.ok b{color:#157a3f}.fd-stat.bad b{color:#c43c3c}.fd-stat.info b{color:#2945ba}
+.fd-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line-soft)}.fd-tools>.btn{flex:none !important;min-width:0 !important}.fd-tools label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer}.fd-tools .sp{flex:1}.fd-tools .cnt{font-size:12px;color:var(--ink-soft)}
+@media(max-width:600px){.fd-row{flex-wrap:wrap;gap:8px 10px;padding:12px 12px}.fd-side{order:3;flex:0 0 100%;min-width:0;text-align:left;display:flex;gap:10px;align-items:baseline;padding-left:0}.fd-tag,.fd-date,.fd-amt{display:inline;margin:0}.fd-row .fd-chk+.fd-main+.fd-side,.fd-row .fd-chk~.fd-side{padding-left:27px}.fd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-tools>.btn{flex:1 1 45% !important}.fd-tools .sp{display:none}.fd-tools label{flex-basis:100%}}
 
 @media(max-width:600px){.a2-twinbar{gap:6px}.a2-twinseg{width:100%}.a2-twinseg button{flex:1;padding:6px 4px}.a2-twinbar .input{flex:1 1 38%;min-width:0;max-width:100%;box-sizing:border-box}.a2-twinbar .btn,.a2-twinnote{flex-basis:100%}.a2-twin.one .a2-pie{flex-direction:column}}
 </style>
@@ -1897,7 +1909,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 343</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 344</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1906,7 +1918,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 343</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 344</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -8951,28 +8963,34 @@ function quoteConversion(){
   return {counts:c,pct:decided?Math.round(c.Accepted/decided*100):0,decided:decided};
 }
 /* The saved-quotations folder rendered inside the Group Quotation module. */
+/* Icon buttons for folder rows: open / edit / delete. */
+var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>"};
+function fdIcon(kind,fn,title){return "<button class='fd-ic"+(kind==="del"?" del":"")+"' title='"+title+"' aria-label='"+title+"' onclick=\"event.stopPropagation();"+fn+"\"><svg viewBox='0 0 24 24'>"+FD_ICONS[kind]+"</svg></button>";}
+function fdDate(d){return String(d||"").replace(/\//g,"-");}
 function renderSavedQuotes(){
   var el=document.getElementById("savedQuotes");if(!el)return;
   if(typeof migrateDocNumbers==="function")migrateDocNumbers(); /* records pulled from the cloud in the old spelling */
   var list=(quotationLog||[]).filter(function(x){return x&&x.html;});
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved quotations yet. Generate a quotation and press <b>Save quotation</b>.</div>";return;}
   var cv=quoteConversion();
-  var head="<div style='padding:9px 14px;border-bottom:1px solid var(--line-soft);font-size:12px;color:var(--ink-soft);display:flex;gap:14px;flex-wrap:wrap'>"+
-    "<span><b style='color:var(--ink)'>"+cv.pct+"%</b> conversion"+(cv.decided?" ("+cv.counts.Accepted+" of "+cv.decided+" sent)":"")+"</span>"+
-    "<span>Sent <b>"+cv.counts.Sent+"</b></span><span style='color:var(--forest)'>Accepted <b>"+cv.counts.Accepted+"</b></span><span style='color:var(--coral)'>Lost <b>"+cv.counts.Lost+"</b></span>"+
+  var head="<div class='fd-stats'>"+
+    "<div class='fd-stat'><b>"+cv.pct+"%</b><span>Conversion"+(cv.decided?" · "+cv.counts.Accepted+" of "+cv.decided:"")+"</span></div>"+
+    "<div class='fd-stat info'><b>"+cv.counts.Sent+"</b><span>Sent</span></div>"+
+    "<div class='fd-stat ok'><b>"+cv.counts.Accepted+"</b><span>Accepted</span></div>"+
+    "<div class='fd-stat bad'><b>"+cv.counts.Lost+"</b><span>Lost</span></div>"+
   "</div>";
+  var esc=function(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   el.innerHTML=head+list.map(function(r){
     var st=r.status||"Draft";
-    var stSel="<select class='input' style='width:auto;padding:4px 8px;font-size:11.5px' onchange=\"setQuoteStatus('"+r.id+"',this.value)\">"+QUOTE_STATUSES.map(function(s){return "<option "+(s===st?"selected":"")+">"+s+"</option>";}).join("")+"</select>";
-    return "<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap'>"+
-      "<div style='min-width:0'><div class='doc-t'>"+(r.qid||"")+" · "+(r.tour||"")+" <span class='pill "+(st==="Accepted"?"completed":((st==="Lost"||st==="Cancelled")?"full":(st==="Sent"?"open":"plain")))+"' style='font-size:10.5px'>"+st+"</span></div>"+
-        "<div class='doc-s'>"+((r.guest||docClientFromHtml(r.html))?(r.guest||docClientFromHtml(r.html))+" · ":"")+(r.clientType||"")+" · "+(r.date||"")+"</div></div>"+
-      "<div class='doc-acts'>"+
-        stSel+
-        "<button class='btn btn-ghost btn-sm' onclick=\"openSavedQuote('"+r.id+"')\">Open</button>"+
-        "<button class='btn btn-ghost btn-sm' onclick=\"editSavedQuote('"+r.id+"')\">Edit</button>"+
-        "<button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick=\"deleteSavedQuote('"+r.id+"')\">Delete</button>"+
-      "</div>"+
+    var cls=st==="Accepted"?"ok":((st==="Lost"||st==="Cancelled")?"bad":(st==="Sent"?"info":"plain"));
+    var stSel="<select class='fd-sel "+cls+"' onchange=\"setQuoteStatus('"+r.id+"',this.value)\" onclick='event.stopPropagation()'>"+QUOTE_STATUSES.map(function(s){return "<option "+(s===st?"selected":"")+">"+s+"</option>";}).join("")+"</select>";
+    var who=r.guest||docClientFromHtml(r.html)||"";
+    var amt=(r.total!=null&&r.total!=="")?fmt(+r.total):(r.grand!=null?fmt(+r.grand):"");
+    return "<div class='fd-row'>"+
+      "<div class='fd-main' onclick=\"openSavedQuote('"+r.id+"')\"><div class='fd-t'><span class='id'>"+esc(r.qid)+"</span>"+esc(r.tour)+"</div>"+
+        "<div class='fd-s'>"+[who?esc(who):"",r.clientType?esc(r.clientType):"",r.date?fdDate(r.date):""].filter(Boolean).join(" · ")+"</div></div>"+
+      "<div class='fd-side'>"+stSel+(amt?"<span class='fd-amt'>"+amt+"</span>":"")+"</div>"+
+      "<div class='fd-acts'>"+fdIcon("open","openSavedQuote('"+r.id+"')","Open")+fdIcon("edit","editSavedQuote('"+r.id+"')","Edit")+fdIcon("del","deleteSavedQuote('"+r.id+"')","Delete")+"</div>"+
     "</div>";
   }).join("");
 }
@@ -9428,15 +9446,14 @@ function renderSavedInvoices(){
   var el=document.getElementById("savedInvoices");if(!el)return;
   var list=(invoiceLog||[]).filter(function(x){return x&&x.html;});
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved invoices yet. Open the Cost Calculator, press <b>Invoice</b>, then <b>Save invoice</b>.</div>";return;}
+  var esc=function(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   el.innerHTML=list.map(function(r){
-    return "<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap'>"+
-      "<div style='min-width:0'><div class='doc-t'>"+(r.invid||"")+" · "+(r.title||"")+(r.stage==="proforma"?" <span class='pill' style='font-size:10px;background:#fff7ed;color:#9a3412'>Proforma</span>":"")+"</div>"+
-        "<div class='doc-s'>"+(r.guest?r.guest+" · ":"")+(r.total!=null?fmt(r.total):"")+" · "+(r.date||"")+"</div></div>"+
-      "<div class='doc-acts'>"+
-        "<button class='btn btn-ghost btn-sm' onclick=\"openSavedInvoice('"+r.id+"')\">Open</button>"+
-        "<button class='btn btn-ghost btn-sm' onclick=\"editSavedInvoice('"+r.id+"')\">Edit</button>"+
-        "<button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick=\"deleteSavedInvoice('"+r.id+"')\">Delete</button>"+
-      "</div>"+
+    var pro=r.stage==="proforma";
+    return "<div class='fd-row'>"+
+      "<div class='fd-main' onclick=\"openSavedInvoice('"+r.id+"')\"><div class='fd-t'><span class='id'>"+esc(r.invid)+"</span>"+esc(r.title)+"</div>"+
+        "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):""].filter(Boolean).join(" · ")+"</div></div>"+
+      "<div class='fd-side'><span class='fd-tag "+(pro?"warn":"info")+"'>"+(pro?"Proforma":"Tax invoice")+"</span>"+(r.total!=null?"<span class='fd-amt'>"+fmt(r.total)+"</span>":"")+"</div>"+
+      "<div class='fd-acts'>"+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit")+fdIcon("del","deleteSavedInvoice('"+r.id+"')","Delete")+"</div>"+
     "</div>";
   }).join("");
 }
@@ -11203,25 +11220,24 @@ function profitLogsCard(){
     var staleName=!!(nmeta&&l.tourCode&&nmeta[1]!==l.tourCode);
     var custom=(l.name&&!staleName&&l.name!==tourTitle&&l.name!==l.tourLabel&&l.name!==(l.tourCode+" · "+dShort(l.savedAt)))?"“"+l.name+"” · ":"";
     var checked=_pcSelected[l.id]?" checked":"";
-    return "<div class='list-row pc-log-row"+(_pcSelected[l.id]?" sel":"")+"' data-id='"+l.id+"'>"+
-      "<input type='checkbox' class='pc-chk' "+checked+" onchange=\"pcToggleSel('"+l.id+"',this.checked)\" style='width:17px;height:17px;flex:none;margin-right:12px;accent-color:#0a6ed1;cursor:pointer'>"+
-      "<div class='meta'><div class='doc-t'>"+tourTitle+"</div>"+
-      "<div class='doc-s'>"+custom+(l.savedAt?"saved "+dShort(l.savedAt):"")+"</div></div>"+
-      "<div class='pc-log-r'>"+
-        "<div class='pc-prof'><div class='pl'>Profit</div><div class='pv mono' style='color:"+(prof>=0?"var(--forest)":"var(--coral)")+"'>"+fmt(prof)+"</div></div>"+
-        "<div class='doc-acts'><button class='btn btn-ghost btn-sm' onclick=\"editProfitLog('"+l.id+"')\">Edit</button>"+
-        "<button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick=\"deleteProfitLog('"+l.id+"')\">Delete</button></div>"+
-      "</div></div>";
+    var esc=function(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+    var pct=(l.cost>0)?Math.round(prof/l.cost*100):null;
+    return "<div class='fd-row pc-log-row"+(_pcSelected[l.id]?" sel":"")+"' data-id='"+l.id+"'>"+
+      "<input type='checkbox' class='fd-chk pc-chk' "+checked+" onchange=\"pcToggleSel('"+l.id+"',this.checked)\">"+
+      "<div class='fd-main' onclick=\"editProfitLog('"+l.id+"')\"><div class='fd-t'>"+(l.tourCode?"<span class='id'>"+esc(l.tourCode)+"</span>":"")+esc(l.tourLabel||l.name||"Saved calculation")+"</div>"+
+      "<div class='fd-s'>"+esc(custom)+(l.savedAt?"saved "+dDash(l.savedAt):"")+(l.cost?" · tour cost "+fmt(l.cost)+" · expenses "+fmt(l.totalExp||0):"")+"</div></div>"+
+      "<div class='fd-side'><span class='fd-tag "+(prof>=0?"ok":"bad")+"'>"+(prof>=0?"Profit":"Loss")+(pct!=null?" · "+pct+"%":"")+"</span><span class='fd-amt "+(prof>=0?"ok":"bad")+"'>"+(prof<0?"\u2212"+fmt(-prof):fmt(prof))+"</span></div>"+
+      "<div class='fd-acts'>"+fdIcon("edit","editProfitLog('"+l.id+"')","Edit")+fdIcon("del","deleteProfitLog('"+l.id+"')","Delete")+"</div>"+
+    "</div>";
   }).join(""):"<div class='empty'>Nothing saved yet — enter the expenses above and tap <b>Save analysis</b>.</div>";
   var nSel=Object.keys(_pcSelected).filter(function(k){return _pcSelected[k];}).length;
-  var toolbar=logs.length?"<div class='pc-toolbar' style='display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px'>"+
-    "<label style='display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer'><input type='checkbox' id='pcSelAll' "+(nSel&&nSel===logs.length?"checked":"")+" onchange='pcSelectAll(this.checked)' style='width:16px;height:16px;accent-color:#0a6ed1'> Select all</label>"+
-    "<span class='cnt' style='font-size:12px;color:var(--ink-soft)'>"+(nSel?nSel+" selected":"")+"</span>"+
-    "<span class='sp' style='flex:1'></span>"+
+  var toolbar=logs.length?"<div class='fd-tools'>"+
+    "<label><input type='checkbox' class='fd-chk' id='pcSelAll' "+(nSel&&nSel===logs.length?"checked":"")+" onchange='pcSelectAll(this.checked)'> Select all"+(nSel?" <span class='cnt'>· "+nSel+" selected</span>":"")+"</label>"+
+    "<span class='sp'></span>"+
     "<button class='btn btn-ghost btn-sm' id='pcExpSelBtn' onclick='exportProfitXlsx(true)'"+(nSel?"":" disabled style='opacity:.5'")+"><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:15px;height:15px'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg>Export selected (.xlsx)</button>"+
     "<button class='btn btn-ghost btn-sm' onclick='exportProfitXlsx(false)'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:15px;height:15px'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg>Export all (.xlsx)</button>"+
   "</div>":"";
-  return "<div class='card card-pad' style='margin-top:16px'><div class='section-head' style='margin-bottom:8px'><div><div class='eyebrow'>Saved</div><div class='h-sec' style='font-size:15px'>Saved cost based analysis</div></div><span class='pill plain'>"+logs.length+"</span></div>"+toolbar+body+"</div>";
+  return "<div class='card' style='margin-top:16px'><div class='card-pad' style='padding-bottom:10px'><div class='section-head' style='margin-bottom:0'><div><div class='eyebrow'>Saved</div><div class='h-sec' style='font-size:15px'>Saved cost based analysis</div></div><span class='pill plain'>"+logs.length+"</span></div></div>"+toolbar+body+"</div>";
 }
 /* Excel-like row selection for the saved profit calcs. */
 var _pcSelected={};
