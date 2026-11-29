@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 353</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 354</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 353</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 354</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7714,7 +7714,7 @@ function paymentPageHTML(){
     "<thead><tr><th colspan='2' style='text-align:left;padding:10px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:13px'>"+title+"</th></tr></thead><tbody>"+rows+"</tbody></table>";};
   var _q=(typeof _curQuote!=="undefined"&&_curQuote)||{};
   var _dep=parseFloat(_q.deposit)||0,_grd=parseFloat(_q.grand)||parseFloat(_q.total)||0;
-  var _pc=payCardsHTML({amount:_dep,amountLabel:"Deposit to confirm",ref:_q.qid||"",amounts:[{label:"Deposit to confirm",amount:_dep,primary:true,due:_q.dueDate?dDash(_q.dueDate):"",note:"confirms the booking"},{label:"Full tour price",amount:_grd,note:"pay the whole amount now"}]});
+  var _pc=payCardsHTML({amount:_dep,amountLabel:"Deposit to confirm",ref:_q.qid||"",amounts:[{label:"Deposit to confirm",amount:_dep,primary:true,due:_q.dueDate?dDash(_q.dueDate):"",note:"confirms the booking"},{label:"Pending amount",amount:Math.max(0,_grd-_dep),note:"the balance after the deposit"},{label:"Full tour price",amount:_grd,note:"pay the whole amount now"}]});
   var inCard=_pc.inCard,xCard=_pc.xCard;
   if(!_pc.any)return "";
   var html="<div id='payPage' style='padding:24px;background:#fff;color:#20302b'>"+
@@ -9206,14 +9206,14 @@ function payAmountTiles(amts,link,upi,company,pc){
   if(!amts||!amts.length)return "";
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   var lab=function(t){return "<div style='font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#5a6b62;font-weight:700;margin-bottom:3px'>"+t+"</div>";};
-  return "<div class='pay-opts' style='display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px'>"+amts.map(function(a){
+  return "<div class='pay-opts' style='display:flex;flex-direction:column;gap:10px;margin-bottom:12px'>"+amts.map(function(a){
     var u=upi?("upi://pay?pa="+encodeURIComponent(upi)+"&pn="+encodeURIComponent(company)+"&am="+Math.round(a.amount)+"&cu=INR"):"";
-    return "<div class='pay-opt' style='flex:1 1 180px;min-width:0;border:1px solid "+(a.primary?"#1f8f5f":"#cfe5d8")+";border-radius:12px;padding:12px 14px;background:#fff;"+(a.primary?"box-shadow:0 0 0 3px #e3f3ea;":"")+pc+"'>"+
+    return "<div class='pay-opt' style='min-width:0;border:1px solid "+(a.primary?"#1f8f5f":"#cfe5d8")+";border-radius:12px;padding:12px 14px;background:#fff;"+(a.primary?"box-shadow:0 0 0 3px #e3f3ea;":"")+pc+"'>"+
       lab(esc(a.label))+"<div class='pay-amt' style='font-size:24px;font-weight:700;color:#15563c;line-height:1.15'>"+fmt(a.amount)+"</div>"+
       (a.due?"<div style='font-size:11.5px;color:#c0392b;font-weight:700;margin-top:3px'>Pay by "+esc(a.due)+"</div>":"")+
       (a.note?"<div style='font-size:11px;color:#5a6b62;margin-top:3px'>"+esc(a.note)+"</div>":"")+
       ((link||u)?"<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:10px'>"+
-        (link?"<a href='"+link.replace(/'/g,"")+"' style='display:inline-block;background:"+(a.primary?"#1f8f5f":"#5a6b62")+";color:#fff;font-weight:700;font-size:12px;padding:7px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;"+pc+"'>Pay "+fmt(a.amount)+" online →</a>":"")+
+        (link?"<a href='"+link.replace(/'/g,"")+"' style='display:inline-block;background:#1f8f5f;color:#fff;font-weight:700;font-size:12px;padding:7px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;"+pc+"'>Pay "+fmt(a.amount)+" online →</a>":"")+
         (u?"<a href='"+u+"' style='display:inline-block;border:1px solid #cfe5d8;color:#15563c;font-weight:700;font-size:12px;padding:6px 10px;border-radius:8px;text-decoration:none;white-space:nowrap'>UPI · tap to pay</a>":"")+
       "</div>":"")+
     "</div>";}).join("")+"</div>";
@@ -9523,8 +9523,8 @@ function renderInvoiceDoc(){
     policyIncludesHTML(inv.isSess?"session":"group")+
     payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid,inv.payAcc,"",
       (stage==="proforma"
-        ?(deposit>0?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])
-        :((deposit>0&&pending>0)?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking · balance "+fmt(pending)+" later"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
+        ?(deposit>0?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Pending amount",amount:pending,note:"the balance after the deposit"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])
+        :((deposit>0&&pending>0)?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Pending amount",amount:pending,note:"the balance after the deposit"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
     policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true})+
     "";
   var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
