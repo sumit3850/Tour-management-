@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 350</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 351</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 350</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 351</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -6940,7 +6940,7 @@ function viewInvoices(){
         "<div class='field full'><label>Title on the invoice</label><input class='input' id='inv_title' placeholder='e.g. 6N South Andaman Herping Tour'></div>"+
         "<div class='field'><label>Group size</label><select class='input mono' id='inv_pax'>"+groupOpts+"</select></div>"+
         "<div class='field'><label>Client type</label><select class='input' id='inv_type' onchange='invTypeChanged()'><option value='indian'>Indian</option><option value='foreign'>Foreigner</option></select></div>"+
-        "<div class='field'><label>"+(invMode==="session"?"Session start date":"Tour start date")+"</label><input class='input' type='date' id='inv_start'></div>"+
+        "<div class='field'><label>"+(invMode==="session"?"Session start date":"Tour start date")+"</label><input class='input' type='date' id='inv_start' onchange='invDueAuto()'></div>"+
         "<div class='field'><label>"+(invMode==="session"?"Session end date":"Tour end date")+"</label><input class='input' type='date' id='inv_end'></div>"+
       "</div>"+
       "<div class='gq-step'><span>2</span>Guest</div>"+
@@ -6955,7 +6955,7 @@ function viewInvoices(){
         "<div class='field'><label>GST on this invoice</label><select class='input' id='inv_gstmode' onchange='invGstFieldsPaint()'><option value='intra'>CGST + "+utgstLabel()+" (supply within "+(gstStateName(payCfg.stateCode||"35")||"the state")+")</option><option value='inter'>IGST (client registered in another state)</option><option value='none'>No GST</option></select></div>"+
         "<div class='field' id='invGstIntra'><label>CGST % and "+utgstLabel()+" %</label><div style='display:flex;gap:8px'><input class='input mono' type='number' min='0' step='0.01' id='inv_cgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'><input class='input mono' type='number' min='0' step='0.01' id='inv_sgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'></div></div>"+
         "<div class='field' id='invGstInter' style='display:none'><label>IGST %</label><input class='input mono' type='number' min='0' step='0.01' id='inv_igst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?(parseFloat(payCfg.gstRate)||0):18)+"' placeholder='18'></div>"+
-        "<div class='field'><label>Due date for the pending amount"+hint("(printed in red while a balance is due)")+"</label><input class='input' type='date' id='inv_due'></div>"+
+        "<div class='field'><label>Due date for the pending amount"+hint("(automatic: 15 days before a group tour, the day before a session — change if needed)")+"</label><input class='input' type='date' id='inv_due'></div>"+
         "<div class='field'><label>Bank details to print"+hint("(tick one or both)")+"</label><div class='acc-ticks'><label><input type='checkbox' id='inv_acc_in' checked> Indian account (INR)</label><label><input type='checkbox' id='inv_acc_x'> International account</label></div></div>"+
       "</div>"+
       "<div style='margin-top:16px'><button class='btn btn-sea' onclick=\"generateInvoice('inv')\"><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:16px;height:16px'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6'/></svg>Generate invoice</button></div>"+
@@ -7016,7 +7016,7 @@ function invoiceFromQuote(id){
       :[invTourLine({nights:invNightsBetween(r.startISO||"",r.endISO||""),name:(r.tour||"Tour"),code:(r.tourCode||""),startD:startD,endD:endD,pax:pax,total:qTotal||0})],
     quotedTotal:0, quotedFrom:(r.qid||""), deposit:qDep,
     tourCode:r.tourCode||"", tourRef:r.tourRef||"",
-    dueDate:invDueFromTour((tours||[]).find(function(x){return x.id===r.tourRef;})),
+    dueDate:autoDueFor(isSess,r.startISO||"")||invDueFromTour((tours||[]).find(function(x){return x.id===r.tourRef;})),
     fromQuote:id, savedId:null
   };
   showInvoiceModal(false);
@@ -7305,7 +7305,7 @@ function docRecalcInvoice(root,prev,live){
   var feeRow=docFindRow(table,/^(platform|payment gateway|gateway) fee/i);
   var taxRow=docFindRow(table,/^taxable value/i);
   var igRow=docFindRow(table,/^IGST/i),cgRow=docFindRow(table,/^CGST/i),sgRow=docFindRow(table,/^(SGST|UTGST)/i),tgRow=docFindRow(table,/^Total GST/i);
-  var depRow=docFindRow(table,/^deposit amount/i);
+  var depRow=docFindRow(table,/^deposit (amount|to confirm)/i);
   var penRow=docFindRow(table,/^pending amount/i);
   var wordsRow=docFindRow(table,/^amount in words/i);
   var total=entered?sum:(subRow?docNum(subRow.lastElementChild):(taxRow?docNum(taxRow.lastElementChild):(totRow?docNum(totRow.lastElementChild):null)));
@@ -7713,7 +7713,8 @@ function paymentPageHTML(){
   var card=function(title,rows){if(!rows)return "";return "<table style='width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid #e2efe8;border-radius:10px;overflow:hidden;margin-bottom:14px'>"+
     "<thead><tr><th colspan='2' style='text-align:left;padding:10px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:13px'>"+title+"</th></tr></thead><tbody>"+rows+"</tbody></table>";};
   var _q=(typeof _curQuote!=="undefined"&&_curQuote)||{};
-  var _pc=payCardsHTML({amount:(parseFloat(_q.deposit)||0),amountLabel:"Deposit to confirm",ref:_q.qid||""});
+  var _dep=parseFloat(_q.deposit)||0,_grd=parseFloat(_q.grand)||parseFloat(_q.total)||0;
+  var _pc=payCardsHTML({amount:_dep,amountLabel:"Deposit to confirm",ref:_q.qid||"",amounts:[{label:"Deposit to confirm",amount:_dep,primary:true,due:_q.dueDate?dDash(_q.dueDate):"",note:"confirms the booking"},{label:"Full tour price",amount:_grd,note:"pay the whole amount now"}]});
   var inCard=_pc.inCard,xCard=_pc.xCard;
   if(!_pc.any)return "";
   var html="<div id='payPage' style='padding:24px;background:#fff;color:#20302b'>"+
@@ -8736,7 +8737,7 @@ function invPickTour(id){
   if(g("inv_end"))g("inv_end").value=t.end||"";
   var pax=(typeof tourPaxBooked==="function")?tourPaxBooked(t):0;if(g("inv_pax")&&pax>=1&&pax<=10)g("inv_pax").value=String(pax);
   if(g("inv_type")){g("inv_type").value=docTourClientType(t);if(typeof invTypeChanged==="function")invTypeChanged();}
-  if(g("inv_due"))g("inv_due").value=invDueFromTour(t)||"";
+  if(g("inv_due"))g("inv_due").value=autoDueFor(t.tourType==="session",tourDates(t).start)||invDueFromTour(t)||"";
   var guest=docTourGuest(t);
   if(guest&&g("inv_name")&&!g("inv_name").value){var c=findCustomerByName(guest);if(c)invPickGuest(guest);else g("inv_name").value=guest;}
   var gs=g("inv_guest");if(gs)gs.value=(g("inv_name")||{}).value||"";
@@ -8878,7 +8879,7 @@ function generateGroupQuotation(){
   _curQuote={qid:qid,tourCode:_tc,tourRef:(_ft?_ft.id:""),kind:(isSess?"session":"group"),tour:q.key,title:(isSess?q.label:q.title),clientType:(q.type==="foreign"?"Foreigner":"Indian"),client:JSON.parse(JSON.stringify(qClient)),date:today,validUntil:validUntil,departure:depText,endDate:endText,savedId:null,
     participants:_v0.size,total:_v0.total,perPerson:_v0.perPerson,fee:_v0.fee||0,feePct:_fp,gstRate:_g0?_g0.rate:0,gstAmount:(_v0.gst?_v0.gst.tax:0),grand:_v0.grand,depositPct:q.pct,deposit:_v0.deposit,pending:_pend0,
     /* carried so an accepted quote can seed a matching invoice */
-    costKey:q.key,typeRaw:q.type,invMode:q.mode,basis:(q.basis||""),pp:(isSess?(parseFloat(gqSessPP)||0):null),pax:_v0.size,startISO:(q.departure||""),endISO:(q.end||"")};
+    costKey:q.key,typeRaw:q.type,invMode:q.mode,basis:(q.basis||""),pp:(isSess?(parseFloat(gqSessPP)||0):null),pax:_v0.size,startISO:(q.departure||""),endISO:(q.end||""),dueDate:autoDueFor(isSess,q.departure||"")};
   var headCells=q.rows.map(function(rw){return "<th style='text-align:right;padding:10px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:11px;text-transform:uppercase;letter-spacing:.05em'>"+rw.size+" guest"+(rw.size===1?"":"s")+"</th>";}).join("");
   var cell=function(v){return "<td style='text-align:right;padding:10px 12px;border-bottom:1px solid #eef4f0;font-variant-numeric:tabular-nums'>"+(v!=null?fmt(v):"—")+"</td>";};
   var perRow=q.rows.map(function(rw){return cell(rw.perPerson);}).join("");
@@ -8925,7 +8926,7 @@ function generateGroupQuotation(){
             "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0;color:#5a6b62'>Price per person</td>"+perRow+"</tr>"+
             "<tr style='background:#f5faf7'><td style='padding:10px 12px;border-bottom:1px solid #eef4f0;font-weight:700'>Total "+(isSess?"session":"tour")+" price</td>"+totRow+"</tr>"+
             feeRowH+gstRowsH+grandRowH+
-            "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Deposit to confirm ("+q.pct+"%)</td>"+depRow+"</tr>"+
+            "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Deposit to confirm ("+q.pct+"%)"+(_curQuote.dueDate?"<div style='font-size:11px;color:#c0392b;font-weight:700;margin-top:2px'>pay by "+dDash(_curQuote.dueDate)+"</div>":"")+"</td>"+depRow+"</tr>"+
             "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Pending amount</td>"+pendRow+"</tr>"+
           "</tbody>"+
         "</table></div>"+
@@ -9033,7 +9034,7 @@ function saveCurrentQuote(){
       clientType:_curQuote.clientType, guest:cl.name||"", address:cl.address||"", gst:cl.gst||"",
       date:_curQuote.date, validUntil:_curQuote.validUntil, departure:_curQuote.departure||"", endDate:_curQuote.endDate||"",
       participants:_curQuote.participants, total:_curQuote.total, perPerson:_curQuote.perPerson,
-      depositPct:_curQuote.depositPct, deposit:_curQuote.deposit, pending:_curQuote.pending,
+      depositPct:_curQuote.depositPct, deposit:_curQuote.deposit, pending:_curQuote.pending, dueDate:_curQuote.dueDate||"",
       costKey:_curQuote.costKey||"", typeRaw:_curQuote.typeRaw||"indian", invMode:_curQuote.invMode||"group",
       basis:_curQuote.basis||"", pp:_curQuote.pp||null, pax:_curQuote.pax||_curQuote.participants||2,
       startISO:_curQuote.startISO||"", endISO:_curQuote.endISO||"",
@@ -9052,7 +9053,7 @@ function saveCurrentQuote(){
 /* Open a saved quotation read-only (with share / print). */
 function openSavedQuote(id){
   var rec=quotationLog.find(function(x){return x.id===id;});if(!rec)return;
-  _curQuote={qid:rec.qid,kind:rec.kind,title:rec.tour,clientType:rec.clientType,client:{},date:rec.date,validUntil:rec.validUntil,departure:rec.departure,savedId:rec.id,tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",
+  _curQuote={dueDate:rec.dueDate||"",qid:rec.qid,kind:rec.kind,title:rec.tour,clientType:rec.clientType,client:{},date:rec.date,validUntil:rec.validUntil,departure:rec.departure,savedId:rec.id,tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",
     total:rec.total,perPerson:rec.perPerson,deposit:rec.deposit,pending:rec.pending,depositPct:rec.depositPct,participants:rec.participants};
   var foot="<div class='modal-foot' style='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap'>"+
     "<button class='btn btn-ghost' onclick='closeModal()'>Close</button>"+
@@ -9198,6 +9199,25 @@ function rupeesInWords(n){return "Rupees "+amountInWords(n)+" Only";}
 /* The payment cards printed on documents: default India account, default
    international account (full-width tables, one under the other), and the
    pay-online panel (large UPI QR, amount, UPI ID, payment link). */
+/* The amount options inside the pay-online panel: one tile per amount (e.g. the
+   deposit to confirm and the full amount), each with its own pay button and UPI
+   tap-to-pay link carrying that amount. */
+function payAmountTiles(amts,link,upi,company,pc){
+  if(!amts||!amts.length)return "";
+  var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var lab=function(t){return "<div style='font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#5a6b62;font-weight:700;margin-bottom:3px'>"+t+"</div>";};
+  return "<div class='pay-opts' style='display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px'>"+amts.map(function(a){
+    var u=upi?("upi://pay?pa="+encodeURIComponent(upi)+"&pn="+encodeURIComponent(company)+"&am="+Math.round(a.amount)+"&cu=INR"):"";
+    return "<div class='pay-opt' style='flex:1 1 180px;min-width:0;border:1px solid "+(a.primary?"#1f8f5f":"#cfe5d8")+";border-radius:12px;padding:12px 14px;background:#fff;"+(a.primary?"box-shadow:0 0 0 3px #e3f3ea;":"")+pc+"'>"+
+      lab(esc(a.label))+"<div class='pay-amt' style='font-size:24px;font-weight:700;color:#15563c;line-height:1.15'>"+fmt(a.amount)+"</div>"+
+      (a.due?"<div style='font-size:11.5px;color:#c0392b;font-weight:700;margin-top:3px'>Pay by "+esc(a.due)+"</div>":"")+
+      (a.note?"<div style='font-size:11px;color:#5a6b62;margin-top:3px'>"+esc(a.note)+"</div>":"")+
+      ((link||u)?"<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:10px'>"+
+        (link?"<a href='"+link.replace(/'/g,"")+"' style='display:inline-block;background:"+(a.primary?"#1f8f5f":"#5a6b62")+";color:#fff;font-weight:700;font-size:12px;padding:7px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;"+pc+"'>Pay "+fmt(a.amount)+" online →</a>":"")+
+        (u?"<a href='"+u+"' style='display:inline-block;border:1px solid #cfe5d8;color:#15563c;font-weight:700;font-size:12px;padding:6px 10px;border-radius:8px;text-decoration:none;white-space:nowrap'>UPI · tap to pay</a>":"")+
+      "</div>":"")+
+    "</div>";}).join("")+"</div>";
+}
 function payCardsHTML(opt){
   opt=opt||{};
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
@@ -9211,7 +9231,8 @@ function payCardsHTML(opt){
   var upi=(payCfg.upi||"").trim();
   var qr=(payCfg.printQr!==false&&payCfg.upiQr)?payCfg.upiQr:"";
   var company=(window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours";
-  var upiUrl=upi?("upi://pay?pa="+encodeURIComponent(upi)+"&pn="+encodeURIComponent(company)+(opt.amount>0?"&am="+Math.round(opt.amount):"")+"&cu=INR"):"";
+  var amts=(opt.amounts&&opt.amounts.length)?opt.amounts.filter(function(a){return a&&a.amount>0;}):((opt.amount>0)?[{label:opt.amountLabel||"Amount payable",amount:opt.amount,primary:true}]:[]);
+  var upiUrl=upi?("upi://pay?pa="+encodeURIComponent(upi)+"&pn="+encodeURIComponent(company)+(amts[0]?"&am="+Math.round(amts[0].amount):"")+"&cu=INR"):"";
   var pc="-webkit-print-color-adjust:exact;print-color-adjust:exact;";
   var lab=function(t){return "<div style='font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#5a6b62;font-weight:700;margin-bottom:3px'>"+t+"</div>";};
   var online=(link||upi||qr)?
@@ -9226,10 +9247,10 @@ function payCardsHTML(opt){
           "<div style='font-size:11px;color:#15563c;margin-top:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase'>Scan to pay</div>"+
         "</div>":"")+
         "<div style='flex:1;min-width:220px'>"+
-          (opt.amount>0?lab(opt.amountLabel||"Amount payable")+"<div class='pay-amt' style='font-size:26px;font-weight:700;color:#15563c;line-height:1.15;margin-bottom:10px'>"+fmt(opt.amount)+"</div>":"")+
+          payAmountTiles(amts,link,upi,company,pc)+
           (qr?"<div style='font-size:12.5px;color:#20302b;margin-bottom:12px;line-height:1.5'>Scan the QR with <b>GPay, PhonePe, Paytm, BHIM</b> or any UPI app.</div>":"")+
           (upi?"<div style='margin-bottom:12px'>"+lab("UPI ID")+"<span style='display:inline-block;font-family:monospace;font-weight:700;font-size:13.5px;color:#15563c;background:#eef7f1;border:1px solid #cfe5d8;border-radius:8px;padding:6px 12px'>"+esc(upi)+"</span>"+(upiUrl?" <a href='"+upiUrl+"' style='font-size:12px;color:#1f8f5f;font-weight:600;margin-left:6px'>tap to pay</a>":"")+"</div>":"")+
-          (link?"<div style='margin-bottom:10px'>"+lab("Cards / netbanking")+"<a href='"+link.replace(/'/g,"")+"' style='display:inline-block;background:#1f8f5f;color:#fff;font-weight:700;font-size:12.5px;padding:8px 16px;border-radius:8px;text-decoration:none;"+pc+"'>Pay securely online →</a>"+
+          (link?"<div style='margin-bottom:10px'>"+lab("Cards / netbanking")+(amts.length?"":"<a href='"+link.replace(/'/g,"")+"' style='display:inline-block;background:#1f8f5f;color:#fff;font-weight:700;font-size:12.5px;padding:8px 16px;border-radius:8px;text-decoration:none;"+pc+"'>Pay securely online →</a>")+
             "<div style='font-size:11px;color:#5a6b62;margin-top:5px;overflow-wrap:anywhere'>"+esc(link.replace(/^https?:\/\//,""))+"</div></div>":"")+
           "<div style='font-size:11px;color:#5a6b62;margin-top:4px'>Please mention "+(opt.ref?"<b>"+esc(opt.ref)+"</b>":"the document number")+" in your payment reference.</div>"+
         "</div>"+
@@ -9238,8 +9259,8 @@ function payCardsHTML(opt){
   return {inCard:inCard,xCard:xCard,online:online,any:!!(inCard||xCard||online)};
 }
 /* "Payment details" block printed on invoices: bank cards one under the other, then pay online. */
-function payNowHTML(amount,ref,acc,amountLabel){
-  var c=payCardsHTML({amount:amount,ref:ref,amountLabel:amountLabel});if(!c.any)return "";
+function payNowHTML(amount,ref,acc,amountLabel,amounts){
+  var c=payCardsHTML({amount:amount,ref:ref,amountLabel:amountLabel,amounts:amounts});if(!c.any)return "";
   acc=acc||"both";
   var cards=acc==="none"?"":((acc==="in"?c.inCard:(acc==="x"?c.xCard:c.inCard+c.xCard))||(c.inCard||c.xCard));
   return "<div style='margin-bottom:16px'><div class='doc-title' style='font-weight:700;font-size:13px;color:#15563c;margin-bottom:10px'>Payment details"+(amount>0?" · amount payable "+fmt(amount):"")+"</div>"+
@@ -9299,10 +9320,21 @@ function generateInvoice(src){
     tourCode:(linkTour?tourCode(linkTour):""),tourRef:(linkTour?linkTour.id:""),
     startDate:startD,endDate:endD,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
     gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?invAccFromTicks():"",
-    dueDate:(fromInv&&gv("inv_due"))||invDueFromTour(linkTour)};
+    dueDate:(fromInv&&gv("inv_due"))||autoDueFor(isSess,_isoS)||invDueFromTour(linkTour)};
   invGstCfg(_curInvoice);
   showInvoiceModal(false);
 }
+/* Due-date rule: a group tour's balance is due 15 days before the start date, a
+   session's the day before the session; never earlier than today. */
+function autoDueFor(isSess,startISO){
+  if(!startISO)return "";
+  var d=new Date(startISO+"T00:00:00");if(isNaN(d))return "";
+  d.setDate(d.getDate()-(isSess?1:15));
+  var iso=d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+  return iso<todayISO?todayISO:iso;
+}
+/* The form's due date follows the start date (group: −15 days, session: −1 day). */
+function invDueAuto(){var st=document.getElementById("inv_start"),du=document.getElementById("inv_due");if(!st||!du)return;du.value=autoDueFor(invMode==="session",st.value||"")||"";}
 /* The due date for the pending amount: the tour's own due date, else the booking contact's. */
 function invDueFromTour(t){if(!t)return "";if(t.due)return t.due;var pb=t.pocId?(bookings||[]).find(function(b){return b.id===t.pocId;}):null;if(!pb)pb=(bookings||[]).find(function(b){return b.tour===t.id&&b.lastPendingDate;});return (pb&&pb.lastPendingDate)||"";}
 /* Form helpers: client type picks the bank details; a client GSTIN from another state picks IGST. */
@@ -9342,7 +9374,7 @@ function invStageHTML(st){
   var pro=st==="proforma";
   return "<div class='doc-stage-wrap' style='text-align:center;margin:-6px 0 14px'><span class='doc-stage' data-stage='"+st+"' style='display:inline-block;padding:4px 14px;border-radius:99px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;"+(pro?"background:#fff7ed;color:#9a3412;border:1px solid #fed7aa":"background:#e9f4ee;color:#15563c;border:1px solid #d3e7db")+"'>"+invStageLabel(st)+(pro?" \u00b7 advance payment request":"")+"</span></div>";
 }
-function invStageLabels(st){return st==="proforma"?{dep:"Deposit amount (payable now)",pen:"Pending amount (payable later)"}:{dep:"Deposit amount (received)",pen:"Pending amount (due)"};}
+function invStageLabels(st){return st==="proforma"?{dep:"Deposit to confirm (payable now)",pen:"Pending amount (payable later)"}:{dep:"Deposit to confirm (received)",pen:"Pending amount (due)"};}
 /* Stamp + wording on a document already in the DOM (a saved invoice has no line data to re-render from). */
 function invApplyStageToDom(st){
   var body=document.getElementById("quotationBody");if(!body)return;
@@ -9353,7 +9385,7 @@ function invApplyStageToDom(st){
   var L=invStageLabels(st);
   Array.prototype.forEach.call(body.querySelectorAll("table tfoot tr, table tr"),function(tr){
     var c=tr.firstElementChild;if(!c)return;var t=(c.textContent||"").trim();
-    if(/^Deposit amount/i.test(t)){c.textContent=L.dep;}
+    if(/^Deposit (amount|to confirm)/i.test(t)){c.textContent=L.dep;}
     else if(/^Pending amount/i.test(t)){var b=c.querySelector("b");if(b)b.textContent=L.pen;else c.textContent=L.pen;}
   });
 }
@@ -9488,7 +9520,10 @@ function renderInvoiceDoc(){
     feeNote+
     invTaxSummaryHTML(inv,F,gst)+
     policyIncludesHTML(inv.isSess?"session":"group")+
-    payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid,inv.payAcc,stage==="proforma"?(deposit>0?"Advance payable now":"Amount payable"):(deposit>0?"Balance payable":"Amount payable"))+
+    payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid,inv.payAcc,"",
+      (stage==="proforma"
+        ?(deposit>0?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])
+        :(deposit>0?[{label:"Balance payable",amount:pending,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"deposit of "+fmt(deposit)+" received"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
     policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true})+
     "";
   var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
@@ -9534,7 +9569,7 @@ function invLiveTotals(){
   rows.forEach(function(tr){
     var lab=(tr.firstElementChild||{}).textContent||"";var cell=tr.lastElementChild;if(!cell||cell.querySelector("input"))return;
     if(/^Pending amount/.test(lab))cell.textContent=fmt(pending);
-    else if(/^Deposit amount/.test(lab))cell.textContent=fmt(deposit);
+    else if(/^Deposit (amount|to confirm)/i.test(lab))cell.textContent=fmt(deposit);
     else if(/^(Grand Total|Total Amount)/.test(lab))cell.textContent=fmt(grand);
     else if(/^Taxable value/.test(lab))cell.textContent=fmt(taxable);
     else if(/^Sub-?total/i.test(lab))cell.textContent=fmt(taxable);
