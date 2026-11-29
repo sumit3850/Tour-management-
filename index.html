@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 356</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 357</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 356</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 357</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -9557,9 +9557,36 @@ function matchPaymentToInvoice(p){
     var phones=[b.phone,c&&c.phone,cd.phone].map(function(v){return String(v||"").replace(/\D/g,"").slice(-10);}).filter(function(v){return v.length>=7;});
     var contact=(em&&emails.indexOf(em)>-1)||(ph.length>=7&&phones.indexOf(ph)>-1);
     if(!contact)return false;
-    return near(amt,x.deposit)||near(amt,x.pending)||near(amt,x.grandTotal);
+    x._amtHit=near(amt,x.deposit)||near(amt,x.pending)||near(amt,x.grandTotal);
+    return true;
   });
-  return cands.length===1?cands[0]:null;
+  /* one open invoice for that guest → it is theirs, whatever the amount (a ₹1 test
+     payment included); several → only an amount that fits exactly one of them */
+  if(cands.length===1){delete cands[0]._amtHit;return cands[0];}
+  var hits=cands.filter(function(x){return x._amtHit;});cands.forEach(function(x){delete x._amtHit;});
+  return hits.length===1?hits[0]:null;
+}
+/* Settings → Online payments → Check connection: where does the chain stop? */
+async function payCheckConnection(){
+  var box=document.getElementById("pay_check");if(!box)return;
+  var rows=[];var ok=function(t){return "<div style='color:#1f8f5f'>✓ "+t+"</div>";},bad=function(t){return "<div style='color:#c0392b'>✗ "+t+"</div>";};
+  box.innerHTML="<div style='color:var(--ink-soft)'>Checking…</div>";
+  var url=paymentsWebhookUrl();
+  if(!url){box.innerHTML=bad("No webhook URL yet — sign in and run supabase/saas/lead-intake.sql (the URL carries your workspace token).");return;}
+  rows.push(ok("Webhook URL ready"));
+  var cl=sbClient();
+  try{var r=cl?await cl.rpc("list_payments"):null;if(r&&!r.error&&Array.isArray(r.data)){rows.push(ok("Payments table: "+r.data.length+" payment"+(r.data.length===1?"":"s")+" received so far"+(unmatchedPayments().length?" · "+unmatchedPayments().length+" waiting under Reminders → Payments":"")));_payments=r.data;reconcilePayments();}
+    else rows.push(bad("Payments table not found — run supabase/saas/payments.sql in the Supabase SQL editor"));}catch(e){rows.push(bad("Payments table not found — run supabase/saas/payments.sql"));}
+  try{var res=await fetch(url,{method:"GET"});var j=null;try{j=await res.json();}catch(e){}
+    if(!res.ok||!j||!j.deployed)rows.push(bad("Webhook function not deployed — run: supabase functions deploy razorpay-webhook --no-verify-jwt"));
+    else{rows.push(ok("Webhook function deployed"));
+      rows.push(j.secret?ok("Webhook secret set"):bad("Webhook secret missing — run: supabase secrets set RAZORPAY_WEBHOOK_SECRET=… (the same string typed into Razorpay)"));
+      rows.push(j.workspace?ok("Workspace token recognised"):bad("Workspace token not recognised — copy the URL again after Rotate token"));
+      if(j.table===false)rows.push(bad("Function cannot see the payments table — run supabase/saas/payments.sql"));}
+  }catch(e){rows.push(bad("Webhook function not reachable — deploy it: supabase functions deploy razorpay-webhook --no-verify-jwt"));}
+  rows.push("<div style='color:var(--ink-soft);margin-top:6px'>If everything is ticked and a payment still does not arrive: in Razorpay → Settings → Webhooks open the webhook and check its delivery log — a 401 means the secret differs, a 403 the URL token. Note that a payment made by scanning the UPI QR or the UPI tap-to-pay link on an invoice goes straight to your bank and never passes through Razorpay; only payments made through the Razorpay payment page or a Razorpay payment link arrive here.</div>");
+  box.innerHTML=rows.join("");
+  renderLeadSourceFields();
 }
 /* Add a received amount to an invoice record and push it through to the booking. */
 function applyPaymentToInvoice(rec,amount,p){
@@ -12452,7 +12479,9 @@ function viewSettings(){
   "<div class='card card-pad' style='margin-top:16px'><div class='eyebrow'>Online payments</div><div class='h-sec' style='margin-bottom:4px'>Razorpay → invoices, by themselves</div>"+
     "<div class='bl-sub'>Paste this URL in Razorpay → Settings → Webhooks (events <b>payment.captured</b> and <b>payment_link.paid</b>) with the secret you set in Supabase. Every payment then lands here, is matched to its invoice and updates the booking. Setup: <span class='mono'>docs/PAYMENTS.md</span>.</div>"+
     "<div class='field' style='margin-top:10px'><label>Webhook URL</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='pay_hook' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' style='flex:none;min-width:0' onclick=\"copyLS('pay_hook')\">Copy</button></div></div>"+
-    "<div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px'><span class='pill plain' id='pay_state'>—</span><button class='btn btn-ghost btn-sm' onclick='pullPayments().then(function(ok){renderLeadSourceFields();alert(ok?\"Payments pulled.\":\"Could not read payments — run supabase/saas/payments.sql and sign in.\");})'>Pull now</button></div>"+
+    "<div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px'><span class='pill plain' id='pay_state'>—</span><button class='btn btn-ghost btn-sm' onclick='pullPayments().then(function(ok){renderLeadSourceFields();alert(ok?\"Payments pulled.\":\"Could not read payments — run supabase/saas/payments.sql and sign in.\");})'>Pull now</button><button class='btn btn-sea btn-sm' onclick='payCheckConnection()'>Check connection</button></div>"+
+    "<div id='pay_check' style='font-size:12.5px;line-height:1.6;margin-top:10px'></div>"+
+    "<p style='font-size:11.5px;color:var(--ink-soft);margin-top:8px'>Only payments made through your Razorpay payment page or a Razorpay payment link arrive here. A guest who scans the UPI QR or taps the UPI link on an invoice pays your bank directly — Razorpay never sees it, so mark that one with <b>Deposit received</b> on the invoice.</p>"+
   "</div>"+
   (function(){var gw=msgGateway();var def=msgGatewayUrl();return "<div class='card card-pad' style='margin-top:16px'>"+
     "<div class='eyebrow'>Automation</div><div class='h-sec' style='margin-bottom:6px'>Messaging gateway <span class='pill "+(gw.on?"completed":"plain")+"' style='font-size:11px'>"+(gw.on?"Automatic sending on":"Manual")+"</span></div>"+
