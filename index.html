@@ -1377,7 +1377,7 @@ html.dark .nt-mode.on{background:#173326;color:#8fd3ad}
 .btn-row > .btn,.modal-foot > .btn,.sticky-actions > .btn,.tourist-toggle > .btn,.bk-quick-row > .btn,div:has(> .btn):not(:has(> :not(.btn))):not(.tabs) > .btn{flex:1 1 0;min-width:120px;max-width:240px;justify-content:center;text-align:center;box-sizing:border-box;white-space:normal;line-height:1.25;overflow:hidden}
 .tourist-toggle > .btn{min-width:0;max-width:160px}
 @media(max-width:600px){
-  .btn-row > .btn,.modal-foot > .btn,.sticky-actions > .btn,.tourist-toggle > .btn,.bk-quick-row > .btn,div:has(> .btn):not(:has(> :not(.btn))):not(.tabs) > .btn{flex:1 1 calc(50% - 4px);min-width:0;max-width:none}
+  .btn-row > .btn,.modal-foot > .btn,.sticky-actions > .btn,.tourist-toggle > .btn,.bk-quick-row > .btn,div:has(> .btn):not(:has(> :not(.btn))):not(.tabs) > .btn{flex:1 1 calc(50% - 8px);min-width:0;max-width:none;padding-left:8px;padding-right:8px}
   .pc-actions{display:flex;flex-wrap:wrap;gap:8px}.pc-actions > .btn{flex:1 1 calc(50% - 4px)}
 }
 /* ===== Console-wide motion ==========================================
@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 359</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 360</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 359</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 360</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7810,9 +7810,12 @@ function printQuotation() {
         body.inv-print #invPage1 img{max-height:96px !important;margin-bottom:2px !important}
         body.inv-print #quotationBody .itbl td,body.inv-print #quotationBody .itbl th{padding:6px 10px !important}
         /* page 2: bank cards side by side, QR at a readable size, pay options in a row */
-        body.inv-print .pay-cards{display:flex;gap:12px;align-items:flex-start}
-        body.inv-print .pay-cards>table{flex:1 1 0;min-width:0;margin-bottom:10px !important}
-        body.inv-print .pay-cards td{padding:4px 10px !important;overflow-wrap:anywhere}body.inv-print .pay-cards td:first-child{width:112px !important;white-space:normal !important}
+        /* bank accounts one under the other; inside each card the details run in two columns */
+        body.inv-print .pay-cards>table{width:100%;margin-bottom:8px !important;display:block}
+        body.inv-print .pay-cards thead,body.inv-print .pay-cards thead tr,body.inv-print .pay-cards thead th{display:block;width:100%}
+        body.inv-print .pay-cards tbody{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr)}
+        body.inv-print .pay-cards tbody tr{display:contents}
+        body.inv-print .pay-cards td{display:block;padding:5px 12px !important;overflow-wrap:anywhere;width:auto !important;border-bottom:1px solid #eef4f0}
         body.inv-print .pay-online-body{padding:10px 14px !important;gap:16px !important;align-items:flex-start !important}
         body.inv-print .pay-online>div:first-child{padding:8px 16px !important}
         body.inv-print .pay-online img{width:168px !important;height:168px !important;padding:6px !important}
