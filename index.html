@@ -1909,7 +1909,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 344</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 345</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1918,7 +1918,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 344</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 345</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -6923,7 +6923,7 @@ function viewInvoices(){
           :"<div class='field'><label>Rate card"+hint("(quoted total)")+"</label><select class='input' id='inv_cat'>"+tourOpts+"</select></div>")+
         "<div class='field full'><label>Title on the invoice</label><input class='input' id='inv_title' placeholder='e.g. 6N South Andaman Herping Tour'></div>"+
         "<div class='field'><label>Group size</label><select class='input mono' id='inv_pax'>"+groupOpts+"</select></div>"+
-        "<div class='field'><label>Client type</label><select class='input' id='inv_type'><option value='indian'>Indian</option><option value='foreign'>Foreigner</option></select></div>"+
+        "<div class='field'><label>Client type</label><select class='input' id='inv_type' onchange='invTypeChanged()'><option value='indian'>Indian</option><option value='foreign'>Foreigner</option></select></div>"+
         "<div class='field'><label>"+(invMode==="session"?"Session start date":"Tour start date")+"</label><input class='input' type='date' id='inv_start'></div>"+
         "<div class='field'><label>"+(invMode==="session"?"Session end date":"Tour end date")+"</label><input class='input' type='date' id='inv_end'></div>"+
       "</div>"+
@@ -6931,8 +6931,15 @@ function viewInvoices(){
       "<div class='cost-grid'>"+
         "<div class='field full'><label>Guest"+hint("(customer database — fills the name and address)")+"</label><select class='input' id='inv_guest' onchange='invPickGuest(this.value)'>"+docGuestOptions("")+"</select></div>"+
         "<div class='field'><label>Invoice to"+hint("(guest / company, as printed)")+"</label><input class='input' id='inv_name' placeholder='Guest name'></div>"+
-        "<div class='field'><label>Client GST No."+hint("(optional — sets CGST/SGST vs IGST)")+"</label><input class='input mono' id='inv_gst' placeholder='29XXXXXXXXXXXZ5'></div>"+
+        "<div class='field'><label>Client GST No."+hint("(optional — another state switches to IGST)")+"</label><input class='input mono' id='inv_gst' placeholder='29XXXXXXXXXXXZ5' onchange='invGstNoChanged()'></div>"+
         "<div class='field full'><label>Address</label><input class='input' id='inv_addr' placeholder='Billing address'></div>"+
+      "</div>"+
+      "<div class='gq-step'><span>3</span>Tax &amp; payment details</div>"+
+      "<div class='cost-grid'>"+
+        "<div class='field'><label>GST on this invoice</label><select class='input' id='inv_gstmode' onchange='invGstFieldsPaint()'><option value='intra'>CGST + "+utgstLabel()+" (supply within "+(gstStateName(payCfg.stateCode||"35")||"the state")+")</option><option value='inter'>IGST (client registered in another state)</option><option value='none'>No GST</option></select></div>"+
+        "<div class='field' id='invGstIntra'><label>CGST % and "+utgstLabel()+" %</label><div style='display:flex;gap:8px'><input class='input mono' type='number' min='0' step='0.01' id='inv_cgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'><input class='input mono' type='number' min='0' step='0.01' id='inv_sgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'></div></div>"+
+        "<div class='field' id='invGstInter' style='display:none'><label>IGST %</label><input class='input mono' type='number' min='0' step='0.01' id='inv_igst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?(parseFloat(payCfg.gstRate)||0):18)+"' placeholder='18'></div>"+
+        "<div class='field'><label>Bank details to print"+hint("(Indian clients: INR account · foreign clients: international account)")+"</label><select class='input' id='inv_acc'><option value='in'>Indian account (INR)</option><option value='x'>International account</option><option value='both'>Both accounts</option></select></div>"+
       "</div>"+
       "<div style='margin-top:16px'><button class='btn btn-sea' onclick=\"generateInvoice('inv')\"><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:16px;height:16px'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6'/></svg>Generate invoice</button></div>"+
     "</div>"+
@@ -6988,7 +6995,7 @@ function invoiceFromQuote(id){
     client:{name:r.guest||"",address:r.address||"",gst:r.gst||"",country:""},
     date:today, startDate:startD, endDate:endD, participants:pax,
     isSess:isSess, sessDur:"",
-    lines:isSess?[{label:lineLabel, qty:(perLine?pax:1), rate:(perLine?perP:(qTotal||0)), amount:qTotal||0}]:invDefaultLines(),
+    lines:isSess?[{label:lineLabel, sac:"998556", qty:(perLine?pax:1), rate:(perLine?perP:(qTotal||0)), amount:qTotal||0}]:invDefaultLines(),
     quotedTotal:qTotal||0, quotedFrom:(r.qid||""), deposit:qDep,
     tourCode:r.tourCode||"", tourRef:r.tourRef||"",
     fromQuote:id, savedId:null
@@ -6998,7 +7005,55 @@ function invoiceFromQuote(id){
 /* Every generated invoice starts with these categories and blank amounts; the
    operator fills in what applies. Labels are matched by lineAmt() for the sheet export. */
 var INV_DEFAULT_CATS=["Accommodation","Transportation and Logistics","Food and Water Bottles","Entry Fee","Guide Fee"];
-function invDefaultLines(){return INV_DEFAULT_CATS.map(function(l){return {label:l,qty:1,rate:"",amount:""};});}
+/* SAC (service accounting) codes printed per invoice line. */
+var SAC_CODES=[
+  ["998555","Tour Operator Services","Organizing and operating birdwatching tours, wildlife observation tours and customized nature-tour packages."],
+  ["998556","Tourist Guide Services","Providing expert-guided birdwatching, wildlife observation and nature exploration experiences."],
+  ["998557","Tourism Promotion and Visitor Information Services","Promoting eco-tourism, endemic bird species, natural habitats and tourism destinations in Andaman & Nicobar Islands."],
+  ["998559","Other Travel Arrangement and Related Services","Preparing personalized travel itineraries and coordinating related tourism arrangements."],
+  ["998552","Reservation Services for Accommodation, Cruises and Package Tours","Arranging hotel stays, accommodation and package-tour reservations for tourists."]];
+function sacName(code){var r=SAC_CODES.find(function(x){return x[0]===String(code||"").trim();});return r?r[1]:"";}
+function sacDefaultFor(label){
+  var l=String(label||"").toLowerCase();
+  if(/guide|session/.test(l))return "998556";
+  if(/accommodation|hotel|stay|resort|ship|ferry|cruise|ticket|reservation/.test(l))return "998552";
+  if(/transport|logistic|travel|vehicle|itinerar|pick-?up|drop/.test(l))return "998559";
+  return "998555";
+}
+/* GST state codes for "Place of supply". Union territories without a legislature levy UTGST instead of SGST. */
+var GST_STATES={"01":"Jammu and Kashmir","02":"Himachal Pradesh","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"Uttar Pradesh","10":"Bihar","11":"Sikkim","12":"Arunachal Pradesh","13":"Nagaland","14":"Manipur","15":"Mizoram","16":"Tripura","17":"Meghalaya","18":"Assam","19":"West Bengal","20":"Jharkhand","21":"Odisha","22":"Chhattisgarh","23":"Madhya Pradesh","24":"Gujarat","26":"Dadra and Nagar Haveli and Daman and Diu","27":"Maharashtra","29":"Karnataka","30":"Goa","31":"Lakshadweep","32":"Kerala","33":"Tamil Nadu","34":"Puducherry","35":"Andaman and Nicobar Islands","36":"Telangana","37":"Andhra Pradesh","38":"Ladakh"};
+var UTGST_CODES={"04":1,"26":1,"31":1,"35":1,"38":1};
+function gstStateName(code){code=String(code||"").slice(0,2);return GST_STATES[code]||"";}
+function placeOfSupply(){var c=(payCfg.stateCode||"35").slice(0,2);var n=gstStateName(c);return n?n+" ("+c+")":c;}
+/* Per-invoice GST + bank-details choice, filled with defaults the first time it is read:
+   gstMode "intra" (CGST + SGST/UTGST) · "inter" (IGST) · "none"; the % of each half can
+   be set on the invoice; payAcc "in" (Indian account) · "x" (international) · "both". */
+function invGstCfg(inv){
+  if(!inv)return null;
+  var rate=parseFloat(payCfg.gstRate)||0;
+  if(!inv.gstMode){
+    if(rate<=0)inv.gstMode="none";
+    else{var ours=(payCfg.stateCode||"35").slice(0,2),theirs=String((inv.client&&inv.client.gst)||"").trim().slice(0,2);inv.gstMode=(theirs&&/^\d\d$/.test(theirs)&&theirs!==ours)?"inter":"intra";}
+  }
+  var half=rate>0?Math.round(rate*50)/100:9;
+  if(inv.cgstPct==null||inv.cgstPct==="")inv.cgstPct=half;
+  if(inv.sgstPct==null||inv.sgstPct==="")inv.sgstPct=half;
+  if(inv.igstPct==null||inv.igstPct==="")inv.igstPct=rate>0?rate:18;
+  if(!inv.payAcc)inv.payAcc=/foreign/i.test(String(inv.clientType||""))?"x":"in";
+  return inv;
+}
+function utgstLabel(){return UTGST_CODES[(payCfg.stateCode||"35").slice(0,2)]?"UTGST":"SGST";}
+/* GST figures for the invoice from its own settings (null when no GST applies). */
+function invGst(inv,taxable){
+  invGstCfg(inv);
+  if(inv.gstMode==="none")return null;
+  var r2=function(x){return Math.round(x*100)/100;};
+  if(inv.gstMode==="inter"){var ip=parseFloat(inv.igstPct)||0;if(ip<=0)return null;var ig=r2(taxable*ip/100);return {mode:"inter",rate:ip,igstPct:ip,cgstPct:0,sgstPct:0,igst:ig,cgst:0,sgst:0,tax:ig,grand:r2(taxable+ig),ut:utgstLabel(),inter:true};}
+  var cp=parseFloat(inv.cgstPct)||0,sp=parseFloat(inv.sgstPct)||0;if(cp+sp<=0)return null;
+  var cg=r2(taxable*cp/100),sg=r2(taxable*sp/100);
+  return {mode:"intra",rate:cp+sp,igstPct:0,cgstPct:cp,sgstPct:sp,igst:0,cgst:cg,sgst:sg,tax:r2(cg+sg),grand:r2(taxable+cg+sg),ut:utgstLabel(),inter:false};
+}
+function invDefaultLines(){return INV_DEFAULT_CATS.map(function(l){return {label:l,sac:sacDefaultFor(l),qty:1,rate:"",amount:""};});}
 /* Each line is qty × rate = amount (the amount is what older records stored on
    its own: qty 1, rate = amount). */
 function invLineBlank(l){return !l||l.amount===""||l.amount==null||isNaN(parseFloat(l.amount));}
@@ -7193,13 +7248,18 @@ function docRecalcInvoice(root,prev,live){
   var lines=[];var entered=false;var sum=0;
   Array.prototype.forEach.call(table.querySelectorAll("tbody tr"),function(tr){
     var C=tr.children;if(C.length<2)return;
-    var amt=docNum(tr.lastElementChild),qty=null,rate=null;
-    if(C.length>=4){
+    var amt=docNum(tr.lastElementChild),qty=null,rate=null,sac="",labelCell=C[0];
+    if(C.length>=6){
+      /* # · Description · SAC · Qty · Rate · Amount */
+      labelCell=C[1];sac=docCellText(C[2]);qty=docNum(C[3]);rate=docNum(C[4]);
+      if(qty!=null&&rate!=null&&focus&&(focus===C[3]||focus===C[4])){var nt6=Math.round(qty*rate*100)/100;if(docCellText(C[5])!==fmt(nt6)){C[5].textContent=fmt(nt6);changed++;}amt=nt6;}
+    }else if(C.length>=4){
       qty=docNum(C[1]);rate=docNum(C[2]);
       /* a qty or rate being typed re-derives the line total */
       if(qty!=null&&rate!=null&&focus&&(focus===C[1]||focus===C[2])){var nt=Math.round(qty*rate*100)/100;if(docCellText(C[3])!==fmt(nt)){C[3].textContent=fmt(nt);changed++;}amt=nt;}
     }
-    var ln={label:docCellText(C[0]),amount:(amt==null?"":amt)};
+    var ln={label:docCellText(labelCell),amount:(amt==null?"":amt)};
+    if(sac)ln.sac=sac;
     if(qty!=null&&qty>0)ln.qty=qty;if(rate!=null)ln.rate=rate;
     lines.push(ln);
     if(amt!=null){entered=true;sum+=amt;}
@@ -7208,7 +7268,7 @@ function docRecalcInvoice(root,prev,live){
   var subRow=docFindRow(table,/^sub-?total/i);
   var feeRow=docFindRow(table,/^(platform|payment gateway|gateway) fee/i);
   var taxRow=docFindRow(table,/^taxable value/i);
-  var igRow=docFindRow(table,/^IGST/i),cgRow=docFindRow(table,/^CGST/i),sgRow=docFindRow(table,/^SGST/i);
+  var igRow=docFindRow(table,/^IGST/i),cgRow=docFindRow(table,/^CGST/i),sgRow=docFindRow(table,/^(SGST|UTGST)/i);
   var depRow=docFindRow(table,/^deposit amount/i);
   var penRow=docFindRow(table,/^pending amount/i);
   var wordsRow=docFindRow(table,/^amount in words/i);
@@ -7217,14 +7277,16 @@ function docRecalcInvoice(root,prev,live){
   var feePct=0;var fmm=feeRow&&docCellText(feeRow.firstElementChild).match(/([\d.]+)\s*%/);if(fmm)feePct=parseFloat(fmm[1])||0;
   var fee=feeRow?Math.round(total*feePct)/100:0;
   var taxable=Math.round((total+fee)*100)/100;
-  var rate=0;var rm=(igRow&&docCellText(igRow.firstElementChild).match(/([\d.]+)\s*%/))||(cgRow&&docCellText(cgRow.firstElementChild).match(/([\d.]+)\s*%/));
-  if(rm)rate=parseFloat(rm[1])*(igRow?1:2);
-  var tax=rate>0?Math.round(taxable*rate)/100:0;
+  var pctOf=function(row){var m=row&&docCellText(row.firstElementChild).match(/([\d.]+)\s*%/);return m?(parseFloat(m[1])||0):0;};
+  var igP=pctOf(igRow),cgP=pctOf(cgRow),sgP=pctOf(sgRow);
+  var rate=igRow?igP:(cgP+sgP);
+  var cgA=Math.round(taxable*cgP)/100,sgA=Math.round(taxable*sgP)/100;
+  var tax=igRow?Math.round(taxable*igP)/100:Math.round((cgA+sgA)*100)/100;
   var grand=Math.round(taxable+tax);
   var dep=depRow?docNum(depRow.lastElementChild):null;
   var pending=depRow?Math.max(0,grand-(dep||0)):null;
   put(subRow,fmt(total));put(feeRow,fmt(fee));
-  put(taxRow,fmt(taxable));put(igRow,fmt(igRow?tax:0));put(cgRow,fmt(Math.round(tax*50)/100));put(sgRow,fmt(Math.round(tax*50)/100));
+  put(taxRow,fmt(taxable));put(igRow,fmt(igRow?tax:0));put(cgRow,fmt(cgA));put(sgRow,fmt(sgA));
   if(totRow&&(entered||taxRow||subRow))put(totRow,fmt(grand));
   if(depRow&&dep==null)put(depRow,fmt(0));
   if(penRow&&pending!=null)put(penRow,fmt(pending));
@@ -8610,7 +8672,7 @@ function invPickTour(id){
   if(g("inv_start"))g("inv_start").value=t.start||"";
   if(g("inv_end"))g("inv_end").value=t.end||"";
   var pax=(typeof tourPaxBooked==="function")?tourPaxBooked(t):0;if(g("inv_pax")&&pax>=1&&pax<=10)g("inv_pax").value=String(pax);
-  if(g("inv_type"))g("inv_type").value=docTourClientType(t);
+  if(g("inv_type")){g("inv_type").value=docTourClientType(t);if(typeof invTypeChanged==="function")invTypeChanged();}
   var guest=docTourGuest(t);
   if(guest&&g("inv_name")&&!g("inv_name").value){var c=findCustomerByName(guest);if(c)invPickGuest(guest);else g("inv_name").value=guest;}
   var gs=g("inv_guest");if(gs)gs.value=(g("inv_name")||{}).value||"";
@@ -9019,7 +9081,7 @@ function invoiceMetaRow(vid,today,client,startD,endD,tourCode){
   var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
   var right=[["Invoice #",vid]].concat(tourCode?[["Tour ID",esc(tourCode)]]:[]).concat([["Date",today]]);
   if(startD)right.push(["Tour dates",startD+(endD?" – "+endD:"")]);
-  if(payCfg.gstin&&payCfg.hsn)right.push(["SAC",esc(payCfg.hsn)]);
+  if(payCfg.gstin)right.push(["Place of supply",esc(placeOfSupply())]);
   return docKvGrid(
     [["Invoice To","<span class='doc-client'>"+(esc(client.name)||"Guest Name")+"</span>"],["Address",esc(client.address)],["GST No.",esc(client.gst)]],
     right);
@@ -9100,10 +9162,12 @@ function payCardsHTML(opt){
   return {inCard:inCard,xCard:xCard,online:online,any:!!(inCard||xCard||online)};
 }
 /* "Payment details" block printed on invoices: bank cards one under the other, then pay online. */
-function payNowHTML(amount,ref){
+function payNowHTML(amount,ref,acc){
   var c=payCardsHTML({amount:amount,ref:ref});if(!c.any)return "";
+  acc=acc||"both";
+  var cards=(acc==="in"?c.inCard:(acc==="x"?c.xCard:c.inCard+c.xCard))||(c.inCard||c.xCard);
   return "<div style='margin-bottom:16px'><div class='doc-title' style='font-weight:700;font-size:13px;color:#15563c;margin-bottom:10px'>Payment details"+(amount>0?" · amount payable "+fmt(amount):"")+"</div>"+
-    c.inCard+c.xCard+c.online+"</div>";
+    cards+c.online+"</div>";
 }
 function payNowHTML_legacy(amount){
   if(!payCfg.upi&&!payCfg.payPage)return "";
@@ -9142,14 +9206,43 @@ function generateInvoice(src){
   var endD=_de?dmy(new Date(_de+"T00:00:00")):(linkTour?dmy(new Date(linkTour.end+"T00:00:00")):"");
   /* Line items as data so rows can be edited / deleted with live totals. */
   var lines=isSess
-    ?[{label:'Guided session charges — guide, vehicle, hotel pick-up & drop'+(sel.basis==="session"?' (flat, whole group)':''),qty:(sel.basis==="session"?1:(parseInt(pax,10)||1)),rate:Math.round(sel.pp),amount:(sel.basis==="session"?Math.round(sel.pp):Math.round(sel.pp*(parseInt(pax,10)||1)))}]
+    ?[{label:'Guided session charges — guide, vehicle, hotel pick-up & drop'+(sel.basis==="session"?' (flat, whole group)':''),sac:"998556",qty:(sel.basis==="session"?1:(parseInt(pax,10)||1)),rate:Math.round(sel.pp),amount:(sel.basis==="session"?Math.round(sel.pp):Math.round(sel.pp*(parseInt(pax,10)||1)))}]
     :invDefaultLines();
+  /* step 3 of the form: GST split and which bank details print */
+  var gv=function(id){var e=document.getElementById(id);return e?e.value:"";};
+  var gstMode=fromInv?(gv("inv_gstmode")||""):"";
+  var pf=function(id){var v=parseFloat(gv(id));return isFinite(v)&&v>=0?v:null;};
   /* Group invoices: the rate card's quoted price fills the total until line amounts are typed in. */
   var qt=isSess?0:(quotedTotal(sel.d,pax)||0);
   _curInvoice={invid:vid,tour:tourName,title:tourName,clientType:clientType,client:JSON.parse(JSON.stringify(qClient)),date:today,
     tourCode:(linkTour?tourCode(linkTour):""),tourRef:(linkTour?linkTour.id:""),
-    startDate:startD,endDate:endD,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null};
+    startDate:startD,endDate:endD,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
+    gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?(gv("inv_acc")||""):""};
+  invGstCfg(_curInvoice);
   showInvoiceModal(false);
+}
+/* Form helpers: client type picks the bank details; a client GSTIN from another state picks IGST. */
+function invTypeChanged(){var t=document.getElementById("inv_type"),a=document.getElementById("inv_acc");if(t&&a)a.value=(t.value==="foreign")?"x":"in";}
+function invGstNoChanged(){var g=document.getElementById("inv_gst"),m=document.getElementById("inv_gstmode");if(!g||!m)return;var theirs=String(g.value||"").trim().slice(0,2),ours=(payCfg.stateCode||"35").slice(0,2);if(theirs&&/^\d\d$/.test(theirs))m.value=(theirs!==ours)?"inter":"intra";invGstFieldsPaint();}
+function invGstFieldsPaint(){var m=(document.getElementById("inv_gstmode")||{}).value||"intra";var a=document.getElementById("invGstIntra"),b=document.getElementById("invGstInter");if(a)a.style.display=(m==="intra")?"":"none";if(b)b.style.display=(m==="inter")?"":"none";}
+/* On-document controls (Edit amounts mode). */
+function invSetGst(k,v){if(!_curInvoice)return;if(k==="mode")_curInvoice.gstMode=v;else if(k==="acc")_curInvoice.payAcc=v;else{var n=parseFloat(v);_curInvoice[k]=(isFinite(n)&&n>=0)?n:0;}renderInvoiceDoc();}
+function invLineSac(i,v){if(_curInvoice&&_curInvoice.lines[i])_curInvoice.lines[i].sac=v;}
+/* Tax summary per SAC code (printed under the totals when GST applies). */
+function invTaxSummaryHTML(inv,F,gst){
+  if(!gst)return "";
+  var r2=function(x){return Math.round(x*100)/100;};
+  var by={},order=[];
+  (inv.lines||[]).forEach(function(l,i){if(invLineBlank(l))return;var code=l.sac||sacDefaultFor(l.label);var a=parseFloat(l.amount)||0;if(i===F.carrier)a=r2(a+F.fee);if(!by[code]){by[code]=0;order.push(code);}by[code]=r2(by[code]+a);});
+  if(!order.length){order.push(payCfg.hsn||"998555");by[order[0]]=F.taxable;}
+  var td=function(h,right,extra){return "<td style='padding:6px 10px;border-bottom:1px solid #eef4f0;"+(right?"text-align:right;font-variant-numeric:tabular-nums;":"")+(extra||"")+"'>"+h+"</td>";};
+  var th=function(h,right){return "<th style='padding:6px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#15563c;background:#f3f9f5;border-bottom:1px solid #d3e7db;text-align:"+(right?"right":"left")+"'>"+h+"</th>";};
+  var cols=gst.inter?[th("SAC"),th("Taxable value",1),th("IGST "+gst.igstPct+"%",1),th("Total tax",1)]:[th("SAC"),th("Taxable value",1),th("CGST "+gst.cgstPct+"%",1),th(gst.ut+" "+gst.sgstPct+"%",1),th("Total tax",1)];
+  var tt=0,rows=order.map(function(code){var v=by[code];var cg=r2(v*gst.cgstPct/100),sg=r2(v*gst.sgstPct/100),ig=r2(v*gst.igstPct/100);var t=gst.inter?ig:r2(cg+sg);tt+=t;
+    return "<tr>"+td("<b>"+esc0(code)+"</b>"+(sacName(code)?" <span style='color:#5a6b62'>· "+esc0(sacName(code))+"</span>":""))+td(fmt(v),1)+(gst.inter?td(fmt(ig),1):td(fmt(cg),1)+td(fmt(sg),1))+td(fmt(t),1,"font-weight:600")+"</tr>";}).join("");
+  return "<div id='invTaxSum' style='margin:-6px 0 16px'><div style='font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5a6b62;font-weight:700;margin-bottom:6px'>Tax summary</div>"+
+    "<table class='txs' style='width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e2efe8;border-radius:8px;overflow:hidden'><thead><tr>"+cols.join("")+"</tr></thead><tbody>"+rows+"</tbody></table>"+
+    "<div style='font-size:12px;color:#5a6b62;margin-top:6px'>Tax amount in words: <i>"+rupeesInWords(r2(tt))+"</i></div></div>";
 }
 /* Build (or rebuild) the invoice modal around the current _curInvoice. Shared by
    the cost-sheet generator and the "Create invoice from accepted quote" path. */
@@ -9224,7 +9317,7 @@ function renderInvoiceDoc(){
   var fromLines=invLinesEntered();
   var F=invFeeInfo(inv);
   var total=F.base,feePct=F.pct,fee=F.fee,taxable=F.taxable;
-  var gst=gstBreakup(taxable,inv.client&&inv.client.gst);
+  var gst=invGst(inv,taxable);
   var grand=Math.round(gst?gst.grand:taxable);
   var deposit=Math.max(0,parseFloat(inv.deposit)||0);
   var pending=Math.max(0,grand-deposit);
@@ -9237,9 +9330,12 @@ function renderInvoiceDoc(){
   var num=function(h,extra){return "<td class='num' style='padding:9px 12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"+(extra||"")+"'>"+h+"</td>";};
   var bodyRows=(inv.lines||[]).map(function(l,i){
     var q=invLineQty(l),rt=invLineRate(l),amt=blank(l)?"":(parseFloat(l.amount)||0);
+    var sac=l.sac||sacDefaultFor(l.label);
     if(edit){
       return "<tr style='border-bottom:1px solid #eef4f0'>"+
-        "<td style='padding:6px 8px'><input value=\""+String(l.label||"").replace(/"/g,"&quot;")+"\" onchange='invLineLabel("+i+",this.value)' style='width:100%;min-width:120px;padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px'></td>"+
+        "<td style='padding:6px 4px 6px 10px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
+        "<td style='padding:6px 8px'><input value=\""+String(l.label||"").replace(/"/g,"&quot;")+"\" onchange='invLineLabel("+i+",this.value)' style='width:100%;min-width:140px;padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px'></td>"+
+        "<td style='padding:6px 4px;white-space:nowrap'><select onchange='invLineSac("+i+",this.value)' title='SAC code' style='padding:7px 6px;border:1px solid #d3e7db;border-radius:8px;font-size:12px;max-width:150px'>"+SAC_CODES.map(function(c){return "<option value='"+c[0]+"' "+(c[0]===sac?"selected":"")+">"+c[0]+" · "+esc0(c[1])+"</option>";}).join("")+"</select></td>"+
         "<td style='padding:6px 4px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' value='"+q+"' oninput='invLineQtyRate("+i+",\"qty\",this.value,true)' onchange='invLineQtyRate("+i+",\"qty\",this.value)' style='width:58px;"+cellIn+"'></td>"+
         "<td style='padding:6px 4px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' placeholder='0' value='"+(rt===""?"":rt)+"' oninput='invLineQtyRate("+i+",\"rate\",this.value,true)' onchange='invLineQtyRate("+i+",\"rate\",this.value)' style='width:100px;"+cellIn+"'></td>"+
         "<td style='padding:6px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums'><span class='inv-amt' style='display:inline-block;min-width:80px;font-weight:600'>"+(amt===""?"":fmt(amt))+"</span>"+
@@ -9249,11 +9345,13 @@ function renderInvoiceDoc(){
     /* the printed document carries the platform fee inside the guide charge */
     var shown=amt;if(i===F.carrier&&fee>0&&amt!=="")shown=Math.round((amt+fee)*100)/100;
     var shownRate=(shown===""||rt==="")?"":Math.round(shown/q*100)/100;
-    return "<tr style='border-bottom:1px solid #eef4f0'><td style='padding:9px 12px'>"+esc0(l.label||"")+"</td>"+
+    return "<tr style='border-bottom:1px solid #eef4f0'><td style='padding:9px 6px 9px 12px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
+      "<td style='padding:9px 12px'>"+esc0(l.label||"")+(sacName(sac)?"<div style='font-size:11px;color:#5a6b62;margin-top:2px'>"+esc0(sacName(sac))+"</div>":"")+"</td>"+
+      "<td style='padding:9px 12px;white-space:nowrap;font-family:monospace;font-size:12px'>"+esc0(sac)+"</td>"+
       num(amt===""?"":String(q))+num(shownRate===""?"":fmt(shownRate))+num(shown===""?"":fmt(shown))+"</tr>";
   }).join("");
   var moneyCell=function(v,extra){return "<td style='padding:9px 12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"+(extra||"")+"'>"+fmt(v)+"</td>";};
-  var lab=function(h,extra){return "<td colspan='3' style='padding:9px 12px;color:#5a6b62;"+(extra||"")+"'>"+h+"</td>";};
+  var lab=function(h,extra){return "<td colspan='5' style='padding:9px 12px;color:#5a6b62;"+(extra||"")+"'>"+h+"</td>";};
   var totalCell=(edit&&!fromLines)
     ?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' placeholder='0' value='"+(inv.quotedTotal?(parseFloat(inv.quotedTotal)||0):"")+"' oninput='invSetQuoted(this.value,true)' onchange='invSetQuoted(this.value)' style='width:130px;font-weight:700;"+cellIn+"'></td>"
     :"<td style='padding:11px 12px;text-align:right;white-space:nowrap;font-size:16px;font-weight:700;font-family:\"Calistoga\",serif;color:#15563c'>"+fmt(grand)+"</td>";
@@ -9267,6 +9365,14 @@ function renderInvoiceDoc(){
   var th=function(t,right){return "<th"+(right?" class='num'":"")+" style='text-align:"+(right?"right":"left")+";padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap'>"+t+"</th>";};
   var company=(window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours";
   var feeNote=(edit&&fee>0)?"<div id='invFeeNote' style='font-size:12px;color:#5a6b62;margin:-2px 0 12px'>"+invFeeNoteText(inv,F)+"</div>":"";
+  var selIn="padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px;background:#fff";
+  var taxBar=edit?"<div id='invTaxBar' style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f3f9f5;border:1px solid #dcece3;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px'>"+
+      "<label style='display:flex;align-items:center;gap:6px'><b>GST</b><select onchange=\"invSetGst('mode',this.value)\" style='"+selIn+"'><option value='intra' "+(inv.gstMode==="intra"?"selected":"")+">CGST + "+utgstLabel()+"</option><option value='inter' "+(inv.gstMode==="inter"?"selected":"")+">IGST</option><option value='none' "+(inv.gstMode==="none"?"selected":"")+">No GST</option></select></label>"+
+      (inv.gstMode==="intra"?"<label style='display:flex;align-items:center;gap:6px'>CGST %<input type='number' min='0' step='0.01' value='"+inv.cgstPct+"' onchange=\"invSetGst('cgstPct',this.value)\" style='width:70px;"+cellIn+"'></label><label style='display:flex;align-items:center;gap:6px'>"+utgstLabel()+" %<input type='number' min='0' step='0.01' value='"+inv.sgstPct+"' onchange=\"invSetGst('sgstPct',this.value)\" style='width:70px;"+cellIn+"'></label>":"")+
+      (inv.gstMode==="inter"?"<label style='display:flex;align-items:center;gap:6px'>IGST %<input type='number' min='0' step='0.01' value='"+inv.igstPct+"' onchange=\"invSetGst('igstPct',this.value)\" style='width:70px;"+cellIn+"'></label>":"")+
+      "<span style='flex:1'></span>"+
+      "<label style='display:flex;align-items:center;gap:6px'><b>Bank details</b><select onchange=\"invSetGst('acc',this.value)\" style='"+selIn+"'><option value='in' "+(inv.payAcc==="in"?"selected":"")+">Indian account (INR)</option><option value='x' "+(inv.payAcc==="x"?"selected":"")+">International account</option><option value='both' "+(inv.payAcc==="both"?"selected":"")+">Both</option></select></label>"+
+    "</div>":"";
   _invBodyHTML=
     "<style>#quotationBody .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}#quotationBody .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}#quotationBody .itbl td.num,#quotationBody .itbl th.num{width:1%;white-space:nowrap}@media(max-width:600px){#quotationBody .itbl td,#quotationBody .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}}</style>"+
     quoteHeaderHTML()+
@@ -9281,24 +9387,26 @@ function renderInvoiceDoc(){
       "</div>"+
     "</div>"+
 
+    taxBar+
     "<table class='itbl' style='width:100%;font-size:13px;margin-bottom:"+(edit?"8px":"16px")+"'>"+
-      "<thead><tr>"+th("Description")+th("Qty",1)+th("Rate",1)+th("Total",1)+"</tr></thead>"+
+      "<thead><tr>"+th("#")+th("Description")+th("SAC")+th("Qty",1)+th("Rate",1)+th("Amount",1)+"</tr></thead>"+
       "<tbody>"+bodyRows+"</tbody>"+
       "<tfoot>"+
-        (gst?("<tr>"+lab("Sub-total"+(payCfg.hsn?" (SAC "+payCfg.hsn+")":""))+moneyCell(taxable)+"</tr>"+
+        (gst?("<tr>"+lab("Sub-total (taxable value)")+moneyCell(taxable)+"</tr>"+
           (gst.inter
-            ?"<tr>"+lab("IGST @ "+gst.rate+"%")+moneyCell(gst.igst)+"</tr>"
-            :"<tr>"+lab("CGST @ "+(gst.rate/2)+"%")+moneyCell(gst.cgst)+"</tr>"+
-             "<tr>"+lab("SGST/UTGST @ "+(gst.rate/2)+"%")+moneyCell(gst.sgst)+"</tr>")):"")+
+            ?"<tr>"+lab("IGST @ "+gst.igstPct+"%")+moneyCell(gst.igst)+"</tr>"
+            :"<tr>"+lab("CGST @ "+gst.cgstPct+"%")+moneyCell(gst.cgst)+"</tr>"+
+             "<tr>"+lab(gst.ut+" @ "+gst.sgstPct+"%")+moneyCell(gst.sgst)+"</tr>")):"")+
         "<tr style='background:#eaf4ee'>"+lab("<b>"+(gst?"Grand Total (incl. GST)":"Total Amount")+"</b>","font-size:14px;color:#20302b")+totalCell+"</tr>"+
         settleRows+
-        "<tr><td style='padding:9px 12px;color:#5a6b62;white-space:nowrap'>Amount in words</td><td colspan='3' style='padding:9px 12px;text-align:right;font-style:italic;color:#20302b;white-space:normal'>"+rupeesInWords(grand)+"</td></tr>"+
+        "<tr><td colspan='2' style='padding:9px 12px;color:#5a6b62;white-space:nowrap'>Amount in words</td><td colspan='4' style='padding:9px 12px;text-align:right;font-style:italic;color:#20302b;white-space:normal'>"+rupeesInWords(grand)+"</td></tr>"+
       "</tfoot>"+
     "</table>"+
     (edit?"<button type='button' onclick='invAddLine()' style='margin-bottom:12px;padding:8px 14px;border:1px dashed #1f8f5f;border-radius:10px;background:#f3f9f5;color:#15563c;font-weight:700;font-size:12.5px;cursor:pointer'>+ Add line item</button>":"")+
     feeNote+
+    invTaxSummaryHTML(inv,F,gst)+
     policyIncludesHTML(inv.isSess?"session":"group")+
-    payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid)+
+    payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid,inv.payAcc)+
     policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true})+
     "";
   var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
@@ -9334,10 +9442,11 @@ function invSetQuoted(v,live){if(_curInvoice){_curInvoice.quotedTotal=Math.max(0
 function invLiveTotals(){
   var inv=_curInvoice;if(!inv)return;
   var F=invFeeInfo(inv);var total=F.base,fee=F.fee,taxable=F.taxable;
-  var gst=gstBreakup(taxable,inv.client&&inv.client.gst);var grand=Math.round(gst?gst.grand:taxable);
+  var gst=invGst(inv,taxable);var grand=Math.round(gst?gst.grand:taxable);
   var deposit=Math.max(0,parseFloat(inv.deposit)||0);var pending=Math.max(0,grand-deposit);
   inv.total=total;inv.fee=fee;inv.feePct=F.pct;inv.feeCarrier=F.carrier;inv.taxable=taxable;inv.grandTotal=grand;inv.gstRate=gst?gst.rate:0;inv.gstAmount=gst?gst.tax:0;inv.deposit=deposit;inv.pending=pending;
   var note=document.getElementById("invFeeNote");if(note)note.textContent=fee>0?invFeeNoteText(inv,F).replace(/\u201c|\u201d/g,"\""):"";
+  var ts=document.getElementById("invTaxSum");if(ts){var tmp=document.createElement("div");tmp.innerHTML=invTaxSummaryHTML(inv,F,gst);if(tmp.firstElementChild)ts.replaceWith(tmp.firstElementChild);}
   var tf=document.querySelector("#quotationBody .itbl tfoot");if(!tf)return;
   var rows=tf.querySelectorAll("tr");
   rows.forEach(function(tr){
@@ -9351,11 +9460,11 @@ function invLiveTotals(){
     else if(/^Amount in words/i.test(lab))cell.textContent=rupeesInWords(grand);
     else if(/^IGST/.test(lab))cell.textContent=fmt(gst?gst.igst:0);
     else if(/^CGST/.test(lab))cell.textContent=fmt(gst?gst.cgst:0);
-    else if(/^SGST/.test(lab))cell.textContent=fmt(gst?gst.sgst:0);
+    else if(/^(SGST|UTGST)/.test(lab))cell.textContent=fmt(gst?gst.sgst:0);
   });
 }
 function invDeleteLine(i){if(_curInvoice&&_curInvoice.lines){_curInvoice.lines.splice(i,1);renderInvoiceDoc();}}
-function invAddLine(){if(_curInvoice){_curInvoice.lines.push({label:"New line item",qty:1,rate:"",amount:""});renderInvoiceDoc();}}
+function invAddLine(){if(_curInvoice){_curInvoice.lines.push({label:"New line item",sac:"998555",qty:1,rate:"",amount:""});renderInvoiceDoc();}}
 function invToggleLines(){
   var _b=document.getElementById("quotationBody");if(_b&&_b.getAttribute("contenteditable")==="true"){try{docSyncFigures();}catch(e){}}
   _invEditLines=!_invEditLines;
@@ -9386,7 +9495,7 @@ function saveCurrentInvoice(){
     if(rec){
       if(editedNo&&editedNo!==rec.invid){audit("invoice","renumbered",rec.invid+" → "+editedNo);rec.invid=editedNo;}
       rec.html=docHtml;rec.title=_curInvoice.title;rec.tour=_curInvoice.title;rec.stage=invStage(_curInvoice);if((_curInvoice.client||{}).name)rec.guest=_curInvoice.client.name;rec.updatedAt=new Date().toISOString();
-      ["tourCode","tourRef","total","fee","feePct","feeCarrier","taxable","grandTotal","gstRate","gstAmount","deposit","pending","quotedTotal","accommodation","travel","food","entry","ship","guide","referral"].forEach(function(k){if(_curInvoice[k]!=null)rec[k]=_curInvoice[k];});
+      ["tourCode","tourRef","total","fee","feePct","feeCarrier","taxable","grandTotal","gstRate","gstAmount","deposit","pending","quotedTotal","accommodation","travel","food","entry","ship","guide","referral","gstMode","cgstPct","sgstPct","igstPct","payAcc"].forEach(function(k){if(_curInvoice[k]!=null)rec[k]=_curInvoice[k];});
     }
   }else{
     /* folder-driven number; keep the legacy counter aligned */
@@ -9406,6 +9515,7 @@ function saveCurrentInvoice(){
       gstRate:_curInvoice.gstRate||0, gstAmount:_curInvoice.gstAmount||0, grandTotal:_curInvoice.grandTotal||_curInvoice.total,
       fromQuote:_curInvoice.fromQuote||"", isSess:!!_curInvoice.isSess, stage:invStage(_curInvoice),
       tourCode:_curInvoice.tourCode||"", tourRef:_curInvoice.tourRef||"",
+      gstMode:_curInvoice.gstMode||"", cgstPct:_curInvoice.cgstPct, sgstPct:_curInvoice.sgstPct, igstPct:_curInvoice.igstPct, payAcc:_curInvoice.payAcc||"",
       html:docHtml, savedAt:new Date().toISOString()
     });
     if(typeof renderAcceptedQuotes==="function")renderAcceptedQuotes();
@@ -9420,7 +9530,8 @@ function saveCurrentInvoice(){
 function openSavedInvoice(id){
   var rec=invoiceLog.find(function(x){return x.id===id;});if(!rec)return;
   _curInvoice={invid:rec.invid,title:rec.title,clientType:rec.clientType,client:{name:rec.guest,address:rec.address,gst:rec.gst},date:rec.date,savedId:rec.id,
-    total:rec.total,grandTotal:rec.grandTotal,gstRate:rec.gstRate,gstAmount:rec.gstAmount,deposit:rec.deposit,pending:rec.pending,quotedTotal:rec.quotedTotal,isSess:!!rec.isSess,stage:rec.stage||"tax",tourCode:rec.tourCode||"",tourRef:rec.tourRef||""};
+    total:rec.total,grandTotal:rec.grandTotal,gstRate:rec.gstRate,gstAmount:rec.gstAmount,deposit:rec.deposit,pending:rec.pending,quotedTotal:rec.quotedTotal,isSess:!!rec.isSess,stage:rec.stage||"tax",tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",
+    gstMode:rec.gstMode||undefined,cgstPct:rec.cgstPct,sgstPct:rec.sgstPct,igstPct:rec.igstPct,payAcc:rec.payAcc||""};
   var foot="<div class='modal-foot' style='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap'>"+
     "<button class='btn btn-ghost' onclick='closeModal()'>Close</button>"+
     "<button class='btn btn-ghost' id='invStageBtn' onclick='invToggleStage()'>"+(invStage(_curInvoice)==="proforma"?"Mark as tax invoice":"Mark as proforma")+"</button>"+
