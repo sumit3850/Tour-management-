@@ -1863,6 +1863,9 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
 .fd-sel.ok{background-color:#eaf7ef;border-color:#bfe3cc;color:#157a3f}.fd-sel.info{background-color:#eef1fc;border-color:#c9d2f3;color:#2945ba}.fd-sel.bad{background-color:#fdeeee;border-color:#f3c3c3;color:#c43c3c}.fd-sel.plain{background-color:#f7f8fa;border-color:#e1e5ee;color:#58667a}
 .fd-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px 6px}.fd-stat{border:1px solid var(--line-soft);border-radius:10px;padding:9px 11px;background:var(--surface-2);min-width:0}.fd-stat b{display:block;font-size:17px;font-family:var(--font-mono);font-weight:700;line-height:1.2}.fd-stat span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-soft);margin-top:2px}.fd-stat.ok b{color:#157a3f}.fd-stat.bad b{color:#c43c3c}.fd-stat.info b{color:#2945ba}
 .gq-simple{margin-top:10px}.gq-simple .field label{font-size:12.5px}
+.tour-search{margin-bottom:6px;font-size:12.5px}
+.acc-ticks{display:flex;gap:16px;flex-wrap:wrap;padding:9px 0 0}.acc-ticks label{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}.acc-ticks input{width:17px;height:17px;accent-color:var(--sea);margin:0}
+.cal-share{display:inline-flex;align-items:center;gap:7px}.cal-share svg{width:15px;height:15px;flex:none;display:block}.cal-share span{line-height:1}
 .gq-more{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:4px}.gq-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:600;font-size:13px}.gq-more summary::-webkit-details-marker{display:none}.gq-more summary .s{font-weight:400;color:var(--ink-soft);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gq-more summary svg{width:16px;height:16px;stroke:var(--ink-soft);fill:none;stroke-width:2;transition:transform .2s;flex:none}.gq-more[open] summary svg{transform:rotate(180deg)}
 @media(max-width:600px){.gq-more summary .s{display:none}}
 .fd-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line-soft)}.fd-tools>.btn{flex:none !important;min-width:0 !important}.fd-tools label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer}.fd-tools .sp{flex:1}.fd-tools .cnt{font-size:12px;color:var(--ink-soft)}
@@ -1912,7 +1915,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 348</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 349</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1921,7 +1924,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 348</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 349</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2266,7 +2269,7 @@ function policyDocHTML(mode,opts){
     "<thead><tr><th colspan='2' style='text-align:left;padding:9px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:11px;text-transform:uppercase;letter-spacing:.05em'>Booking &amp; Payment"+(mode==="session"?" — session tours":" — group / private tours")+"</th></tr></thead>"+
     "<tbody>"+tierRows+((P.payment||[]).length?"<tr><td colspan='2' style='padding:9px 12px;font-size:11px;color:#5a6b62;line-height:1.7'>"+lines(P.payment)+"</td></tr>":"")+"</tbody></table>";
   if((P.cancel||[]).length)html+=box(head("Cancellation Policy")+lines(P.cancel));
-  var gen=(policyCfg.general||[]).slice();if(opts.gstLine)gen.unshift(opts.gstLine);
+  var gen=(policyCfg.general||[]).slice();if(mode==="session")gen=gen.filter(function(x){return !/insurance/i.test(x);});if(opts.gstLine)gen.unshift(opts.gstLine);
   if(gen.length)html+=box(head("Terms &amp; Conditions")+lines(gen));
   return html;
 }
@@ -4063,7 +4066,13 @@ const dmy=dShort;
 /* DD-MM-YYYY, as printed on the inbox cards (lists of dates included). */
 const dDash=s=>{if(!s)return "—";var d=new Date(s);if(isNaN(d))return s;return pad2(d.getDate())+"-"+pad2(d.getMonth()+1)+"-"+d.getFullYear();};
 const fmtVal=v=>(typeof v==="string")?v.replace(/\d{4}-\d{2}-\d{2}(?:T[\d:.+\-]*Z?)?/g,function(m){return dDash(m);}):v;
-const tourColor=id=>TOURCOLORS[Math.abs(tours.findIndex(t=>t.id===id))%TOURCOLORS.length];
+/* Colours are handed out per month shown: the tours on the calendar take the
+   palette in turn (far-apart hues), so two tours in one month never share a
+   near-identical colour. Elsewhere (cards) the stable per-tour colour is used. */
+const CAL_PALETTE=["#2945ba","#e8731b","#0f9a4f","#c43c3c","#7c3aed","#0e7490","#b45309","#be185d","#4d7c0f","#1d4ed8","#9a3412","#0f766e"];
+var _calColorMap={};
+function calAssignColors(list){_calColorMap={};(list||[]).slice().sort(function(a,b){return String(a.start||"").localeCompare(String(b.start||""))||String(a.id).localeCompare(String(b.id));}).forEach(function(t,i){_calColorMap[t.id]=CAL_PALETTE[i%CAL_PALETTE.length];});}
+const tourColor=id=>_calColorMap[id]||TOURCOLORS[Math.abs(tours.findIndex(t=>t.id===id))%TOURCOLORS.length];
 const accColor=i=>TOURCOLORS[Math.abs(i)%TOURCOLORS.length];
 /* Exact short codes for each tour (used on cards, calendar, etc.) */
 const TOUR_CODE={
@@ -4461,7 +4470,7 @@ function renderView(v){
   else if(v==="settings")refreshSettings();
   else if(v==="logistics"){logTab(_logTab);loadSubmissions(false);startSubPoll();}
   else if(v==="calc")calc();
-  else if(v==="invoices"){renderSavedInvoices();if(typeof renderAcceptedQuotes==="function")renderAcceptedQuotes();}
+  else if(v==="invoices"){var _fs=document.getElementById("invFromTour");if(_fs){var _cv=_fs.value;_fs.innerHTML=docTourListOptions(_cv);}renderSavedInvoices();if(typeof renderAcceptedQuotes==="function")renderAcceptedQuotes();}
   else if(v==="profit")renderProfitCalc();
   else if(v==="groupquote")renderGroupQuote();
   else if(v==="costsheet")renderCostSheet();
@@ -6594,7 +6603,7 @@ function viewCalendar(){
       "<select class='cal-sel' id='calMonth' onchange='calM=+this.value;renderCalendar()'>"+MONTHS.map((m,i)=>"<option value='"+i+"'>"+m+"</option>").join("")+"</select>"+
       "<select class='cal-sel' id='calYear' onchange='calY=+this.value;renderCalendar()'>"+yearOptions(calY)+"</select>"+
       "<button type='button' class='cal-today' onclick='calResetToday();renderCalendar()'>Today</button>"+
-      "<button type='button' class='cal-today' onclick='shareCalendar()' title='Shareable read-only link to this calendar'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' style='width:14px;height:14px;vertical-align:-2px;margin-right:5px'><path d='M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13'/></svg>Share</button>"+
+      "<button type='button' class='cal-today cal-share' onclick='shareCalendar()' title='Shareable read-only link to this calendar'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='18' cy='5' r='3'/><circle cx='6' cy='12' r='3'/><circle cx='18' cy='19' r='3'/><path d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4'/></svg><span>Share</span></button>"+
     "</div>"+
     "<div class='card card-pad cal-card'><div class='cal-head' id='calHead'></div><div class='cal-scroll'><div class='cal' id='calGrid'></div></div><div class='legend' id='calLegend'></div></div>"+
   "</section>";
@@ -6629,6 +6638,7 @@ function renderCalendar(){
   const first=new Date(calY,calM,1),startDow=(first.getDay()+6)%7,days=new Date(calY,calM+1,0).getDate();
   const iso=d=>calY+"-"+String(calM+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
   const monthTours=tours.filter(t=>t.start<=iso(days)&&t.end>=iso(1));
+  calAssignColors(monthTours);
   let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>"<div class='dow'>"+d+"</div>").join("");
   for(let i=0;i<startDow;i++)html+="<div class='cell dim'></div>";
   for(let d=1;d<=days;d++){
@@ -6917,7 +6927,7 @@ function viewInvoices(){
       "<div class='bl-sub'>Pick the tour, pick the guest, then press Generate — the amounts are filled in on the invoice itself. Next number: <b class='mono'>"+peekInvoiceNo()+"</b></div>"+
       "<div class='gq-step first'><span>1</span>Tour</div>"+
       "<div class='cost-grid'>"+
-        "<div class='field full'><label>Tour ID &amp; name"+hint("(from your Tours list — fills the title, dates, group size, client type and guest)")+"</label><select class='input' id='invFromTour' onchange='invPickTour(this.value)'>"+docTourListOptions("")+"</select></div>"+
+        "<div class='field full'><label>Tour ID &amp; name"+hint("(from your Tours list — fills the title, dates, group size, client type and guest)")+"</label>"+tourSearchBox("invFromTour")+"<select class='input' id='invFromTour' onchange='invPickTour(this.value)'>"+docTourListOptions("")+"</select></div>"+
         "<div class='field'><label>Invoice for</label><div class='tourist-toggle'>"+
           "<button class='btn btn-sm "+(invMode==="group"?"btn-primary":"btn-ghost")+"' onclick='setInvMode(\"group\")'>Group tour</button>"+
           "<button class='btn btn-sm "+(invMode==="session"?"btn-primary":"btn-ghost")+"' onclick='setInvMode(\"session\")'>Session tour</button>"+
@@ -6944,7 +6954,7 @@ function viewInvoices(){
         "<div class='field'><label>GST on this invoice</label><select class='input' id='inv_gstmode' onchange='invGstFieldsPaint()'><option value='intra'>CGST + "+utgstLabel()+" (supply within "+(gstStateName(payCfg.stateCode||"35")||"the state")+")</option><option value='inter'>IGST (client registered in another state)</option><option value='none'>No GST</option></select></div>"+
         "<div class='field' id='invGstIntra'><label>CGST % and "+utgstLabel()+" %</label><div style='display:flex;gap:8px'><input class='input mono' type='number' min='0' step='0.01' id='inv_cgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'><input class='input mono' type='number' min='0' step='0.01' id='inv_sgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'></div></div>"+
         "<div class='field' id='invGstInter' style='display:none'><label>IGST %</label><input class='input mono' type='number' min='0' step='0.01' id='inv_igst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?(parseFloat(payCfg.gstRate)||0):18)+"' placeholder='18'></div>"+
-        "<div class='field'><label>Bank details to print"+hint("(Indian clients: INR account · foreign clients: international account)")+"</label><select class='input' id='inv_acc'><option value='in'>Indian account (INR)</option><option value='x'>International account</option><option value='both'>Both accounts</option></select></div>"+
+        "<div class='field'><label>Bank details to print"+hint("(tick one or both)")+"</label><div class='acc-ticks'><label><input type='checkbox' id='inv_acc_in' checked> Indian account (INR)</label><label><input type='checkbox' id='inv_acc_x'> International account</label></div></div>"+
       "</div>"+
       "<div style='margin-top:16px'><button class='btn btn-sea' onclick=\"generateInvoice('inv')\"><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:16px;height:16px'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6'/></svg>Generate invoice</button></div>"+
     "</div>"+
@@ -8352,7 +8362,7 @@ function viewGroupQuote(){
       "<div class='eyebrow'>New quotation</div><div class='h-sec' style='margin-bottom:4px'>Create a quotation</div>"+
       "<div class='bl-sub'>Pick the tour and the guest, check the prices below, then press Generate. Next number: <b class='mono'>"+peekQuoteNo()+"</b></div>"+
       "<div class='cost-grid gq-simple'>"+
-        "<div class='field'><label>Tour"+hint("(fills the prices, dates and client type)")+"</label><select class='input' id='gqFromTour' onchange='gqPickTour(this.value)'>"+docTourListOptions(_gqFromTour)+"</select></div>"+
+        "<div class='field'><label>Tour"+hint("(fills the prices, dates and client type)")+"</label>"+tourSearchBox("gqFromTour")+"<select class='input' id='gqFromTour' onchange='gqPickTour(this.value)'>"+docTourListOptions(_gqFromTour)+"</select></div>"+
         "<div class='field'><label>Guest"+hint("(type a name or pick one)")+"</label><input class='input' id='qcName' list='gqGuestList' placeholder='Guest name' autocomplete='off' value='"+(qClient.name||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()' onchange='gqGuestTyped(this.value)'><datalist id='gqGuestList'>"+docGuestDatalist()+"</datalist></div>"+
         "<div class='field'><label>Group sizes"+hint("(one column each)")+"</label><input class='input mono' id='gqSizes' value='"+(gqSizes.join(", ")||"2, 4, 6, 8")+"' placeholder='2, 4, 6, 8' onchange='gqReadSizes();renderGroupQuote()'></div>"+
       "</div>"+
@@ -8671,10 +8681,20 @@ function docTourGuest(t){
   if(!pb)pb=(bookings||[]).find(function(b){return b.tour===t.id&&b.guest&&b.status!=="Cancelled";});
   return pb&&pb.guest?pb.guest:"";
 }
+function tourCodeNum(t){var m=String(tourCode(t)||"").match(/(\d+)/);return m?parseInt(m[1],10):0;}
 function docTourListOptions(sel){
-  var list=(tours||[]).filter(function(t){return t&&!t.archived;}).slice().sort(function(a,b){return String(b.start||"").localeCompare(String(a.start||""));});
+  var list=(tours||[]).filter(function(t){return t&&!t.archived;}).slice().sort(function(a,b){return tourCodeNum(a)-tourCodeNum(b);});
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");};
-  return "<option value=''>— pick a scheduled tour (optional) —</option>"+list.map(function(t){return "<option value='"+esc(t.id)+"' "+(t.id===sel?"selected":"")+">"+esc(tourCode(t)+" · "+(t.name||"")+(t.start?" · "+dShort(t.start):""))+"</option>";}).join("");
+  return "<option value=''>— pick a scheduled tour (optional) —</option>"+list.map(function(t){return "<option value='"+esc(t.id)+"' "+(t.id===sel?"selected":"")+">"+esc(tourCode(t)+" · "+(t.name||"")+(t.start?" · "+dDash(tourDates(t).start):""))+"</option>";}).join("");
+}
+/* A search box in front of a tour <select>: typing a code or part of a name hides
+   the other options and selects the first match (its onchange fires as usual). */
+function tourSearchBox(selId){return "<input class='input tour-search' placeholder='Search by tour code or name…' autocomplete='off' oninput=\"tourSelFilter('"+selId+"',this.value)\">";}
+function tourSelFilter(selId,q){
+  var sel=document.getElementById(selId);if(!sel)return;
+  q=String(q||"").trim().toLowerCase();var first=null;
+  Array.prototype.forEach.call(sel.options,function(o){if(!o.value){o.hidden=false;return;}var hit=!q||o.textContent.toLowerCase().indexOf(q)>-1;o.hidden=!hit;if(hit&&!first)first=o;});
+  if(q&&first&&sel.value!==first.value){sel.value=first.value;sel.dispatchEvent(new Event("change"));}
 }
 function docTourClientType(t){
   var pb=t&&t.pocId?(bookings||[]).find(function(b){return b.id===t.pocId;}):null;
@@ -9205,7 +9225,7 @@ function payCardsHTML(opt){
 function payNowHTML(amount,ref,acc,amountLabel){
   var c=payCardsHTML({amount:amount,ref:ref,amountLabel:amountLabel});if(!c.any)return "";
   acc=acc||"both";
-  var cards=(acc==="in"?c.inCard:(acc==="x"?c.xCard:c.inCard+c.xCard))||(c.inCard||c.xCard);
+  var cards=acc==="none"?"":((acc==="in"?c.inCard:(acc==="x"?c.xCard:c.inCard+c.xCard))||(c.inCard||c.xCard));
   return "<div style='margin-bottom:16px'><div class='doc-title' style='font-weight:700;font-size:13px;color:#15563c;margin-bottom:10px'>Payment details"+(amount>0?" · amount payable "+fmt(amount):"")+"</div>"+
     cards+c.online+"</div>";
 }
@@ -9247,8 +9267,11 @@ function generateInvoice(src){
   /* Line items as data so rows can be edited / deleted with live totals. */
   var _isoS=_ds||(linkTour?tourDates(linkTour).start:""),_isoE=_de||(linkTour?tourDates(linkTour).end:"");
   var nights=invNightsBetween(_isoS,_isoE);
+  var sessSubs=(function(){var ds=(linkTour&&linkTour.tourType==="session"&&linkTour.sessionDates&&linkTour.sessionDates.length)?linkTour.sessionDates.slice().sort():[];
+    if(ds.length)return ["Session dates:"].concat(ds.map(function(x){return "• "+dDash(x);}));
+    return [startD?"Session dates: "+startD.replace(/\//g,"-")+(endD&&endD!==startD?" – "+endD.replace(/\//g,"-"):""):""];})();
   var lines=isSess
-    ?[{label:'Guided session charges — guide, vehicle, hotel pick-up & drop'+(sel.basis==="session"?' (flat, whole group)':''),sub:[(startD?"Session dates: "+startD.replace(/\//g,"-")+(endD&&endD!==startD?" – "+endD.replace(/\//g,"-"):""):""),"Pack of "+(parseInt(pax,10)||1)+" participant"+((parseInt(pax,10)||1)===1?"":"s")].filter(Boolean),sac:"998556",qty:(sel.basis==="session"?1:(parseInt(pax,10)||1)),rate:Math.round(sel.pp),amount:(sel.basis==="session"?Math.round(sel.pp):Math.round(sel.pp*(parseInt(pax,10)||1)))}]
+    ?[{label:'Guided session charges — guide, vehicle, hotel pick-up & drop'+(sel.basis==="session"?' (flat, whole group)':''),sub:sessSubs.concat(["Pack of "+(parseInt(pax,10)||1)+" participant"+((parseInt(pax,10)||1)===1?"":"s")]).filter(Boolean),sac:"998556",qty:(sel.basis==="session"?1:(parseInt(pax,10)||1)),rate:Math.round(sel.pp),amount:(sel.basis==="session"?Math.round(sel.pp):Math.round(sel.pp*(parseInt(pax,10)||1)))}]
     :[invTourLine({nights:nights,name:tourName,code:(linkTour?tourCode(linkTour):""),startD:startD,endD:endD,pax:pax,total:(quotedTotal(sel.d,pax)||0)})];
   /* step 3 of the form: GST split and which bank details print */
   var gv=function(id){var e=document.getElementById(id);return e?e.value:"";};
@@ -9259,16 +9282,19 @@ function generateInvoice(src){
   _curInvoice={invid:vid,tour:tourName,title:tourName,clientType:clientType,client:JSON.parse(JSON.stringify(qClient)),date:today,nights:nights,
     tourCode:(linkTour?tourCode(linkTour):""),tourRef:(linkTour?linkTour.id:""),
     startDate:startD,endDate:endD,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
-    gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?(gv("inv_acc")||""):""};
+    gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?invAccFromTicks():""};
   invGstCfg(_curInvoice);
   showInvoiceModal(false);
 }
 /* Form helpers: client type picks the bank details; a client GSTIN from another state picks IGST. */
-function invTypeChanged(){var t=document.getElementById("inv_type"),a=document.getElementById("inv_acc");if(t&&a)a.value=(t.value==="foreign")?"x":"in";}
+function invTypeChanged(){var t=document.getElementById("inv_type"),a=document.getElementById("inv_acc_in"),x=document.getElementById("inv_acc_x");if(!t||!a||!x)return;var f=(t.value==="foreign");a.checked=!f;x.checked=f;}
+/* "in" / "x" / "both" from the two tick boxes (nothing ticked = the client-type default). */
+function invAccFromTicks(){var a=document.getElementById("inv_acc_in"),x=document.getElementById("inv_acc_x");if(!a||!x)return "";return (a.checked&&x.checked)?"both":(a.checked?"in":(x.checked?"x":""));}
 function invGstNoChanged(){var g=document.getElementById("inv_gst"),m=document.getElementById("inv_gstmode");if(!g||!m)return;var theirs=String(g.value||"").trim().slice(0,2),ours=(payCfg.stateCode||"35").slice(0,2);if(theirs&&/^\d\d$/.test(theirs))m.value=(theirs!==ours)?"inter":"intra";invGstFieldsPaint();}
 function invGstFieldsPaint(){var m=(document.getElementById("inv_gstmode")||{}).value||"intra";var a=document.getElementById("invGstIntra"),b=document.getElementById("invGstInter");if(a)a.style.display=(m==="intra")?"":"none";if(b)b.style.display=(m==="inter")?"":"none";}
 /* On-document controls (Edit amounts mode). */
 function invSetGst(k,v){if(!_curInvoice)return;if(k==="mode")_curInvoice.gstMode=v;else if(k==="acc")_curInvoice.payAcc=v;else{var n=parseFloat(v);_curInvoice[k]=(isFinite(n)&&n>=0)?n:0;}renderInvoiceDoc();}
+function invSetAccTick(k,on){if(!_curInvoice)return;var cur=_curInvoice.payAcc||"in";var hasIn=(cur==="in"||cur==="both"),hasX=(cur==="x"||cur==="both");if(k==="in")hasIn=on;else hasX=on;_curInvoice.payAcc=(hasIn&&hasX)?"both":(hasIn?"in":(hasX?"x":"none"));renderInvoiceDoc();}
 function invLineSac(i,v){if(_curInvoice&&_curInvoice.lines[i])_curInvoice.lines[i].sac=v;}
 /* Tax summary per SAC code (printed under the totals when GST applies). */
 function invTaxSummaryHTML(inv,F,gst){
@@ -9387,7 +9413,7 @@ function renderInvoiceDoc(){
     /* the printed document carries the platform fee inside the guide charge */
     var shown=amt;if(i===F.carrier&&fee>0&&amt!=="")shown=Math.round((amt+fee)*100)/100;
     var shownRate=(shown===""||rt==="")?"":Math.round(shown/q*100)/100;
-    var subs=(l.sub||[]).filter(Boolean).map(function(x){return "<div class='ln-sub' style='font-size:11.5px;color:#5a6b62;margin-top:2px'>"+esc0(x)+"</div>";}).join("");
+    var subs=(l.sub||[]).filter(Boolean).map(function(x){return "<div class='ln-sub' style='font-size:11.5px;color:#5a6b62;margin-top:2px;white-space:nowrap'>"+esc0(x)+"</div>";}).join("");
     return "<tr style='border-bottom:1px solid #eef4f0'><td style='padding:9px 6px 9px 12px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
       "<td style='padding:9px 12px'>"+esc0(l.label||"")+subs+(sacName(sac)?"<div class='ln-sub' style='font-size:11px;color:#8a978f;margin-top:2px'>"+esc0(sacName(sac))+"</div>":"")+"</td>"+
       "<td style='padding:9px 12px;white-space:nowrap;font-family:monospace;font-size:12px'>"+esc0(sac)+"</td>"+
@@ -9414,7 +9440,7 @@ function renderInvoiceDoc(){
       (inv.gstMode==="intra"?"<label style='display:flex;align-items:center;gap:6px'>CGST %<input type='number' min='0' step='0.01' value='"+inv.cgstPct+"' onchange=\"invSetGst('cgstPct',this.value)\" style='width:70px;"+cellIn+"'></label><label style='display:flex;align-items:center;gap:6px'>"+utgstLabel()+" %<input type='number' min='0' step='0.01' value='"+inv.sgstPct+"' onchange=\"invSetGst('sgstPct',this.value)\" style='width:70px;"+cellIn+"'></label>":"")+
       (inv.gstMode==="inter"?"<label style='display:flex;align-items:center;gap:6px'>IGST %<input type='number' min='0' step='0.01' value='"+inv.igstPct+"' onchange=\"invSetGst('igstPct',this.value)\" style='width:70px;"+cellIn+"'></label>":"")+
       "<span style='flex:1'></span>"+
-      "<label style='display:flex;align-items:center;gap:6px'><b>Bank details</b><select onchange=\"invSetGst('acc',this.value)\" style='"+selIn+"'><option value='in' "+(inv.payAcc==="in"?"selected":"")+">Indian account (INR)</option><option value='x' "+(inv.payAcc==="x"?"selected":"")+">International account</option><option value='both' "+(inv.payAcc==="both"?"selected":"")+">Both</option></select></label>"+
+      "<span style='display:flex;align-items:center;gap:12px;flex-wrap:wrap'><b>Bank details</b><label style='display:flex;align-items:center;gap:5px'><input type='checkbox' "+((inv.payAcc==="in"||inv.payAcc==="both")?"checked":"")+" onchange=\"invSetAccTick('in',this.checked)\"> Indian (INR)</label><label style='display:flex;align-items:center;gap:5px'><input type='checkbox' "+((inv.payAcc==="x"||inv.payAcc==="both")?"checked":"")+" onchange=\"invSetAccTick('x',this.checked)\"> International</label></span>"+
     "</div>":"";
   _invBodyHTML=
     "<style>#quotationBody .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}#quotationBody .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}#quotationBody .itbl td.num,#quotationBody .itbl th.num{width:1%;white-space:nowrap}@media(max-width:600px){#quotationBody .itbl td,#quotationBody .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}}</style>"+
@@ -11354,7 +11380,7 @@ function renderProfitCalc(){
   var e=window._pcEditExp||(latest?(latest.exp||{}):(t.profitExp||{}));
   var tot=PROFIT_EXP_FIELDS.reduce(function(s,f){return s+(+e[f[0]]||0);},0),cost=tourRevenue(t);
   _lineParts={};
-  var tourSel="<div class='pc-pick'><label>Tour</label><select class='input' id='pc_tour' onchange='pcTourChanged()'>"+tours.map(function(x){return "<option value='"+x.id+"' "+(x.id===t.id?"selected":"")+">"+tourCode(x)+" — "+tourLabel(x)+" ("+dShort(x.start)+" – "+dShort(x.end)+")</option>";}).join("")+"</select>"+
+  var tourSel="<div class='pc-pick'><label>Tour</label>"+tourSearchBox("pc_tour")+"<select class='input' id='pc_tour' onchange='pcTourChanged()'>"+tours.slice().sort(function(a,b){return tourCodeNum(a)-tourCodeNum(b);}).map(function(x){var ds=tourDates(x);return "<option value='"+x.id+"' "+(x.id===t.id?"selected":"")+">"+tourCode(x)+" — "+tourLabel(x)+" ("+dDash(ds.start)+(ds.end&&ds.end!==ds.start?" – "+dDash(ds.end):"")+")</option>";}).join("")+"</select>"+
     "<span class='pc-state "+(mode==="edit"?"edit":"view")+"'>"+(mode==="edit"?(latest&&window._pcEditId!=="new"?"Editing the saved analysis":"New analysis — not saved yet"):"Saved "+dShort(latest.savedAt))+"</span></div>";
   var lines=mode==="edit"
     ?"<div class='pc-lines'>"+PROFIT_EXP_FIELDS.map(function(f){var id="pc_"+f[0];
