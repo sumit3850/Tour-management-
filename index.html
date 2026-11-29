@@ -2755,7 +2755,7 @@ var OPS_COLS=["Tour ID","Tour","Date","Start","End","Pax","POC","POC Phone","Veh
 function opLegsSheetText(o){
   if(!o.legs||!o.legs.length)return "";
   var rows=[{start:o.startISO||o.start,end:o.legs[0].start,veh:o.veh,reg:o.reg,driver:o.driver,driverStatus:o.driverStatus}].concat(o.legs);
-  var _iso=function(d){d=String(d||"");var m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:d;};rows=rows.filter(function(l,i){return !(i===0&&l.start&&l.end&&_iso(l.end)<=_iso(l.start));}); /* legs start on day one: no separate first stretch */
+  var _iso=function(d){d=String(d||"");var m=d.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:d;};rows=rows.filter(function(l,i){return !(i===0&&l.start&&l.end&&_iso(l.end)<=_iso(l.start));}); /* legs start on day one: no separate first stretch */
   return rows.map(function(l,i){return "Leg "+(i+1)+" ("+(l.start||"—")+" to "+(l.end||"—")+"): "+(l.veh||"—")+(l.reg?" "+l.reg:"")+" / "+(l.driver||"—")+(l.driverStatus?" ["+l.driverStatus+"]":"");}).join(" | ");
 }
 function opSheetRow(o){var v=(vehicles||[]).find(function(x){return x.name===o.veh;})||{};var d=(drivers||[]).find(function(x){return x.name===o.driver;})||{};var g=(externalGuides||[]).find(function(x){return x.name===o.guide;})||{};var t=o.fromTour?(tours||[]).find(function(x){return x.id===o.fromTour;}):null;var pb=t&&t.pocId?(bookings||[]).find(function(b){return b.id===t.pocId;}):null;return {"Tour ID":o.tourId||"","Tour":o.tour||"","Date":o.dateDisplay||o.date||"","Start":o.start||"","End":o.end||"","Pax":o.pax||0,"POC":(pb&&pb.guest)||o.pocName||"","POC Phone":(pb&&pb.phone)||o.pocPhone||"","Vehicle":o.veh||"","Reg. No.":v.reg||o.reg||"","Driver":o.driver||"","Driver No.":d.phone||o.driverPhone||"","Guide":o.guide||"","Guide ID":g.gid||o.gid||"","Guide phone":g.phone||o.guidePhone||"","Guide Role":o.guideRole||"","Guide Fee":(o.guideFee!=null?o.guideFee:""),"Tour Type":opTypeLabel(o.opType),"Other Guides":(o.guides||[]).map(function(x){return x.name+" ("+x.role+(x.fee?" · "+x.fee:"")+")";}).join("; "),"Session Dates":(o.sessions||[]).map(function(x){var gs=(x.guides||[]).map(function(g){return g.name+" "+(g.role||"Lead")+(g.amount!==""&&g.amount!=null?" ₹"+g.amount:"");}).join(", ");return dOpt(x.date)+(x.work?" "+x.work:"")+(gs?" ["+gs+"]":(x.amount!==""&&x.amount!=null?" ₹"+x.amount:""));}).join("; "),"Pickup Date":dOpt(o.pickupDate),"Pickup Location":o.pickupLoc||o.pickup||"","Drop Date":dOpt(o.dropDate),"Drop Location":o.dropLoc||"","Stay":opStaySheetText(o),"Legs":opLegsSheetText(o),"Status":o.status||"","Remarks":o.remarks||"","Guide Feedback":o.guideFeedback||"","Guide Feedback At":o.guideFeedbackAt?dOpt(o.guideFeedbackAt):"","Driver Feedback":o.driverFeedback||"","Driver Feedback At":o.driverFeedbackAt?dOpt(o.driverFeedbackAt):""};}
@@ -3080,7 +3080,7 @@ function opStaySheetText(o){
 function opLegsSummaryHtml(o){
   if(!o.legs||!o.legs.length)return "";
   var rows=[{start:o.startISO||o.start,end:o.legs[0].start,veh:o.veh,reg:o.reg,driver:o.driver,driverPhone:o.driverPhone,driverStatus:o.driverStatus}].concat(o.legs);
-  var _iso=function(d){d=String(d||"");var m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:d;};rows=rows.filter(function(l,i){return !(i===0&&l.start&&l.end&&_iso(l.end)<=_iso(l.start));}); /* legs start on day one: no separate first stretch */
+  var _iso=function(d){d=String(d||"");var m=d.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:d;};rows=rows.filter(function(l,i){return !(i===0&&l.start&&l.end&&_iso(l.end)<=_iso(l.start));}); /* legs start on day one: no separate first stretch */
   return "<div style='margin-top:8px;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-size:12px'><b>Legs:</b>"+
     rows.map(function(l,i){return "<div style='margin-top:4px'>Leg "+(i+1)+" ("+(dShort(l.start)||"—")+" → "+(dShort(l.end)||"—")+"): "+(l.veh||"—")+(l.reg?" · "+l.reg:"")+" — "+(l.driver||"—")+(l.driverPhone?" · "+l.driverPhone:"")+(l.driverStatus?" <span style='color:#7a5a00;font-weight:600'>· driver: "+l.driverStatus+"</span>":"")+"</div>";}).join("")+
   "</div>";
@@ -4036,7 +4036,7 @@ function tourPhase(t){
 const status=t=>tourDone(t)?"completed":(booked(t.id)>=t.cap?"full":(t.status==="completed"?"open":t.status));
 const durNights=t=>Math.round((new Date(t.end)-new Date(t.start))/864e5);
 function pad2(n){return (n<10?"0":"")+n;}
-const dShort=s=>{if(!s)return "—";var d=new Date(s);if(isNaN(d))return s;return pad2(d.getDate())+"/"+pad2(d.getMonth()+1)+"/"+d.getFullYear();};
+const dShort=s=>{if(!s)return "—";var d=new Date(s);if(isNaN(d))return s;return pad2(d.getDate())+"-"+pad2(d.getMonth()+1)+"-"+d.getFullYear();};
 /* Clean, human date formats for the tour cards. dNice -> "18 Oct 2026";
    dRangeNice collapses a range intelligently: "18 – 24 Oct 2026" (same month),
    "28 Oct – 3 Nov 2026" (same year), or the full spread across a year boundary. */
@@ -4634,6 +4634,7 @@ function buildAlerts(){
     if((o.startISO||"")&&(o.startISO<todayISO))return; /* only flag upcoming/undated ops */
     var missing=[];
     if(!o.guide||o.guide==="—")missing.push("guide");
+    if(o.opType==="session"){if(missing.length)A.push({level:"warn",text:o.tour+" ("+(o.dateDisplay||dShort(o.startISO)||"—")+") has no "+missing.join(" / "),kind:"op",arg:o.id});return;}
     if(!o.driver||o.driver==="—")missing.push("driver");
     if(!o.veh||o.veh==="—")missing.push("vehicle");
     /* Stay counts as missing when the primary field is empty/"—" (which is
@@ -4677,7 +4678,7 @@ var _alertsOpen=false;
 var ALERT_NUDGE_EVERY=5*60*1000,ALERT_SNOOZE=30*60*1000;
 function alertNudge(){
   if(window.__DEMO__&&!window.__NUDGE_TEST__)return;
-  try{if(Date.now()-(parseInt(localStorage.getItem("ieo_alert_snooze")||"0",10)||0)<ALERT_SNOOZE)return;}catch(e){}
+  try{if(Date.now()-(parseInt(localStorage.getItem("ieo_alert_snooze")||"0",10)||0)<ALERT_SNOOZE)return;if(localStorage.getItem("ieo_nudge_day")===todayISO)return;}catch(e){}
   var scrim=document.getElementById("scrim");if(scrim&&scrim.classList.contains("show"))return;
   var al=(typeof notifItems==="function")?notifItems().filter(function(i){return !i.read;}):[];if(!al.length){hideNudge();return;}
   var urgent=al.filter(function(x){return x.level==="overdue";}).length;
@@ -4685,6 +4686,7 @@ function alertNudge(){
   if(!el){el=document.createElement("div");el.id="alertNudge";el.className="nudge";document.body.appendChild(el);}
   el.innerHTML="<span class='nudge-ic'>\ud83d\udd14</span><div class='nudge-t'><b>"+al.length+" reminder"+(al.length===1?"":"s")+(urgent?", "+urgent+" overdue":"")+"</b><span>"+String(al[0].title).replace(/</g,"&lt;").slice(0,70)+(al[0].title.length>70?"\u2026":"")+"</span></div><button class='btn btn-primary btn-sm' onclick='nudgeView()'>View</button><button class='nudge-x' title='Snooze for 30 min' onclick='nudgeSnooze()'>\u00d7</button>";
   el.classList.add("show");
+  try{localStorage.setItem("ieo_nudge_day",todayISO);}catch(e){}
   clearTimeout(el._t);el._t=setTimeout(hideNudge,12000);
 }
 function hideNudge(){var el=document.getElementById("alertNudge");if(el)el.classList.remove("show");}
@@ -4982,7 +4984,7 @@ function departuresCard(){
   }).join("");
   return "<div class='card card-pad' id='depCard'>"+
     "<div class='section-head' style='margin-bottom:6px'><div><div class='eyebrow'>"+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+"</div><div class='h-sec' style='font-size:15px'>Departures</div></div><span class='pill plain'>"+ups.length+" upcoming</span></div>"+
-    (week.length?"<div class='dep-week'><div class='dep-sub'>Next 7 days</div>"+week.join("")+"</div>":"")+
+
     (rows||"<div class='empty'>No upcoming departures.</div>")+
     (anyRisk?"<p style='font-size:11px;color:var(--ink-soft);margin-top:8px'>Orange and red bars: under "+(+prefs.fillWarnPct||50)+"% full within "+(+prefs.fillWarnDays||45)+" days, or below the cost-sheet break-even. Thresholds: Settings → Preferences.</p>":"")+
   "</div>";
@@ -5398,6 +5400,7 @@ function savePrefs(){
   prefs.remindDays=Math.max(1,Math.min(60,g("pf_remind",PREFS_DEFAULT.remindDays)));
   var de=document.getElementById("pf_digest");if(de)prefs.digestEmail=String(de.value||"").trim();
   var bk=document.getElementById("pf_backup");prefs.autoBackup=bk?bk.value!=="off":prefs.autoBackup!==false;
+  var ar=document.getElementById("pf_archive");prefs.autoArchive=ar?ar.value!=="off":prefs.autoArchive!==false;
   audit("settings","prefs","margin "+prefs.marginMin+"% · fill "+prefs.fillWarnPct+"% within "+prefs.fillWarnDays+"d");
   persistData();
   var ok=document.getElementById("pf_ok");if(ok){ok.style.display="inline";setTimeout(function(){ok.style.display="none";},1800);}
@@ -5505,7 +5508,7 @@ function viewDashboard(){
     "<div id='payPanel' style='margin-top:16px'></div>"+
     "<div class='grid-2' style='margin-top:16px'>"+departuresCard()+moneyDueCard()+"</div>"+
     remindersCard()+
-    "<div class='card card-pad' id='dashOpsBoard' style='margin-top:16px'>"+opsBoardMarkup()+"</div>"+
+
     (rollup.length?"<div class='card card-pad' style='margin-top:16px'><div class='h-sec' style='font-size:15px;margin-bottom:8px'>Referral commissions owed</div>"+rollup.map(function(r){return "<div class='list-row'><div class='meta'><div class='t'>"+r.by+"</div></div><b class='mono'>"+fmt(r.total)+"</b></div>";}).join("")+"</div>":"")+
     "<div class='grid-2' style='margin-top:16px'>"+
       "<div class='card card-pad'>"+
@@ -6013,7 +6016,21 @@ function a2Pie(items,opt){
 }
 function a2Stat(l,v,s,cls){return "<div class='a2-stat'><div class='l'>"+l+"</div><div class='v "+(cls||"")+"'>"+v+"</div>"+(s?"<div class='s'>"+s+"</div>":"")+"</div>";}
 /* ---------------- the page ---------------- */
+/* The whole page can be narrowed to session tours or group tours: every card
+   then sees only those tours and their bookings. */
+function a2SetType(v){_a2.ptype=v;a2Save();renderAnalytics();}
 function renderAnalytics(){
+  var pt=_a2.ptype||"all";
+  if(pt==="all"){renderAnalyticsInner();return;}
+  var sT=tours,sB=bookings;
+  try{
+    tours=(sT||[]).filter(function(t){return ((t.tourType==="session")?"session":"group")===pt;});
+    var ids={};tours.forEach(function(t){ids[t.id]=1;});
+    bookings=(sB||[]).filter(function(b){return b&&b.tour&&ids[b.tour];});
+    renderAnalyticsInner();
+  }finally{tours=sT;bookings=sB;}
+}
+function renderAnalyticsInner(){
   var el=document.getElementById("anaBody");if(!el)return;
   var b=a2Bounds(),MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var T=(tours||[]).filter(function(t){return !t.archived&&t.start&&a2In(t.start,b);});
@@ -6206,7 +6223,7 @@ function renderAnalytics(){
   var rangeBtns=A2_RANGES.map(function(r){return "<button class='"+(_a2.range===r[0]?"on":"")+"' onclick=\"a2SetRange('"+r[0]+"')\">"+r[1]+"</button>";}).join("");
   var custom=_a2.range==="custom"?"<div class='a2-custom'><input type='date' class='input mono' id='a2From' value='"+(_a2.from||"")+"' onchange='a2SetCustom()'><span>to</span><input type='date' class='input mono' id='a2To' value='"+(_a2.to||"")+"' onchange='a2SetCustom()'></div>":"";
   el.innerHTML=
-    "<div class='a2-top'><div><div class='eyebrow'>Analytics</div><div class='h-sec'>"+b.label.charAt(0).toUpperCase()+b.label.slice(1)+"</div><div class='a2-live'><i></i>Live · computed "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" from "+(tours||[]).length+" tours, "+(bookings||[]).length+" bookings, "+(leads||[]).length+" leads · recalculates on every visit, range change and sync</div></div><div class='a2-range'>"+rangeBtns+"</div></div>"+custom+
+    "<div class='a2-top'><div><div class='eyebrow'>Analytics</div><div class='h-sec'>"+b.label.charAt(0).toUpperCase()+b.label.slice(1)+"</div><div class='a2-live'><i></i>Live · computed "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" from "+(tours||[]).length+" tours, "+(bookings||[]).length+" bookings, "+(leads||[]).length+" leads · recalculates on every visit, range change and sync</div></div><div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'><div class='a2-twinseg' title='Narrow the whole page to one kind of tour'>"+[["all","All tours"],["session","Sessions"],["group","Group tours"]].map(function(x){return "<button class='"+((_a2.ptype||"all")===x[0]?"on":"")+"' onclick=\"a2SetType('"+x[0]+"')\">"+x[1]+"</button>";}).join("")+"</div><div class='a2-range'>"+rangeBtns+"</div></div></div>"+custom+
     overview+a2Card("money","Money by month","revenue, costs and profit by tour start",moneyBody,moneyTbl,sumR||sumC?a2Legend([["Revenue",a2col(0),fmt(sumR)],["Cost",a2col(1),fmt(sumC)],["Profit",a2col(2),fmt(sumP)]]):"")+
     a2Card("twin","Session tours vs group tours","completed tours with a saved Cost based analysis only · a tour joins the moment it is finished and its costs are entered",twinBody,twinTbl,"","")+
     "<div class='a2-grid'>"+
@@ -6388,6 +6405,20 @@ function tourZoom(dir){
   applyTourZoom();
 }
 function archiveTour(id){var t=tours.find(function(x){return x.id===id;});if(!t)return;t.archived=true;audit("tour","archived",tourCode(t)+" · "+(t.name||""));renderTours();renderCalendar();}
+/* Tours finished more than 90 days ago, with a saved cost based analysis and no
+   balance due on any booking, move to Archived on their own (Settings → preferences). */
+function autoArchiveTours(){
+  if(window.__DEMO__||prefs.autoArchive===false)return 0;
+  var cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10),n=0;
+  (tours||[]).forEach(function(t){
+    if(!t||t.archived)return;var ds=tourDates(t);if(!ds.end||ds.end>=cut)return;
+    if(typeof pcLatestLog==="function"&&!pcLatestLog(t.id))return;
+    var owed=(bookings||[]).some(function(b){return b.tour===t.id&&b.status!=="Cancelled"&&bookingPending(b)>0;});if(owed)return;
+    t.archived=true;t.updatedAt=new Date().toISOString();n++;audit("tour","auto-archived",tourCode(t)+" · "+(t.name||""));
+  });
+  if(n){persistData();if(typeof renderTours==="function")renderTours();}
+  return n;
+}
 function restoreTour(id){var t=tours.find(function(x){return x.id===id;});if(!t)return;t.archived=false;audit("tour","restored",tourCode(t)+" · "+(t.name||""));renderTours();renderCalendar();}
 function togglePubTour(id){var t=tours.find(function(x){return x.id===id;});if(!t)return;t.pub=!t.pub;audit("tour",t.pub?"published":"unlisted",tourCode(t));persistData();renderTours();}
 /* ===== eBird trip report — branded species-list PDF per departure ===========
@@ -6673,9 +6704,7 @@ function viewBookings(){
     "<div class='card card-pad bk-tools'>"+
       "<div class='bk-tool'><div class='bk-tool-l'>Message every guest on a tour</div><div class='bk-tool-r'><select class='input' id='bkBulkTour'></select>"+
         "<button class='btn btn-soft green' onclick='waAllBooked()'>WhatsApp all</button><button class='btn btn-soft blue' onclick='emailAllBooked()'>Email all</button></div></div>"+
-      "<div class='bk-tool'><div class='bk-tool-l'>After the tour</div><div class='bk-tool-r'>"+
-        "<span class='bk-tool-k'>Review link</span><button class='btn btn-soft green btn-sm' onclick=\"shareLinkVia('review','wa')\">WhatsApp</button><button class='btn btn-soft blue btn-sm' onclick=\"shareLinkVia('review','em')\">Email</button>"+
-        "<span class='bk-tool-k'>Feedback form</span><button class='btn btn-soft green btn-sm' onclick=\"shareLinkVia('feedback','wa')\">WhatsApp</button><button class='btn btn-soft blue btn-sm' onclick=\"shareLinkVia('feedback','em')\">Email</button></div></div>"+
+      "<div class='bk-tool'><div class='bk-tool-l'>After the tour</div><div class='bk-tool-r'><span class='bk-tool-k'>Review and feedback links are under <a href='#' onclick=\"event.preventDefault();go('reviews')\">Forms &amp; Reviews</a>; review requests appear in Reminders when a tour ends.</span></div></div>"+
     "</div>"+
     msgPanelMarkup()+
     "</div></details>"+
@@ -8604,7 +8633,7 @@ function invoiceFromTour(id){
   setTimeout(function(){
     var sel=document.getElementById("invFromTour");if(sel)sel.value=id;
     invPickTour(id);
-    if(t.tourType==="session"){var pp=document.getElementById("inv_pp");if(pp&&!(parseFloat(pp.value)>0)){var tc=parseFloat(t.tourCost)||0,px=Math.max(1,parseInt((document.getElementById("inv_pax")||{}).value,10)||1);if(tc>0)pp.value=String(Math.round(tc/px));}}
+    if(t.tourType==="session"){var pp=document.getElementById("inv_pp");if(pp&&!(parseFloat(pp.value)>0)){var tc=parseFloat(t.tourCost)||0,px=Math.max(1,parseInt((document.getElementById("inv_pax")||{}).value,10)||1);if(tc>0)pp.value=String(Math.round(tc/px));else{var rc=sessRateFor((document.getElementById("inv_cat")||{}).value);if(rc&&rc.price>0)pp.value=String(rc.price);}}}
     generateInvoice("inv");
   },80);
 }
@@ -9954,7 +9983,8 @@ function saveCalcRates(){
 const LOGTABS=["Vehicles & Drivers","External Guides","Guide Fees","Guide payments","Daily vehicle activity"];
 function viewLogistics(){
   return "<section class='view' id='v-logistics'>"+
-    "<div class='tabs' id='logTabs' style='margin-bottom:18px'>"+LOGTABS.map((t,i)=>"<button class='tab "+(i===0?"active":"")+"' data-action='logTab' data-arg='"+t+"'>"+t+"</button>").join("")+"</div>"+
+    "<div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px'><div class='tabs' id='logTabs' style='margin:0'>"+LOGTABS.map((t,i)=>"<button class='tab "+(i===0?"active":"")+"' data-action='logTab' data-arg='"+t+"'>"+t+"</button>").join("")+"</div>"+
+    "<input class='input bk-search' id='logSearch' placeholder='Search drivers, vehicles, guides…' oninput='logSearch(this.value)' style='max-width:300px'></div>"+
     "<div id='logBody'></div>"+
   "</section>";
 }
@@ -9974,6 +10004,7 @@ function viewOperations(){
   return "<section class='view' id='v-operations'>"+
     "<div class='section-head'>"+
       "<div class='tabs' id='opTabs'>"+["All","Upcoming","Ongoing","Completed"].map((t,i)=>"<button class='tab "+(t===_opFilter?"active":"")+"' data-action='opFilter' data-arg='"+t+"'>"+t+"</button>").join("")+"</div>"+
+      "<input class='input bk-search' id='opSearch' placeholder='Search tour, code, guest, guide, driver, vehicle…' oninput='opSearch(this.value)' style='max-width:320px'>"+
       "<div style='display:flex;gap:8px'><button class='btn btn-ghost btn-sm' onclick='syncOpsFromTours()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:14px;height:14px'><path d='M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.8-3.4L23 10M1 14l4.7 4.4A9 9 0 0 0 20.5 15'/></svg>Sync from Tours</button><button class='btn btn-primary btn-sm' onclick='openAddOp()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Operation</button></div>"+
     "</div>"+
     "<div class='ops-grid' id='opGrid'></div>"+
@@ -9997,11 +10028,15 @@ function opMatchesFilter(o,f){
   if(f==="Ongoing")return p==="ongoing";
   return true;
 }
+var _opQ="";
+function opSearch(q){_opQ=String(q||"").toLowerCase().trim();renderOperations();}
 function renderOperations(){
   var g=document.getElementById("opGrid");if(!g)return;
-  var list=realOps().filter(function(o){return opMatchesFilter(o,_opFilter);}).sort(function(a,b){return (a.startISO||"").localeCompare(b.startISO||"");});
+  var list=realOps().filter(function(o){return opMatchesFilter(o,_opFilter);}).filter(function(o){if(!_opQ)return true;var hay=[o.tourId,o.tour,o.clients,o.guide,o.driver,o.veh,o.stay,o.pickupLoc,o.status,(o.guides||[]).map(function(x){return x.name;}).join(" ")].join(" ").toLowerCase();return hay.indexOf(_opQ)>-1;}).sort(function(a,b){return (a.startISO||"").localeCompare(b.startISO||"");});
   g.innerHTML=list.length?list.map(opCard).join(""):"<div class='empty'>No operations in this view.</div>";
 }
+/* Filters the rows of every table on the open Logistics tab by text. */
+function logSearch(q){q=String(q||"").toLowerCase().trim();document.querySelectorAll("#logBody table tbody tr").forEach(function(tr){tr.style.display=(!q||tr.textContent.toLowerCase().indexOf(q)>-1)?"":"none";});}
 function logTab(t,el){_logTab=t;document.querySelectorAll("#logTabs .tab").forEach(x=>x.classList.remove("active"));if(el)el.classList.add("active");else document.querySelectorAll("#logTabs .tab").forEach(x=>{if(x.textContent.trim()===t)x.classList.add("active")});renderLog(t);}
 /* ===== Guide payments: every completed operation, one line per guide on it
    (Lead and Assistant), with the fee owed and a Paid / Pending mark. "Mark paid"
@@ -10930,10 +10965,14 @@ function convertToLead(id){
 }
 /* Match an existing customer by name OR email OR phone, so the same person isn't
    duplicated when they book again with slightly different details. */
+/* "Dr. Sarah Mitchell", "sarah mitchell" and "Mitchell, Sarah" are one person. */
+function custNameKey(n){return String(n||"").toLowerCase().replace(/\b(dr|mr|mrs|ms|miss|prof|shri|smt)\.?\s+/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().split(" ").sort().join(" ");}
 function findCustomer(name,email,phone){
+  var nkey=custNameKey(name);
   name=(name||"").toLowerCase().trim();email=(email||"").toLowerCase().trim();phone=(""+(phone||"")).replace(/\D/g,"");
   return customers.find(function(x){var d=x.details||{};
     if(name&&(x.name||"").toLowerCase().trim()===name)return true;
+    if(nkey&&nkey.length>3&&custNameKey(x.name)===nkey)return true;
     if(email&&(x.email||d.email||"").toLowerCase().trim()===email)return true;
     if(phone&&phone.length>=7&&(""+(x.phone||d.phone||"")).replace(/\D/g,"")===phone)return true;
     return false;});
@@ -11792,9 +11831,23 @@ function deleteReservation(id){if(!confirm("Delete this reservation?"))return;re
 /* ===== CUSTOMERS ===== */
 function viewCustomers(){
   return "<section class='view' id='v-customers'>"+
-    "<div class='section-head'><div class='h-sec'>Customer database</div><div style='display:flex;gap:8px;flex-wrap:wrap'>"+dlBtn('exportCustomersCSV')+"<button class='btn btn-ghost btn-sm' id='wbDlBtn' onclick='downloadWorkbookXlsx()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='width:15px;height:15px'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg>Excel</button><button class='btn btn-sea btn-sm' onclick='openSheet()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M3 3h18v18H3zM3 9h18M9 3v18'/></svg>Open Google Sheet</button><button class='btn btn-primary btn-sm' onclick='openAddCustomer()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Customer</button></div></div>"+
-    "<div class='card'><div class='tbl-wrap'><table><thead><tr><th>Name</th><th>Country</th><th>Phone</th><th>Email</th><th>Payment</th><th>Preferences</th><th></th></tr></thead><tbody id='custBody'></tbody></table></div></div>"+
+    "<div class='section-head'><div class='h-sec'>Customer database</div><div style='display:flex;gap:8px;flex-wrap:wrap'>"+"<button class='btn btn-ghost btn-sm' onclick='openDuplicateCustomers()' title='Find and merge records that are the same person'>Find duplicates</button>"+dlBtn('exportCustomersCSV')+"<button class='btn btn-ghost btn-sm' id='wbDlBtn' onclick='downloadWorkbookXlsx()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='width:15px;height:15px'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg>Excel</button><button class='btn btn-sea btn-sm' onclick='openSheet()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M3 3h18v18H3zM3 9h18M9 3v18'/></svg>Open Google Sheet</button><button class='btn btn-primary btn-sm' onclick='openAddCustomer()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Customer</button></div></div>"+
+    "<div class='card'>"+
+      "<div class='bk-filterbar'><div class='tabs nc-tabs' id='custTabs' style='margin:0'>"+[["all","All"],["indian","Indian"],["foreign","Foreign"],["repeat","Repeat"],["lead","Leads"]].map(function(t){return "<button class='tab "+(_custTab===t[0]?"active":"")+"' onclick=\"custTab('"+t[0]+"')\">"+t[1]+"</button>";}).join("")+"</div><input class='input bk-search' id='custSearch' placeholder='Search name, phone, email, country…' oninput='custSearch(this.value)'></div>"+
+      "<div class='tbl-wrap'><table><thead><tr><th>Name</th><th>Country</th><th>Phone</th><th>Email</th><th>Payment</th><th>Preferences</th><th></th></tr></thead><tbody id='custBody'></tbody></table></div></div>"+
   "</section>";
+}
+var _custTab="all",_custQ="";
+function custTab(k){_custTab=k;document.querySelectorAll("#custTabs .tab").forEach(function(b){b.classList.toggle("active",b.textContent.trim().toLowerCase().indexOf(k==="all"?"all":(k==="lead"?"leads":k))===0);});renderCustomers();}
+function custSearch(q){_custQ=String(q||"").toLowerCase().trim();renderCustomers();}
+function custMatches(c){
+  var d=c.details||{};
+  if(_custTab==="indian"&&!isIndianCountry(c.country))return false;
+  if(_custTab==="foreign"&&(isIndianCountry(c.country)||!c.country||c.country==="—"))return false;
+  if(_custTab==="repeat"&&!c.repeat)return false;
+  if(_custTab==="lead"&&c.type!=="Lead")return false;
+  if(_custQ){var hay=[c.name,c.country,c.phone,d.phone,c.email,d.email,d.city,d.state,d.lastTour,d.tourCode].join(" ").toLowerCase();if(hay.indexOf(_custQ)<0)return false;}
+  return true;
 }
 /* Forms, Review & Feedback — its own sidebar module (moved out of the Customer database). */
 function viewReviews(){
@@ -11981,7 +12034,9 @@ function cascadeAllCustomerPayments(){(tours||[]).forEach(function(t){cascadeTou
 function renderCustomers(){
   const b=document.getElementById("custBody");if(!b)return;
   cascadeAllCustomerPayments();
-  b.innerHTML=customers.map(c=>{var dt=c.details||{};var _pc=c.pay==="Paid"?"completed":(c.pay==="Deposit"?"open":(c.pay?"full":"plain"));return "<tr><td class='strong' style='cursor:pointer' data-action='viewCustomer' data-arg='"+c.name+"'>"+c.name+(c.repeat?"<span class='cat endemic' style='margin-left:6px'>Repeat</span>":"")+"</td><td>"+(c.country||"—")+"</td><td class='nowrap'>"+(c.phone||dt.phone||"—")+"</td><td class='nowrap'>"+(c.email||dt.email||"—")+"</td><td><span class='pill "+_pc+"'>"+(c.pay||"—")+"</span></td><td style='color:var(--ink-soft)'>"+(c.pref||"—")+"</td><td><div class='tbl-actions'><button class='edit-btn' data-action='viewCustomer' data-arg='"+c.name+"' title='View full details'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/><circle cx='12' cy='12' r='3'/></svg></button><button class='edit-btn' data-action='editCustomer' data-arg='"+c.name+"' title='Edit'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></button><button class='del-btn' data-action='deleteCustomer' data-arg='"+c.name+"' title='Delete'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div></td></tr>";}).join("")||"<tr><td colspan='7' class='empty'>No customers yet.</td></tr>";
+  var shownCust=customers.filter(custMatches);
+  if(!shownCust.length){b.innerHTML="<tr><td colspan='7'><div class='empty'>"+(customers.length?"No customers match.":"No customers yet.")+"</div></td></tr>";persistData();return;}
+  b.innerHTML=shownCust.map(c=>{var dt=c.details||{};var _pc=c.pay==="Paid"?"completed":(c.pay==="Deposit"?"open":(c.pay?"full":"plain"));return "<tr><td class='strong' style='cursor:pointer' data-action='viewCustomer' data-arg='"+c.name+"'>"+c.name+(c.repeat?"<span class='cat endemic' style='margin-left:6px'>Repeat</span>":"")+"</td><td>"+(c.country||"—")+"</td><td class='nowrap'>"+(c.phone||dt.phone||"—")+"</td><td class='nowrap'>"+(c.email||dt.email||"—")+"</td><td><span class='pill "+_pc+"'>"+(c.pay||"—")+"</span></td><td style='color:var(--ink-soft)'>"+(c.pref||"—")+"</td><td><div class='tbl-actions'><button class='edit-btn' data-action='viewCustomer' data-arg='"+c.name+"' title='View full details'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/><circle cx='12' cy='12' r='3'/></svg></button><button class='edit-btn' data-action='editCustomer' data-arg='"+c.name+"' title='Edit'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></button><button class='del-btn' data-action='deleteCustomer' data-arg='"+c.name+"' title='Delete'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div></td></tr>";}).join("")||"<tr><td colspan='7' class='empty'>No customers yet.</td></tr>";
   persistData();
 }
 function editCustomer(name){
@@ -12021,6 +12076,52 @@ function saveEditCustomer(){
   closeModal();renderCustomers();pushCustomer(c);
 }
 function deleteCustomer(name){if(!confirm("Delete "+name+"?"))return;audit("customer","deleted",name);customers=customers.filter(c=>c.name!==name);renderCustomers();persistData();}
+/* Groups of customers that look like the same person: same name once titles and
+   order are ignored, or the same phone / email. */
+function customerDuplicateGroups(){
+  var groups=[],seen={};
+  (customers||[]).forEach(function(c,i){
+    if(seen[i])return;var d=c.details||{};
+    var nk=custNameKey(c.name),ph=String(c.phone||d.phone||"").replace(/\D/g,"").slice(-10),em=String(c.email||d.email||"").toLowerCase().trim();
+    var g=[c];seen[i]=1;
+    (customers||[]).forEach(function(o,j){if(seen[j]||j===i)return;var od=o.details||{};
+      var oph=String(o.phone||od.phone||"").replace(/\D/g,"").slice(-10),oem=String(o.email||od.email||"").toLowerCase().trim();
+      if((nk&&nk.length>3&&custNameKey(o.name)===nk)||(ph.length>=7&&ph===oph)||(em&&em===oem)){g.push(o);seen[j]=1;}});
+    if(g.length>1)groups.push(g);
+  });
+  return groups;
+}
+function mergeCustomers(keepName,dropName){
+  var keep=customers.find(function(c){return c.name===keepName;}),drop=customers.find(function(c){return c.name===dropName;});
+  if(!keep||!drop||keep===drop)return;
+  var kd=keep.details||{},dd=drop.details||{};
+  ["country","email","phone","pref","pay","type"].forEach(function(k){if((!keep[k]||keep[k]==="—")&&drop[k])keep[k]=drop[k];});
+  Object.keys(dd).forEach(function(k){if((kd[k]==null||kd[k]==="")&&dd[k]!=null&&dd[k]!=="")kd[k]=dd[k];});
+  keep.details=kd;keep.tours=(keep.tours||0)+(drop.tours||0);keep.repeat=keep.tours>1;
+  (bookings||[]).forEach(function(b){if(b.guest===drop.name)b.guest=keep.name;if(b.members)b.members=String(b.members).split(/[,\n]/).map(function(m){return m.trim()===drop.name?keep.name:m.trim();}).filter(Boolean).join(", ");});
+  (leads||[]).forEach(function(l){if(l.name===drop.name)l.name=keep.name;});
+  customers=customers.filter(function(c){return c!==drop;});
+  audit("customer","merged",drop.name+" → "+keep.name);
+  persistData();
+}
+function openDuplicateCustomers(){
+  var groups=customerDuplicateGroups();
+  var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");};
+  var body=groups.length?groups.map(function(g,gi){
+    return "<div class='fd-row' style='flex-wrap:wrap;align-items:flex-start'><div class='fd-main' style='cursor:default'><div class='fd-t'>Possible duplicate · "+g.length+" records</div>"+
+      g.map(function(c){var d=c.details||{};return "<div class='fd-s' style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px'><b style='color:var(--ink)'>"+esc(c.name)+"</b><span>"+[c.country,c.phone||d.phone,c.email||d.email,(c.tours||0)+" tour"+((c.tours||0)===1?"":"s")].filter(Boolean).map(esc).join(" · ")+"</span>"+
+        "<button class='btn btn-ghost btn-sm' style='flex:none;min-width:0' onclick=\"mergeDupGroup("+gi+",'"+esc(c.name)+"')\">Keep this one</button></div>";}).join("")+
+    "</div></div>";}).join(""):"<div class='empty'>No duplicates found — every name, phone and email is unique.</div>";
+  document.getElementById("modal").innerHTML="<div class='modal-head'><div><span class='eyebrow'>Customer database</span><h2 class='display' style='font-size:20px;margin-top:6px'>Find duplicates</h2></div>"+XBTN+"</div>"+
+    "<div class='modal-body' style='padding:14px 24px 20px'><p class='rv-note'>Matched by name (titles and word order ignored), phone or email. \"Keep this one\" merges the others into it: blank details are filled in, bookings and leads are pointed at the kept name, and the extra records are removed.</p>"+body+"</div>";
+  openScrim();
+}
+function mergeDupGroup(gi,keepName){
+  var g=customerDuplicateGroups()[gi];if(!g)return;
+  if(!confirm("Merge "+(g.length-1)+" record"+(g.length===2?"":"s")+" into \""+keepName+"\"?"))return;
+  g.forEach(function(c){if(c.name!==keepName)mergeCustomers(keepName,c.name);});
+  renderCustomers();openDuplicateCustomers();
+}
 function openAddCustomer(){modalForm("New customer","Add customer","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='nc_name' placeholder='Full name'></div><div class='field'><label>Country</label><input class='input' id='nc_country' placeholder='Country'></div><div class='field'><label>Past tours</label><input class='input mono' type='number' id='nc_tours' value='1'></div><div class='field'><label>Payment</label><select class='input' id='nc_pay'><option>Paid</option><option>Balance due</option></select></div><div class='field full'><label>Preferences</label><input class='input' id='nc_pref' placeholder='Dietary, interests, etc.'></div></div>","saveNewCustomer","Add customer");}
 function saveNewCustomer(){var nc={name:document.getElementById("nc_name").value||"—",country:document.getElementById("nc_country").value||"—",tours:parseInt(document.getElementById("nc_tours").value)||0,pay:document.getElementById("nc_pay").value,repeat:false,type:"Client",pref:document.getElementById("nc_pref").value||"—"};ensureClientId(nc);customers.push(nc);closeModal();renderCustomers();pushCustomer(nc);}
 function openCustomerSheet(name){var c=customers.find(function(x){return x.name===name;});if(!c)return;var url="https://docs.google.com/spreadsheets/create?title=Customer:+"+encodeURIComponent(c.name)+"&usp=sheets_web";window.open(url,"_blank");}
@@ -12286,6 +12387,7 @@ function viewSettings(){
       "<div class='field'><label>Minimum profit margin (%)</label><input class='input mono' type='number' id='pf_margin' min='0' max='100' value='"+(+prefs.marginMin||20)+"'></div>"+
       "<div class='field'><label>Payment reminder (days before due date)</label><input class='input mono' type='number' id='pf_remind' min='1' max='60' value='"+remindDays()+"'></div>"+
       "<div class='field'><label>Reminder digest goes to (email)</label><input class='input' type='email' id='pf_digest' value='"+String(prefs.digestEmail||"").replace(/'/g,"&#39;")+"' placeholder='"+((window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.email)||"info@islandexplorer.in")+"'></div>"+
+      "<div class='field'><label>Auto-archive finished tours</label><select class='input' id='pf_archive'><option value='on' "+(prefs.autoArchive!==false?"selected":"")+">On — 90 days after the end, once costed and fully paid</option><option value='off' "+(prefs.autoArchive===false?"selected":"")+">Off</option></select></div>"+
       "<div class='field'><label>Weekly automatic backup</label><select class='input' id='pf_backup'><option value='on' "+(prefs.autoBackup!==false?"selected":"")+">On \u2014 download a .json copy every week (and file it in Drive via the Sheet script)</option><option value='off' "+(prefs.autoBackup===false?"selected":"")+">Off</option></select></div>"+
     "</div>"+
     "<div style='display:flex;gap:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div>"+
@@ -13291,6 +13393,7 @@ function boot(keepView){
     go("dashboard");
     navStack=[];document.getElementById("backBtn").classList.remove("show");
     if(typeof autoBackupCheck==="function")autoBackupCheck();
+    try{if(typeof autoArchiveTours==="function")autoArchiveTours();}catch(e){}
   }
 }
 /* Background sync used to re-run boot(), which always ended in go("dashboard") — so
