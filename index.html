@@ -1814,6 +1814,22 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
 .a2-twinnote{font-size:12px;color:var(--ink-soft)}
 .a2-twin.one{grid-template-columns:1fr}.a2-twin.one .a2-pie{flex-direction:row;align-items:center}.a2-twin.one .a2-twin-col{padding-left:0;border-left:0}
 .a2-twin-col .empty small{display:block;margin-top:4px;font-size:11.5px}
+/* ---- Reminders / notification centre ---- */
+.bellbtn{position:relative}.bell-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--surface)}.bell-n[hidden]{display:none}
+.nav-item .nav-n{margin-left:auto;background:var(--coral);color:#fff;border-radius:9px;font-size:10.5px;padding:2px 7px;font-weight:700;line-height:1.3}
+.nc-lead{font-size:12.5px;color:var(--ink-soft);margin-top:4px;max-width:640px;line-height:1.5}
+.nc-head-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nc-head-act>.btn{flex:none !important;min-width:0 !important}
+.nc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0 10px;border-top:1px solid var(--line-soft);margin-top:12px}.nc-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.nc-title svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nc-unread{font-size:12px;color:var(--ink-soft)}
+.nc-tabs{margin-bottom:12px}.nc-n{display:inline-block;min-width:16px;padding:0 5px;border-radius:8px;background:var(--surface-2);color:var(--ink-soft);font-size:10.5px;margin-left:4px;text-align:center}.tab.active .nc-n{background:var(--sea);color:#fff}
+.nc-row{display:flex;align-items:flex-start;gap:12px;padding:12px 12px;border:1px solid var(--line-soft);border-radius:10px;margin-bottom:8px;background:var(--surface);transition:background .15s,border-color .15s}.nc-row.unread{border-color:#bfe3cc;background:#f4fbf6}html.dark .nc-row.unread{background:rgba(15,154,79,.08);border-color:rgba(15,154,79,.35)}.nc-row.done{opacity:.6}.nc-row.done .nc-t{text-decoration:line-through}
+.nc-dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none;background:var(--line)}.nc-dot.new{background:#e8731b}.nc-dot.over{background:var(--coral)}.nc-dot.read{background:#cfd8d3}.nc-dot.done{background:#0f9a4f}
+.nc-main{flex:1;min-width:0;cursor:pointer}.nc-t{font-weight:600;font-size:13.5px;line-height:1.35;color:var(--ink)}.nc-t .hot{color:var(--coral)}.nc-t .warm{color:#b45309}.nc-t .calm{color:var(--ink)}.nc-s{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.45}.nc-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.nc-acts>.btn{flex:none !important;min-width:0 !important}
+.nc-side{text-align:right;flex:none;min-width:72px}.nc-tag{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}.nc-date{display:block;font-family:var(--font-mono);font-size:12px;margin-top:3px;color:var(--ink)}
+.nc-chk{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;color:var(--ink-soft)}.nc-chk svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.nc-chk.on{background:var(--sea-soft);color:var(--sea);border-color:transparent}
+@media(max-width:600px){.nc-row{flex-wrap:wrap;gap:8px 10px;padding:11px 10px}.nc-main{flex-basis:calc(100% - 60px)}.nc-side{order:3;flex-basis:100%;text-align:left;display:flex;gap:10px;align-items:baseline;margin-left:19px}.nc-tag,.nc-date{display:inline}.nc-date{margin-top:0}}
+.bk-table .bk-sub.bk-over{color:var(--coral);font-weight:600}
+.rv-note{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px}.rv-text{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.55;resize:vertical;min-height:260px}.rv-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv-act>.btn{flex:none !important;min-width:0 !important}
+
 @media(max-width:600px){.a2-twinbar{gap:6px}.a2-twinseg{width:100%}.a2-twinseg button{flex:1;padding:6px 4px}.a2-twinbar .input{flex:1 1 38%;min-width:0;max-width:100%;box-sizing:border-box}.a2-twinbar .btn,.a2-twinnote{flex-basis:100%}.a2-twin.one .a2-pie{flex-direction:column}}
 </style>
 <script src="config.js"></script>
@@ -1858,7 +1874,7 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 341</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 342</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1867,7 +1883,7 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 341</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 342</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -1880,6 +1896,7 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
       <button class="backbtn" id="backBtn" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
       <div class="page-title" style="flex:1"><span id="crumb">Overview</span><b id="ptitle">Dashboard</b></div>
       <button class="iconbtn rulerbtn" id="rulerBtn" onclick="toggleRuler()" title="Column ruler — drag to resize table columns" aria-label="Toggle column ruler"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg></button>
+      <button class="iconbtn bellbtn" id="bellBtn" onclick="go('reminders')" title="Reminders" aria-label="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-n" id="bellN" hidden>0</span></button>
       <button class="iconbtn themebtn" id="themeBtn" onclick="cycleTheme()" title="Theme: day" aria-label="Switch theme"><svg id="themeIco" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button class="hdr-search" onclick="openSearch()" title="Search (Ctrl+K)" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Search tours, guests, invoices…</span><kbd>⌘K</kbd></button>
       <button class="iconbtn gsbtn" onclick="openSearch()" title="Search (Ctrl+K)" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><kbd>⌘K</kbd></button>
@@ -2289,7 +2306,7 @@ var payAccounts=[]; /* saved bank accounts (India + international) — see PAYME
 let integCfg={sheets:true,maps:true,whatsapp:true,email:true};
 /* Console preferences (synced): thresholds that drive the dashboard early-warning
    cards and the analytics margin alert. Editable in Settings → Preferences. */
-var PREFS_DEFAULT={marginMin:20,fillWarnDays:45,fillWarnPct:50,calToken:""};
+var PREFS_DEFAULT={marginMin:20,fillWarnDays:45,fillWarnPct:50,calToken:"",remindDays:5,digestEmail:""};
 let prefs=Object.assign({},PREFS_DEFAULT);
 function toggleInteg(k){
   integCfg[k]=integCfg[k]===false;
@@ -4054,6 +4071,7 @@ const NAV=[
   ["group","Overview"],
   ["dashboard","Dashboard","M3 13h8V3H3zM13 21h8V3h-8zM3 21h8v-6H3z"],
   ["requests","Inbox","M22 12h-6l-2 3h-4l-2-3H2M5.5 5.5h13l3.5 6.5v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-6z"],
+  ["reminders","Reminders","M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"],
   ["calendar","Calendar","M3 4h18v18H3zM3 9h18M8 2v4M16 2v4"],
   ["analytics","Analytics","M3 3v18h18M7 14l4-4 3 3 5-6"],
   ["catalog","Categories","M4 6h16M4 12h16M4 18h9M18 16l2 2 4-4"],
@@ -4070,7 +4088,7 @@ const NAV=[
   ["settings","Settings","M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.6 1.6 0 0 0 .3 1.8 2 2 0 1 1-2.8 2.8 1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 0 1-4 0 1.6 1.6 0 0 0-2.6-1.1 2 2 0 1 1-2.8-2.8A1.6 1.6 0 0 0 5 13.6a2 2 0 0 1 0-4 1.6 1.6 0 0 0 1.5-2.6 2 2 0 1 1 2.8-2.8A1.6 1.6 0 0 0 12 5.1a2 2 0 0 1 4 0 1.6 1.6 0 0 0 2.6 1.5 2 2 0 1 1 2.8 2.8A1.6 1.6 0 0 0 22 12a2 2 0 0 1-2.6 3z"],
 ];
 const TITLES={dashboard:["Overview","Dashboard"],analytics:["Overview","Analytics"],catalog:["Overview","Categories"],tours:["Sales & Ops","Tours"],calendar:["Overview","Departure Calendar"],bookings:["Sales & Ops","Bookings"],
-  accommodation:["Sales & Ops","Accommodation"],operations:["Sales & Ops","Operations"],calc:["Tour costing","Cost look-up"],ratecards:["Overview","Categories"],invoices:["Tour costing","Invoices"],profit:["Tour costing","Cost based analysis"],groupquote:["Tour costing","Quotations"],costsheet:["Tour costing","Tour Cost Sheet"],billing:["Tour costing","Billing & instructions"],logistics:["Sales & Ops","Logistics & Operations"],crm:["Sales & Ops","Leads Pipeline"],requests:["Overview","Inbox"],reservations:["Sales & Ops","Reservation Pipeline"],customers:["Sales & Ops","Customers"],reviews:["Sales & Ops","Forms, Review & Feedback"],social:["Growth","Social Media"],ai:["Growth","AI Assistant"],settings:["","Settings"]};
+  accommodation:["Sales & Ops","Accommodation"],operations:["Sales & Ops","Operations"],calc:["Tour costing","Cost look-up"],ratecards:["Overview","Categories"],invoices:["Tour costing","Invoices"],profit:["Tour costing","Cost based analysis"],groupquote:["Tour costing","Quotations"],costsheet:["Tour costing","Tour Cost Sheet"],billing:["Tour costing","Billing & instructions"],logistics:["Sales & Ops","Logistics & Operations"],crm:["Sales & Ops","Leads Pipeline"],requests:["Overview","Inbox"],reminders:["Overview","Reminders"],reservations:["Sales & Ops","Reservation Pipeline"],customers:["Sales & Ops","Customers"],reviews:["Sales & Ops","Forms, Review & Feedback"],social:["Growth","Social Media"],ai:["Growth","AI Assistant"],settings:["","Settings"]};
 let curView="dashboard",navStack=[];
 function buildNav(){
   var nav=document.getElementById("nav");var _ni=0;nav.innerHTML=NAV.map(n=>n[0]==="group"?`<div class='nav-group'>${n[1]}</div>`:`<button class='nav-item' data-v='${n[0]}' style='--i:${_ni++}'><svg viewBox='0 0 24 24' fill='none' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='${n[2]}'/></svg>${n[1]}</button>`).join("");nav.onclick=function(e){var b=e.target.closest('.nav-item');if(b)go(b.dataset.v);};
@@ -4373,6 +4391,7 @@ function go(v,isBack){
   document.getElementById("backBtn").classList.toggle("show",navStack.length>0);
   renderView(v);
   revealActiveTab();
+  if(typeof updateNotifBadge==="function")updateNotifBadge();
   window.scrollTo(0,0);toggleNav(false);
 }
 /* A tab row wider than the screen scrolls so the ACTIVE tab is in view — otherwise a
@@ -4398,6 +4417,7 @@ function renderView(v){
   else if(v==="reviews"){renderReviews();loadSubmissions(false);}
   else if(v==="crm")renderCRM();
   else if(v==="requests"){loadSubmissions(true);startSubPoll();}
+  else if(v==="reminders")renderReminders();
   else if(v==="reservations"){renderReservations();renderGuides();loadSubmissions(false);startSubPoll();}
   else if(v==="settings")refreshSettings();
   else if(v==="logistics"){logTab(_logTab);loadSubmissions(false);startSubPoll();}
@@ -4609,19 +4629,173 @@ function alertNudge(){
   if(window.__DEMO__&&!window.__NUDGE_TEST__)return;
   try{if(Date.now()-(parseInt(localStorage.getItem("ieo_alert_snooze")||"0",10)||0)<ALERT_SNOOZE)return;}catch(e){}
   var scrim=document.getElementById("scrim");if(scrim&&scrim.classList.contains("show"))return;
-  var al=(typeof buildAlerts==="function")?buildAlerts():[];if(!al.length){hideNudge();return;}
-  var urgent=al.filter(function(x){return x.level==="err";}).length;
+  var al=(typeof notifItems==="function")?notifItems().filter(function(i){return !i.read;}):[];if(!al.length){hideNudge();return;}
+  var urgent=al.filter(function(x){return x.level==="overdue";}).length;
   var el=document.getElementById("alertNudge");
   if(!el){el=document.createElement("div");el.id="alertNudge";el.className="nudge";document.body.appendChild(el);}
-  el.innerHTML="<span class='nudge-ic'>\u26a0</span><div class='nudge-t'><b>"+al.length+" alert"+(al.length===1?" needs":"s need")+" attention</b><span>"+(urgent?urgent+" urgent \u00b7 ":"")+String(al[0].text).replace(/</g,"&lt;").slice(0,70)+(al[0].text.length>70?"\u2026":"")+"</span></div><button class='btn btn-primary btn-sm' onclick='nudgeView()'>View</button><button class='nudge-x' title='Snooze for 30 min' onclick='nudgeSnooze()'>\u00d7</button>";
+  el.innerHTML="<span class='nudge-ic'>\ud83d\udd14</span><div class='nudge-t'><b>"+al.length+" reminder"+(al.length===1?"":"s")+(urgent?", "+urgent+" overdue":"")+"</b><span>"+String(al[0].title).replace(/</g,"&lt;").slice(0,70)+(al[0].title.length>70?"\u2026":"")+"</span></div><button class='btn btn-primary btn-sm' onclick='nudgeView()'>View</button><button class='nudge-x' title='Snooze for 30 min' onclick='nudgeSnooze()'>\u00d7</button>";
   el.classList.add("show");
   clearTimeout(el._t);el._t=setTimeout(hideNudge,12000);
 }
 function hideNudge(){var el=document.getElementById("alertNudge");if(el)el.classList.remove("show");}
 function nudgeSnooze(){try{localStorage.setItem("ieo_alert_snooze",String(Date.now()));}catch(e){}hideNudge();}
-function nudgeView(){hideNudge();_alertsOpen=true;go("dashboard");setTimeout(function(){var c=document.getElementById("alertsCard");if(c){var d=c.querySelector("details");if(d)d.open=true;c.scrollIntoView({behavior:"smooth",block:"start"});}},120);}
+function nudgeView(){hideNudge();go("reminders");}
 setInterval(alertNudge,ALERT_NUDGE_EVERY);
 setTimeout(alertNudge,60000);
+
+/* ===== REMINDERS — in-app notification centre =====================================
+   Every item is derived from live data each time (nothing is stored except which
+   ids were read / marked done, kept in prefs.notif so it syncs between devices):
+     payments  : due within N days (Settings → remindDays, default 5) and overdue
+     tax       : GSTR-1 (11th) / GSTR-3B + payment (20th) for the last two months,
+                 only when a GSTIN is saved; "mark done" = filed
+     tours     : departures inside 7 days, plus every scheduling alert (clashes,
+                 missing guide / driver / vehicle / stay, checklist, margin, POC)
+     reviews   : guests whose tour ended in the last 30 days and were never asked,
+                 and asked-but-no-review follow-ups after a week                   */
+var NOTIF_CATS=[["unread","Unread"],["all","All"],["overdue","Overdue"],["payments","Payments"],["tax","Tax & GST"],["tours","Tours & ops"],["reviews","Reviews"]];
+var _ncTab="unread";
+var NC_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function notifState(){if(!prefs.notif||typeof prefs.notif!=="object")prefs.notif={read:{},done:{}};prefs.notif.read=prefs.notif.read||{};prefs.notif.done=prefs.notif.done||{};return prefs.notif;}
+function remindDays(){var n=parseInt(prefs.remindDays,10);return isFinite(n)&&n>0?n:5;}
+function ncDate(s){if(!s)return "";var d=new Date(s+"T00:00:00");if(isNaN(d))return s;return pad2(d.getDate())+" "+NC_MON[d.getMonth()];}
+function ncDays(n,past){var a=Math.abs(n);return a+" day"+(a===1?"":"s");}
+function notifItems(){
+  var items=[],rd=remindDays(),st=notifState();
+  var push=function(o){o.act=(o.act||[]).filter(Boolean);items.push(o);};
+  /* payments */
+  (typeof receivables==="function"?receivables():[]).forEach(function(r){
+    var b=r.b,t=r.t,name=b.guest||"Guest",tn=t?shortName(t):(b.customTour||"");
+    var acts=[{l:"Remind · WA",f:"paymentReminder('"+b.id+"')"},b.email?{l:"Email",f:"paymentReminderEmail('"+b.id+"')"}:null];
+    if(r.bucket==="overdue"){push({id:"pay-over-"+b.id+"-"+r.due,cat:"payments",level:"overdue",tag:"Overdue",date:r.due,title:name+" — Payment overdue by "+ncDays(r.days)+".",sub:fmt(r.pend)+" outstanding · was due "+dDash(r.due)+(tn?" · "+tn:""),kind:"booking",arg:b.id,act:acts});}
+    else if(r.days!=null&&r.days<=rd){push({id:"pay-due-"+b.id+"-"+r.due,cat:"payments",level:"due",tag:"Payment",date:r.due,title:name+" — payment due "+(r.days===0?"today":"in "+ncDays(r.days))+".",sub:fmt(r.pend)+" pending · due "+dDash(r.due)+(tn?" · "+tn:""),kind:"booking",arg:b.id,act:acts});}
+  });
+  /* tax & GST — only once a GSTIN is saved under Billing & instructions */
+  if(payCfg&&payCfg.gstin){
+    var d0=new Date(todayISO+"T00:00:00");
+    for(var k=1;k<=2;k++){
+      var m=new Date(d0.getFullYear(),d0.getMonth()-k,1),ym=m.getFullYear()+"-"+pad2(m.getMonth()+1),label=NC_MON[m.getMonth()]+" "+m.getFullYear();
+      var nx=new Date(m.getFullYear(),m.getMonth()+1,1),iso=function(day){return nx.getFullYear()+"-"+pad2(nx.getMonth()+1)+"-"+pad2(day);};
+      var due1=iso(11),due3=iso(20);
+      var gst=function(id,title,due,sub){var n=daysBetween(todayISO,due);if(st.done[id]&&n<-45)return;push({id:id,cat:"tax",level:n<0?"overdue":"due",tag:"GST",date:due,title:title+" — "+(n<0?"overdue by "+ncDays(n)+".":(n===0?"due today.":"due in "+ncDays(n)+".")),sub:sub,kind:"view",arg:"billing"});};
+      gst("gstr1-"+ym,"GSTR-1 for "+label,due1,"Return deadline "+dDash(due1)+" · mark as filed once submitted");
+      gst("gstr3b-"+ym,"GSTR-3B for "+label,due3,"Return deadline "+dDash(due3)+" · mark as filed once submitted");
+      gst("gstpay-"+ym,"GST payment ("+label+")",due3,"Pay on the GST portal before "+dDash(due3));
+    }
+  }
+  /* tours & ops */
+  (tours||[]).filter(function(t){return !t.archived&&!tourDone(t);}).forEach(function(t){
+    var ds=tourDates(t);if(!ds.start)return;var n=daysBetween(todayISO,ds.start);if(n<0||n>7)return;
+    var cap=parseInt(t.cap,10)||0,bk=booked(t.id);
+    push({id:"dep-"+t.id+"-"+ds.start,cat:"tours",level:"due",tag:t.tourType==="session"?"Session":"Departure",date:ds.start,title:shortName(t)+" — "+(n===0?"departs today.":(n===1?"departs tomorrow.":"departs in "+n+" days.")),sub:"["+tourCode(t)+"] "+dDash(ds.start)+(cap?" · "+bk+" of "+cap+" seats":"")+(t.guide&&t.guide!=="—"?" · guide "+t.guide:" · no guide named"),kind:"tour",arg:t.id});
+  });
+  (typeof buildAlerts==="function"?buildAlerts():[]).forEach(function(x){
+    if(x.kind==="booking"&&/^Payment overdue/.test(x.text))return; /* already listed under Payments */
+    var key=("al-"+x.kind+"-"+x.arg+"-"+String(x.text).slice(0,40)).replace(/[^A-Za-z0-9_-]+/g,"_");
+    var parts=String(x.text).split(/ — |: /);var title=parts.length>1?parts[0]+" — "+parts.slice(1).join(" · "):x.text;
+    push({id:key,cat:"tours",level:x.level==="err"?"overdue":"due",tag:x.kind==="op"?"Operations":"Tour",date:"",title:title.replace(/\.?$/,"."),sub:x.level==="err"?"Needs attention today · tap to open":"Tap to open and fix",kind:x.kind,arg:x.arg});
+  });
+  /* reviews */
+  (typeof reviewCandidates==="function"?reviewCandidates():[]).forEach(function(b){
+    if(b.reviewDone)return;var t=tours.find(function(x){return x.id===b.tour;});var tn=t?shortName(t):(b.customTour||"");
+    var ended=daysBetween(b.end,todayISO);
+    if(!b.reviewAsked){if(ended>30)return;push({id:"rev-ask-"+b.id,cat:"reviews",level:"due",tag:"Review",date:b.end,title:(b.guest||"Guest")+" — ask for a Google review.",sub:"tour ended "+dDash(b.end)+" · "+(ended===0?"today":ended+" day"+(ended===1?"":"s")+" ago")+(tn?" · "+tn:""),kind:"review",arg:b.id,act:[{l:"Ask for review",f:"reviewPreview('"+b.id+"')"}]});}
+    else{var since=daysBetween(b.reviewAsked,todayISO);if(since<7||since>45)return;push({id:"rev-fu-"+b.id+"-"+b.reviewAsked,cat:"reviews",level:"due",tag:"Review",date:b.reviewAsked,title:(b.guest||"Guest")+" — review follow-up.",sub:"asked on "+dDash(b.reviewAsked)+" · no review marked yet"+(tn?" · "+tn:""),kind:"review",arg:b.id,act:[{l:"Ask again",f:"reviewPreview('"+b.id+"')"},{l:"Mark reviewed",f:"toggleReviewed('"+b.id+"');renderReminders();refreshDashboardIfActive()"}]});}
+  });
+  items.forEach(function(i){i.done=!!st.done[i.id];i.read=i.done||!!st.read[i.id];});
+  var rank={overdue:0,due:1};
+  items.sort(function(a,b){return (a.done-b.done)||(rank[a.level]-rank[b.level])||((a.date||"9999").localeCompare(b.date||"9999"))||a.title.localeCompare(b.title);});
+  return items;
+}
+function notifFilter(items,tab){
+  if(tab==="unread")return items.filter(function(i){return !i.read;});
+  if(tab==="all")return items;
+  if(tab==="overdue")return items.filter(function(i){return i.level==="overdue"&&!i.done;});
+  return items.filter(function(i){return i.cat===tab&&!i.done;});
+}
+function notifPrune(items){
+  var st=notifState(),live={};items.forEach(function(i){live[i.id]=1;});
+  var cut=new Date(Date.now()-120*864e5).toISOString().slice(0,10),changed=false;
+  ["read","done"].forEach(function(k){Object.keys(st[k]).forEach(function(id){if(!live[id]&&String(st[k][id])<cut){delete st[k][id];changed=true;}});});
+  return changed;
+}
+function notifMark(id,what){
+  var st=notifState();
+  if(what==="done"){if(st.done[id]){delete st.done[id];}else{st.done[id]=todayISO;st.read[id]=todayISO;}}
+  else st.read[id]=todayISO;
+  persistData();renderReminders();updateNotifBadge();refreshDashboardIfActive();
+}
+function notifMarkAllRead(){var st=notifState();notifItems().forEach(function(i){st.read[i.id]=todayISO;});persistData();renderReminders();updateNotifBadge();refreshDashboardIfActive();}
+function notifOpen(id){
+  var it=notifItems().find(function(i){return i.id===id;});if(!it)return;
+  var st=notifState();if(!st.read[id]){st.read[id]=todayISO;persistData();updateNotifBadge();}
+  if(it.kind==="view")go(it.arg);
+  else if(it.kind==="review"){go("reviews");}
+  else gotoAlert(it.kind,it.arg);
+}
+function notifRow(i){
+  var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var dot=i.done?"done":(i.level==="overdue"?"over":(i.read?"read":"new"));
+  var p=String(i.title).split(" — ");
+  var th=p.length>1?esc(p[0])+" — <span class='"+(i.level==="overdue"?"hot":"warm")+"'>"+esc(p.slice(1).join(" — "))+"</span>":esc(i.title);
+  var acts=(i.act||[]).map(function(a){return "<button class='btn btn-ghost btn-sm' onclick=\"event.stopPropagation();"+a.f+"\">"+esc(a.l)+"</button>";}).join("");
+  return "<div class='nc-row"+(i.read?"":" unread")+(i.done?" done":"")+"'>"+
+    "<span class='nc-dot "+dot+"'></span>"+
+    "<div class='nc-main' onclick=\"notifOpen('"+i.id+"')\"><div class='nc-t'>"+th+"</div><div class='nc-s'>"+esc(i.sub)+"</div>"+(acts&&!i.done?"<div class='nc-acts'>"+acts+"</div>":"")+"</div>"+
+    "<div class='nc-side'><span class='nc-tag'>"+esc(i.tag)+"</span>"+(i.date?"<span class='nc-date'>"+ncDate(i.date)+"</span>":"")+"</div>"+
+    "<button class='nc-chk"+(i.done?" on":"")+"' title='"+(i.done?"Undo":"Mark done")+"' aria-label='"+(i.done?"Undo":"Mark done")+"' onclick=\"notifMark('"+i.id+"','done')\"><svg viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg></button>"+
+  "</div>";
+}
+function viewReminders(){return "<section class='view' id='v-reminders'><div id='ncBody'></div></section>";}
+function renderReminders(){
+  var el=document.getElementById("ncBody");if(!el)return;
+  var items=notifItems();if(notifPrune(items))persistData();
+  var unread=items.filter(function(i){return !i.read;}).length,over=items.filter(function(i){return i.level==="overdue"&&!i.done;}).length;
+  var counts={};NOTIF_CATS.forEach(function(c){counts[c[0]]=notifFilter(items,c[0]).length;});
+  var list=notifFilter(items,_ncTab);
+  var emptyTxt={unread:"You are all caught up — nothing unread.",all:"Nothing to show yet. Items appear here as due dates approach.",overdue:"Nothing overdue. ✓",payments:"No payments due within "+remindDays()+" days and nothing overdue.",tax:payCfg.gstin?"No GST deadlines open.":"Add your GSTIN under Tour costing → Billing & instructions to track GSTR-1, GSTR-3B and GST payment dates.",tours:"No departures in the next 7 days and no scheduling gaps.",reviews:"No review requests pending."}[_ncTab]||"Nothing here.";
+  el.innerHTML="<div class='card card-pad nc-card'>"+
+    "<div class='section-head' style='margin-bottom:0'><div><div class='eyebrow'>Reminders</div><div class='h-sec' style='font-size:18px'>Nothing slips through.</div><div class='nc-lead'>Payment reminders fire "+remindDays()+" days before a due date, overdue alerts the day after. GST return dates, departures in the week ahead, scheduling gaps and review requests are tracked too.</div></div>"+
+    "<div class='nc-head-act'><button class='btn btn-ghost btn-sm' onclick='notifMarkAllRead()'>Mark all read</button><button class='btn btn-ghost btn-sm' onclick=\"notifDigest('copy')\">Copy digest</button><button class='btn btn-primary btn-sm' onclick=\"notifDigest('em')\">Email me the digest</button></div></div>"+
+    "<div class='nc-bar'><span class='nc-title'><svg viewBox='0 0 24 24'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M8 20h8M12 16v4'/></svg>In-app notification centre</span><span class='nc-unread mono'>"+unread+" unread"+(over?" · "+over+" overdue":"")+"</span></div>"+
+    "<div class='tabs nc-tabs'>"+NOTIF_CATS.map(function(c){return "<button class='tab "+(_ncTab===c[0]?"active":"")+"' onclick=\"ncTab('"+c[0]+"')\">"+c[1]+(counts[c[0]]?" <span class='nc-n'>"+counts[c[0]]+"</span>":"")+"</button>";}).join("")+"</div>"+
+    (list.length?list.map(notifRow).join(""):"<div class='empty'>"+emptyTxt+"</div>")+
+  "</div>";
+  revealActiveTab();
+}
+function ncTab(t){_ncTab=t;renderReminders();}
+function remindersCard(){
+  var items=notifItems().filter(function(i){return !i.done;});
+  var unread=items.filter(function(i){return !i.read;}),over=items.filter(function(i){return i.level==="overdue";}).length;
+  var show=(unread.length?unread:items).slice(0,5);
+  return "<div class='card card-pad' id='alertsCard' style='margin-top:16px'>"+
+    "<div class='section-head' style='margin-bottom:10px'><div><div class='eyebrow'>Reminders</div><div class='h-sec' style='font-size:15px'>Notification centre</div></div><div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><span class='pill "+(over?"full":(unread.length?"open":"completed"))+"'>"+unread.length+" unread"+(over?" · "+over+" overdue":"")+"</span><button class='btn btn-ghost btn-sm' style='flex:none;min-width:0' onclick=\"go('reminders')\">Open all</button></div></div>"+
+    (show.length?show.map(notifRow).join(""):"<div class='empty'>All clear — no payments due, no GST deadlines, no scheduling gaps. ✓</div>")+
+  "</div>";
+}
+function updateNotifBadge(){
+  var n=0;try{n=notifItems().filter(function(i){return !i.read;}).length;}catch(e){n=0;}
+  var b=document.getElementById("bellN");if(b){b.textContent=n>99?"99+":String(n);b.hidden=!n;}
+  var nav=document.querySelector(".nav-item[data-v='reminders']");
+  if(nav){var s=nav.querySelector(".nav-n");if(n){if(!s){s=document.createElement("span");s.className="nav-n";nav.appendChild(s);}s.textContent=n>99?"99+":String(n);}else if(s)s.remove();}
+}
+function notifDigestText(){
+  var items=notifItems().filter(function(i){return !i.done;});
+  var over=items.filter(function(i){return i.level==="overdue";}).length;
+  var me=(typeof operators!=="undefined"&&operators[0]&&operators[0].name)?String(operators[0].name).split(/\s+/)[0]:"";
+  var L=["Hi"+(me?" "+me:"")+", here is your reminder digest for "+dDash(todayISO)+"."+(items.length?" "+items.length+" reminder"+(items.length===1?"":"s")+(over?", "+over+" overdue":"")+".":""),""];
+  if(!items.length)L.push("All clear — nothing due, nothing overdue.");
+  var cat="";items.forEach(function(i){var c=NOTIF_CATS.find(function(x){return x[0]===i.cat;});var cl=c?c[1]:i.cat;if(cl!==cat){cat=cl;L.push(cat.toUpperCase());}L.push((i.level==="overdue"?"! ":"- ")+i.title);L.push("   "+i.sub);});
+  L.push("");L.push(msgCompany()+" · Operation Console");
+  return L.join("\n");
+}
+function notifDigest(via){
+  var text=notifDigestText();var items=notifItems().filter(function(i){return !i.done;});var over=items.filter(function(i){return i.level==="overdue";}).length;
+  if(via==="copy"){try{navigator.clipboard.writeText(text);}catch(e){}var b=event&&event.target;if(b){var t=b.textContent;b.textContent="Copied ✓";setTimeout(function(){b.textContent=t;},1200);}return;}
+  var to=prefs.digestEmail||(window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.email)||"info@islandexplorer.in";
+  mailSend(to,msgCompany()+" — "+items.length+" reminder"+(items.length===1?"":"s")+(over?", "+over+" overdue":""),text);
+}
+setInterval(function(){if(typeof updateNotifBadge==="function")updateNotifBadge();},60000);
 function referralRollup(){
   var m={};reservations.forEach(function(r){if(r.referral>0){var key=r.by||"Unassigned";m[key]=(m[key]||0)+r.referral;}});
   return Object.keys(m).map(function(k){return {by:k,total:m[k]};}).sort(function(a,b){return b.total-a.total;});
@@ -4999,7 +5173,7 @@ var MSG_TEMPLATES=[
     return lines.join("\n")+msgSignature();}},
   {id:"itin",label:"Day-by-day itinerary",subject:"Your itinerary",body:function(b,t){var it=t?itineraryText(t):"";return "Hello "+b.guest+",\n\nYour day-by-day plan for "+(t?shortName(t):"the tour")+":\n\n"+(it||"(Add days in the tour's Itinerary first.)")+"\n\nTimings may shift with weather and tides — your guide will keep you posted."+msgSignature();}},
   {id:"reg",label:"Registration form link",subject:"Your tour registration",body:function(b,t){return guestMsg(b);}},
-  {id:"thanks",label:"Thank you + review request",subject:"Thank you for birding with us",body:function(b,t){var rev=payCfg.reviewUrl?"\n\nIf you enjoyed the tour, a short Google review would mean a lot to our small team:\n"+payCfg.reviewUrl:"";var fb=(typeof feedbackLink==="function")?feedbackLink():"";return "Hello "+b.guest+",\n\nThank you for birding with "+msgCompany()+" — it was a pleasure hosting you"+(t?" on "+shortName(t):"")+"."+rev+(fb?"\n\nAnd 30 seconds of feedback helps us improve:\n"+fb:"")+"\n\nHope to see you again in the islands!"+msgSignature();}}
+  {id:"thanks",label:"Thank you + review request",subject:"Thank you for birding with us",body:function(b,t){return reviewMsg(b);}}
 ];
 function msgBookingOptions(sel){
   var list=(bookings||[]).filter(function(b){return b.status!=="Cancelled";}).slice().sort(function(a,b){return (b.start||"").localeCompare(a.start||"");});
@@ -5167,6 +5341,8 @@ function savePrefs(){
   prefs.marginMin=Math.max(0,Math.min(100,g("pf_margin",PREFS_DEFAULT.marginMin)));
   prefs.fillWarnDays=Math.max(1,Math.min(365,g("pf_days",PREFS_DEFAULT.fillWarnDays)));
   prefs.fillWarnPct=Math.max(1,Math.min(100,g("pf_pct",PREFS_DEFAULT.fillWarnPct)));
+  prefs.remindDays=Math.max(1,Math.min(60,g("pf_remind",PREFS_DEFAULT.remindDays)));
+  var de=document.getElementById("pf_digest");if(de)prefs.digestEmail=String(de.value||"").trim();
   var bk=document.getElementById("pf_backup");prefs.autoBackup=bk?bk.value!=="off":prefs.autoBackup!==false;
   audit("settings","prefs","margin "+prefs.marginMin+"% · fill "+prefs.fillWarnPct+"% within "+prefs.fillWarnDays+"d");
   persistData();
@@ -5274,7 +5450,7 @@ function viewDashboard(){
     "</div>"+
     "<div id='payPanel' style='margin-top:16px'></div>"+
     "<div class='grid-2' style='margin-top:16px'>"+departuresCard()+moneyDueCard()+"</div>"+
-    alertsCard()+
+    remindersCard()+
     "<div class='card card-pad' id='dashOpsBoard' style='margin-top:16px'>"+opsBoardMarkup()+"</div>"+
     (rollup.length?"<div class='card card-pad' style='margin-top:16px'><div class='h-sec' style='font-size:15px;margin-bottom:8px'>Referral commissions owed</div>"+rollup.map(function(r){return "<div class='list-row'><div class='meta'><div class='t'>"+r.by+"</div></div><b class='mono'>"+fmt(r.total)+"</b></div>";}).join("")+"</div>":"")+
     "<div class='grid-2' style='margin-top:16px'>"+
@@ -6467,7 +6643,7 @@ function renderBookings(){
   var ini=function(n){return String(n||"?").trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("")||"?";};
   var hue=function(n){var h=0;String(n||"").split("").forEach(function(c){h=(h*31+c.charCodeAt(0))%360;});return h;};
   if(!rows.length){b.innerHTML="<tr><td colspan='12'><div class='empty'>"+(all.length?"No bookings match this filter.":"No bookings yet — tap Add booking or share the registration form.")+"</div></td></tr>";renderBulkTourSelect();if(typeof renderMsgPanel==="function")renderMsgPanel();return;}
-  b.innerHTML=rows.map(x=>{const t=tours.find(y=>y.id===x.tour);const _due=bookingDueDate(x);const lp=_due?dShort(_due):"—";
+  b.innerHTML=rows.map(x=>{const t=tours.find(y=>y.id===x.tour);const _due=bookingDueDate(x);const lp=_due?dShort(_due):"—";const _dn=_due?daysBetween(todayISO,_due):null;
     var names=[];if(x.members)names=names.concat(String(x.members).split(/[,\n]/));
     if(t&&t.pocId===x.id)names=names.concat(bookings.filter(function(o){return o.tour===x.tour&&o.id!==x.id;}).map(function(o){return o.guest;}));
     names=names.map(function(s){return (s||"").trim();}).filter(Boolean);
@@ -6490,7 +6666,7 @@ function renderBookings(){
       "<td><div class='bk-stack'><span class='bk-chip "+sc+"'>"+esc0(st)+"</span><span class='bk-chip "+pc+"'>"+bookingPaymentStatus(x)+"</span></div></td>"+
       "<td class='num mono'>"+fmt(bookingTotalCost(x))+"</td>"+
       "<td class='num mono'>"+fmt(bookingDeposit(x))+"</td>"+
-      "<td class='num mono' style='color:"+(pend>0?"#b45309":"var(--ink-soft)")+"'>"+fmt(pend)+(lp!=="—"&&pend>0?"<div class='bk-sub'>due "+lp+"</div>":"")+"</td>"+
+      "<td class='num mono' style='color:"+(pend>0?"#b45309":"var(--ink-soft)")+"'>"+fmt(pend)+(lp!=="—"&&pend>0?"<div class='bk-sub"+(_dn<0?" bk-over":"")+"'>due "+lp+(_dn==null?"":(_dn<0?" · overdue by "+(-_dn)+" day"+(_dn===-1?"":"s"):(_dn===0?" · today":" · in "+_dn+" day"+(_dn===1?"":"s"))))+"</div>":"")+"</td>"+
       "<td class='bk-notes' title=\""+String(x.notes||"").replace(/"/g,"&quot;")+"\">"+(x.notes?esc0(x.notes):"<span style='color:var(--ink-soft)'>—</span>")+"</td>"+
       "<td class='bk-quick m-nolabel'><div class='bk-quick-row'>"+(x.phone?"<a class='btn btn-soft grey btn-sm' href='tel:"+String(x.phone).replace(/[^\d+]/g,"")+"'>Call</a><button class='btn btn-soft green btn-sm' onclick=\"quickWA('"+x.id+"')\">WhatsApp</button>":"")+(pend>0?"<button class='btn btn-soft blue btn-sm' onclick=\"markBookingPaid('"+x.id+"')\">Mark paid</button>":"")+"</div></td>"+
       "<td><div class='tbl-actions'><button class='edit-btn' data-action='editBooking' data-arg='"+x.id+"' title='Edit'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></button><button class='del-btn' data-action='deleteBooking' data-arg='"+x.id+"' title='Delete'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div></td>"+
@@ -9796,7 +9972,7 @@ function kanOver(e){e.preventDefault();e.currentTarget.classList.add("kover");}
 function kanLeave(e){e.currentTarget.classList.remove("kover");}
 function kanDrop(e,stage){e.preventDefault();e.currentTarget.classList.remove("kover");var id="";try{id=e.dataTransfer.getData("text/plain");}catch(x){}if(id)moveLead(id,stage);}
 function moveLead(id,stage){const l=leads.find(x=>x.id===id);if(l&&l.stage!==stage){l.stage=stage;audit("lead","stage",l.name+" → "+stage);renderCRM();}}
-function refreshDashboard(){var dash=document.getElementById("v-dashboard");if(!dash)return;var wasActive=dash.classList.contains("active");dash.outerHTML=viewDashboard();var nd=document.getElementById("v-dashboard");if(nd&&wasActive)nd.classList.add("active");renderPayments();attachClickHandlers();persistData();}
+function refreshDashboard(){var dash=document.getElementById("v-dashboard");if(!dash)return;var wasActive=dash.classList.contains("active");dash.outerHTML=viewDashboard();var nd=document.getElementById("v-dashboard");if(nd&&wasActive)nd.classList.add("active");renderPayments();attachClickHandlers();persistData();if(typeof updateNotifBadge==="function")updateNotifBadge();}
 /* Manual dashboard refresh — pull the latest cloud copy first, then redraw. */
 function dashRefresh(){var p=(typeof cloudPull==="function")?cloudPull(true):null;if(p&&p.then)p.then(function(){refreshDashboard();});else refreshDashboard();}
 /* Live inbox sync: while viewing Requests/Reservations, re-pull submissions every 5s. */
@@ -11239,9 +11415,49 @@ function shareFormVia(type,via){
 /* ===== Review collector — guests whose tour ended recently, with ask/track. =====
    Reviews are the cheapest marketing a tour company has; this makes asking a
    two-click habit. Status lives on the booking (reviewAsked date, reviewDone). */
+/* The review request reads naturally for one guest or a party: first name only,
+   "ji" for Indian guests, the other party members named from the booking
+   ("you and Umesh ji"), and "Birding sessions" wording for session tours. */
+function firstName(n){var w=String(n||"").trim().replace(/^(dr|mr|mrs|ms|miss|prof|shri|smt)\.?\s+/i,"").split(/\s+/);return w[0]||"";}
+function guestHon(b){var c=(typeof normCountry==="function")?normCountry((b&&b.country)||""):String((b&&b.country)||"");return /^india$/i.test(String(c||"").trim())?" ji":"";}
 function reviewMsg(b){
   var t=tours.find(function(x){return x.id===b.tour;});
-  return "Hello "+b.guest+",\n\nThank you for birding with Island Explorer"+(t?" on the "+shortName(t):"")+"! 🐦 If you enjoyed the tour, a short Google review would mean a lot to our small team:\n"+(payCfg.reviewUrl||"")+"\n\nHope to see you on the islands again!\nSumit Kumar · Island Explorer Birding Tours";
+  var hon=guestHon(b);
+  var others=String(b.members||"").split(/[,\n]/).map(function(x){return x.trim();}).filter(Boolean).map(function(n){return firstName(n)+hon;});
+  var party=parseInt(b.party,10)||1;
+  var who="you";
+  if(others.length)who=(others.length===1?"you and "+others[0]:"you, "+others.slice(0,-1).join(", ")+" and "+others[others.length-1]);
+  else if(party===2)who="you and your companion";
+  else if(party>2)who="you and your group";
+  var what=(t&&t.tourType==="session")?"your Birding sessions in Andamans":"your birding tour in the Andamans";
+  return "Hello "+(firstName(b.guest)||b.guest||"")+hon+",\n\nThank you for choosing us for "+what+"! We really appreciate the opportunity to have "+who+" with us.\n\nIf you get a moment, we’d be really grateful if you could leave us a Google review and share a few words about your experience. It would mean a lot to our small team and help others discover our tours.\n\n"+(payCfg.reviewUrl||"")+"\n\nHope to see you back on the islands again sometime!";
+}
+/* Preview before sending — the text can be edited, then goes out on WhatsApp,
+   by email or to the clipboard; the booking is marked "asked" either way. */
+function reviewPreview(id){
+  if(!payCfg.reviewUrl){alert("Add your Google review link first: Settings → Review & feedback links.");return;}
+  var b=bookings.find(function(x){return x.id===id;});if(!b)return;
+  var t=tours.find(function(x){return x.id===b.tour;});
+  var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var party=parseInt(b.party,10)||1;
+  document.getElementById("modal").innerHTML="<div class='modal-head'><div><span class='eyebrow'>Review request · "+esc(b.guest)+"</span><h2 class='display' style='font-size:20px;margin-top:6px'>Ask for a Google review</h2></div>"+XBTN+"</div>"+
+    "<div style='padding:18px 24px 22px'>"+
+    "<p class='rv-note'>Written for "+party+" guest"+(party===1?"":"s")+(t&&t.tourType==="session"?" on a birding session":(t?" on "+esc(shortName(t)):""))+(b.reviewAsked?" · last asked "+dDash(b.reviewAsked):"")+". Edit anything before sending.</p>"+
+    "<textarea class='input rv-text' id='rvText' rows='12'>"+esc(reviewMsg(b))+"</textarea>"+
+    "<div class='rv-act'>"+(b.phone?"<button class='btn btn-primary' onclick=\"reviewSend('"+b.id+"','wa')\">Send on WhatsApp</button>":"")+(b.email?"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','em')\">Send by email</button>":"")+"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','copy')\">Copy text</button></div>"+
+    "</div>";
+  openScrim();
+}
+function reviewSend(id,via){
+  var b=bookings.find(function(x){return x.id===id;});if(!b)return;
+  var ta=document.getElementById("rvText");var text=ta?ta.value:reviewMsg(b);
+  if(via==="copy"){try{navigator.clipboard.writeText(text);}catch(e){}}
+  else if(via==="em"){if(!b.email){alert("No email on this booking.");return;}mailSend(b.email,"Thank you for birding with us · "+msgCompany(),text);}
+  else waShare(text,b.phone);
+  b.reviewAsked=new Date().toISOString().slice(0,10);
+  audit("review","asked",b.guest);
+  persistData();closeModal();renderReviews();
+  if(typeof renderReminders==="function")renderReminders();if(typeof updateNotifBadge==="function")updateNotifBadge();refreshDashboardIfActive();
 }
 function reviewCandidates(){
   var today=new Date().toISOString().slice(0,10);
@@ -11250,15 +11466,7 @@ function reviewCandidates(){
     return b.end&&b.end<today&&b.end>=horizon&&b.status!=="Cancelled"&&(b.phone||b.email);
   }).sort(function(a,b){return (b.end||"").localeCompare(a.end||"");}).slice(0,12);
 }
-function reviewAsk(id,via){
-  if(!payCfg.reviewUrl){alert("Add your Google review link first: Settings → Review & feedback links.");return;}
-  var b=bookings.find(function(x){return x.id===id;});if(!b)return;
-  if(via==="em"){if(!b.email){alert("No email on this booking.");return;}mailSend(b.email,"How was your tour? · Island Explorer",reviewMsg(b));}
-  else{waShare(reviewMsg(b),b.phone);}
-  b.reviewAsked=new Date().toISOString().slice(0,10);
-  audit("review","asked",b.guest);
-  persistData();renderReviews();
-}
+function reviewAsk(id,via){reviewPreview(id);}
 function toggleReviewed(id){
   var b=bookings.find(function(x){return x.id===id;});if(!b)return;
   b.reviewDone=!b.reviewDone;
@@ -11333,8 +11541,7 @@ function renderReviews(){
         var st=b.reviewDone?"<span class='pill completed'>⭐ Reviewed</span>":(b.reviewAsked?"<span class='pill open'>Asked "+dShort(b.reviewAsked)+"</span>":"<span class='pill plain'>Not asked</span>");
         return "<div class='list-row'><div class='meta'><div class='t'>"+b.guest+"</div><div class='s'>"+(t?shortName(t):(b.customTour||"—"))+" · ended "+dShort(b.end)+"</div></div>"+st+
           "<div style='display:flex;gap:6px;flex-shrink:0'>"+
-          (b.phone?"<button class='btn btn-sea btn-sm' onclick=\"reviewAsk('"+b.id+"','wa')\">Ask · WA</button>":"")+
-          (b.email?"<button class='btn btn-ghost btn-sm' onclick=\"reviewAsk('"+b.id+"','em')\">Email</button>":"")+
+          "<button class='btn btn-sea btn-sm' onclick=\"reviewPreview('"+b.id+"')\">"+(b.reviewAsked?"Ask again":"Ask for review")+"</button>"+
           "<button class='btn btn-ghost btn-sm' onclick=\"toggleReviewed('"+b.id+"')\">"+(b.reviewDone?"Undo":"Mark ⭐")+"</button>"+
           "</div></div>";
       }).join("")
@@ -11668,6 +11875,8 @@ function viewSettings(){
       "<div class='field'><label>Flag tours under (% full)</label><input class='input mono' type='number' id='pf_pct' min='1' max='100' value='"+(+prefs.fillWarnPct||50)+"'></div>"+
       "<div class='field'><label>…within (days before departure)</label><input class='input mono' type='number' id='pf_days' min='1' max='365' value='"+(+prefs.fillWarnDays||45)+"'></div>"+
       "<div class='field'><label>Minimum profit margin (%)</label><input class='input mono' type='number' id='pf_margin' min='0' max='100' value='"+(+prefs.marginMin||20)+"'></div>"+
+      "<div class='field'><label>Payment reminder (days before due date)</label><input class='input mono' type='number' id='pf_remind' min='1' max='60' value='"+remindDays()+"'></div>"+
+      "<div class='field'><label>Reminder digest goes to (email)</label><input class='input' type='email' id='pf_digest' value='"+String(prefs.digestEmail||"").replace(/'/g,"&#39;")+"' placeholder='"+((window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.email)||"info@islandexplorer.in")+"'></div>"+
       "<div class='field'><label>Weekly automatic backup</label><select class='input' id='pf_backup'><option value='on' "+(prefs.autoBackup!==false?"selected":"")+">On \u2014 download a .json copy every week (and file it in Drive via the Sheet script)</option><option value='off' "+(prefs.autoBackup===false?"selected":"")+">Off</option></select></div>"+
     "</div>"+
     "<div style='display:flex;gap:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div>"+
@@ -12655,7 +12864,7 @@ function boot(keepView){
   if(typeof migratePayAccounts==="function")migratePayAccounts();
   if(typeof migrateDocNumbers==="function")migrateDocNumbers();
   buildNav();
-  document.getElementById("content").innerHTML=[viewDashboard(),viewAnalytics(),viewCatalog(),viewTours(),viewCalendar(),viewBookings(),viewAccommodation(),viewOperations(),viewCalc(),viewInvoices(),viewProfitCalc(),viewGroupQuote(),viewCostSheet(),viewBilling(),viewLogistics(),viewCRM(),viewRequests(),viewReservations(),viewCustomers(),viewReviews(),viewSettings()].join("");
+  document.getElementById("content").innerHTML=[viewDashboard(),viewAnalytics(),viewCatalog(),viewTours(),viewCalendar(),viewBookings(),viewAccommodation(),viewOperations(),viewCalc(),viewInvoices(),viewProfitCalc(),viewGroupQuote(),viewCostSheet(),viewBilling(),viewLogistics(),viewCRM(),viewRequests(),viewReminders(),viewReservations(),viewCustomers(),viewReviews(),viewSettings()].join("");
   renderTours();renderCalendar();renderBookings();renderAccommodation();renderOperations();calc();renderProfitCalc();renderGroupQuote();renderCostSheet();renderLog();renderCRM();renderCustomers();renderReviews();renderOperators();renderReservations();
   if(keepView&&TITLES[curView]){
     /* In-place rebuild: no navigation, no history reset — and visually silent.
