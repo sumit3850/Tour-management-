@@ -7,7 +7,8 @@
 //   https://<project>.supabase.co/functions/v1/razorpay-webhook?t=<workspace token>
 //   (the token is the company's lead-capture token shown in Settings → Lead capture;
 //    it only identifies the workspace — the webhook secret does the authentication)
-// Events to tick: payment.captured, payment_link.paid (optional: order.paid)
+// Events to tick: payment.captured, payment_link.paid (optional: order.paid, qr_code.credited)
+// GET <url>  → health check used by Settings → Online payments → Check connection
 //
 // Env:   RAZORPAY_WEBHOOK_SECRET   the secret typed into the Razorpay webhook form
 //        (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are injected by the runtime)
@@ -20,8 +21,9 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SECRET = (Deno.env.get("RAZORPAY_WEBHOOK_SECRET") ?? "").trim();
 
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-razorpay-signature" };
 const J = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...CORS } });
 
 async function hmacHex(secret: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -36,11 +38,22 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const url = new URL(req.url);
+  const token = (url.searchParams.get("t") ?? "").trim();
+
+  // GET = health check for the console's "Check connection" button (no secrets revealed)
+  if (req.method === "GET") {
+    const sb0 = createClient(SUPABASE_URL, SERVICE_KEY);
+    const src0 = await sb0.rpc("resolve_lead_source", { p_token: token });
+    const ws0 = src0.data?.workspace as string | undefined;
+    let table = false;
+    try { const t = await sb0.from("payments").select("id", { count: "exact", head: true }).limit(1); table = !t.error; } catch { table = false; }
+    return J({ ok: true, deployed: true, secret: !!SECRET, workspace: !!ws0, table });
+  }
   if (req.method !== "POST") return J({ ok: false, error: "POST only" }, 405);
   if (!SECRET) return J({ ok: false, error: "RAZORPAY_WEBHOOK_SECRET not set" }, 500);
 
-  const url = new URL(req.url);
-  const token = (url.searchParams.get("t") ?? "").trim();
   const raw = await req.text();
 
   // 1. authenticate: the body must be signed with our webhook secret
@@ -59,7 +72,7 @@ Deno.serve(async (req) => {
   try { ev = JSON.parse(raw); } catch { return J({ ok: false, error: "bad json" }, 400); }
   const event = String(ev?.event ?? "");
   const pay = ev?.payload?.payment?.entity ?? ev?.payload?.payment_link?.entity ?? null;
-  if (!pay || !["payment.captured", "payment_link.paid", "order.paid"].includes(event)) {
+  if (!pay || !["payment.captured", "payment_link.paid", "order.paid", "qr_code.credited"].includes(event)) {
     return J({ ok: true, ignored: event || "no payment entity" });
   }
   const providerId = String(pay.id ?? "");
