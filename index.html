@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 351</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 352</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 351</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 352</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7014,7 +7014,7 @@ function invoiceFromQuote(id){
     isSess:isSess, sessDur:"",
     lines:isSess?[{label:lineLabel, sub:[(startD?"Session dates: "+String(startD).replace(/\//g,"-")+(endD&&endD!==startD?" – "+String(endD).replace(/\//g,"-"):""):""),"Pack of "+pax+" participant"+(pax===1?"":"s")].filter(Boolean), sac:"998556", qty:(perLine?pax:1), rate:(perLine?perP:(qTotal||0)), amount:qTotal||0}]
       :[invTourLine({nights:invNightsBetween(r.startISO||"",r.endISO||""),name:(r.tour||"Tour"),code:(r.tourCode||""),startD:startD,endD:endD,pax:pax,total:qTotal||0})],
-    quotedTotal:0, quotedFrom:(r.qid||""), deposit:qDep,
+    quotedTotal:0, quotedFrom:(r.qid||""), deposit:qDep, depositSet:qDep>0,
     tourCode:r.tourCode||"", tourRef:r.tourRef||"",
     dueDate:autoDueFor(isSess,r.startISO||"")||invDueFromTour((tours||[]).find(function(x){return x.id===r.tourRef;})),
     fromQuote:id, savedId:null
@@ -7370,7 +7370,7 @@ function docSyncFigures(){
         inv.lines=r.lines;
       }
       if(!r.entered)inv.quotedTotal=Math.max(0,r.total-hid);
-      if(r.deposit!=null)inv.deposit=r.deposit;
+      if(r.deposit!=null){if(r.deposit!==inv.deposit)inv.depositSet=true;inv.deposit=r.deposit;}
       inv.total=Math.max(0,r.total-hid);inv.fee=(r.feeRow?r.fee:hid);inv.feePct=(r.feeRow?r.feePct:inv.feePct);inv.taxable=r.taxable;inv.grandTotal=r.grand;inv.gstRate=r.rate;inv.gstAmount=r.tax;inv.pending=(r.pending!=null?r.pending:Math.max(0,r.grand-(inv.deposit||0)));
       inv.accommodation=lineAmt(inv,"Accommodation");inv.travel=lineAmt(inv,"Transportation and Logistics","Travel and Logistics");inv.food=lineAmt(inv,"Food and Water Bottles","Food");inv.entry=lineAmt(inv,"Entry Fee","Entry tickets");inv.ship=lineAmt(inv,"Ship tickets");inv.guide=lineAmt(inv,"Guide Fee");inv.referral=lineAmt(inv,"Referral amount");
     }
@@ -9247,8 +9247,8 @@ function payCardsHTML(opt){
           "<div style='font-size:11px;color:#15563c;margin-top:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase'>Scan to pay</div>"+
         "</div>":"")+
         "<div style='flex:1;min-width:220px'>"+
+          (qr?"<div style='font-size:12.5px;color:#20302b;margin-bottom:12px;line-height:1.5'><b>Scan and pay with any UPI app</b> — GPay, PhonePe, Paytm, BHIM — or choose an option below.</div>":"")+
           payAmountTiles(amts,link,upi,company,pc)+
-          (qr?"<div style='font-size:12.5px;color:#20302b;margin-bottom:12px;line-height:1.5'>Scan the QR with <b>GPay, PhonePe, Paytm, BHIM</b> or any UPI app.</div>":"")+
           (upi?"<div style='margin-bottom:12px'>"+lab("UPI ID")+"<span style='display:inline-block;font-family:monospace;font-weight:700;font-size:13.5px;color:#15563c;background:#eef7f1;border:1px solid #cfe5d8;border-radius:8px;padding:6px 12px'>"+esc(upi)+"</span>"+(upiUrl?" <a href='"+upiUrl+"' style='font-size:12px;color:#1f8f5f;font-weight:600;margin-left:6px'>tap to pay</a>":"")+"</div>":"")+
           (link?"<div style='margin-bottom:10px'>"+lab("Cards / netbanking")+(amts.length?"":"<a href='"+link.replace(/'/g,"")+"' style='display:inline-block;background:#1f8f5f;color:#fff;font-weight:700;font-size:12.5px;padding:8px 16px;border-radius:8px;text-decoration:none;"+pc+"'>Pay securely online →</a>")+
             "<div style='font-size:11px;color:#5a6b62;margin-top:5px;overflow-wrap:anywhere'>"+esc(link.replace(/^https?:\/\//,""))+"</div></div>":"")+
@@ -9361,7 +9361,7 @@ function invTaxSummaryHTML(inv,F,gst){
     return "<tr>"+td("<b>"+esc0(code)+"</b>"+(sacName(code)?" <span style='color:#5a6b62'>· "+esc0(sacName(code))+"</span>":""))+td(fmt(v),1)+(gst.inter?td(fmt(ig),1):td(fmt(cg),1)+td(fmt(sg),1))+td(fmt(t),1,"font-weight:600")+"</tr>";}).join("");
   return "<div id='invTaxSum' style='margin:-6px 0 16px'><div style='font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5a6b62;font-weight:700;margin-bottom:6px'>Tax summary</div>"+
     "<table class='txs' style='width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e2efe8;border-radius:8px;overflow:hidden'><thead><tr>"+cols.join("")+"</tr></thead><tbody>"+rows+"</tbody></table>"+
-    "<div style='font-size:12px;color:#5a6b62;margin-top:6px'>Tax amount in words: <i>"+rupeesInWords(r2(tt))+"</i></div></div>";
+    "</div>";
 }
 /* Build (or rebuild) the invoice modal around the current _curInvoice. Shared by
    the cost-sheet generator and the "Create invoice from accepted quote" path. */
@@ -9374,7 +9374,7 @@ function invStageHTML(st){
   var pro=st==="proforma";
   return "<div class='doc-stage-wrap' style='text-align:center;margin:-6px 0 14px'><span class='doc-stage' data-stage='"+st+"' style='display:inline-block;padding:4px 14px;border-radius:99px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;"+(pro?"background:#fff7ed;color:#9a3412;border:1px solid #fed7aa":"background:#e9f4ee;color:#15563c;border:1px solid #d3e7db")+"'>"+invStageLabel(st)+(pro?" \u00b7 advance payment request":"")+"</span></div>";
 }
-function invStageLabels(st){return st==="proforma"?{dep:"Deposit to confirm (payable now)",pen:"Pending amount (payable later)"}:{dep:"Deposit to confirm (received)",pen:"Pending amount (due)"};}
+function invStageLabels(st){return st==="proforma"?{dep:"Deposit to confirm",pen:"Pending amount (payable later)"}:{dep:"Deposit to confirm",pen:"Pending amount (due)"};}
 /* Stamp + wording on a document already in the DOM (a saved invoice has no line data to re-render from). */
 function invApplyStageToDom(st){
   var body=document.getElementById("quotationBody");if(!body)return;
@@ -9438,6 +9438,7 @@ function renderInvoiceDoc(){
   var total=F.base,feePct=F.pct,fee=F.fee,taxable=F.taxable;
   var gst=invGst(inv,taxable);
   var grand=Math.round(gst?gst.grand:taxable);
+  invAutoDeposit(inv,grand);
   var deposit=Math.max(0,parseFloat(inv.deposit)||0);
   var pending=Math.max(0,grand-deposit);
   /* keep the saved figures in step with the (possibly edited) lines */
@@ -9523,7 +9524,7 @@ function renderInvoiceDoc(){
     payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid,inv.payAcc,"",
       (stage==="proforma"
         ?(deposit>0?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])
-        :(deposit>0?[{label:"Balance payable",amount:pending,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"deposit of "+fmt(deposit)+" received"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
+        :((deposit>0&&pending>0)?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking · balance "+fmt(pending)+" later"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
     policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true})+
     "";
   var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
@@ -9553,14 +9554,20 @@ function invLineQtyRate(i,field,v,live){
     invLiveTotals();
   }else renderInvoiceDoc();
 }
-function invSetDeposit(v,live){if(_curInvoice){_curInvoice.deposit=Math.max(0,parseFloat(v)||0);if(live)invLiveTotals();else renderInvoiceDoc();}}
+function invSetDeposit(v,live){if(_curInvoice){_curInvoice.deposit=Math.max(0,parseFloat(v)||0);_curInvoice.depositSet=true;if(live)invLiveTotals();else renderInvoiceDoc();}}
+/* Deposit to confirm = the Booking & Payment tier (group or session) that
+   applies to the lead time from today to the start, as a % of the grand total.
+   Recomputed on every render until a deposit is typed in (depositSet). */
+function invStartISO(inv){var m=String((inv&&inv.startDate)||"").match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?(m[3]+"-"+pad2(+m[2])+"-"+pad2(+m[1])):"";}
+function invTierFor(inv){var tiers=inv&&inv.isSess?SQ_TIERS:GQ_TIERS;var st=invStartISO(inv);if(!st)return null;var days=daysBetween(todayISO,st);if(days<0)days=0;return tiers.find(function(t){return days>=t.min&&days<=t.max;})||tiers[tiers.length-1]||null;}
+function invAutoDeposit(inv,grand){if(!inv||inv.depositSet)return;var t=invTierFor(inv);if(!t||!(t.pct>0))return;inv.depositPct=t.pct;inv.deposit=Math.round(grand*t.pct/100);}
 function invSetQuoted(v,live){if(_curInvoice){_curInvoice.quotedTotal=Math.max(0,parseFloat(v)||0);if(live)invLiveTotals();else renderInvoiceDoc();}}
 /* Refresh only the money figures (total / GST / pending) while an input keeps focus. */
 function invLiveTotals(){
   var inv=_curInvoice;if(!inv)return;
   var F=invFeeInfo(inv);var total=F.base,fee=F.fee,taxable=F.taxable;
   var gst=invGst(inv,taxable);var grand=Math.round(gst?gst.grand:taxable);
-  var deposit=Math.max(0,parseFloat(inv.deposit)||0);var pending=Math.max(0,grand-deposit);
+  invAutoDeposit(inv,grand);var deposit=Math.max(0,parseFloat(inv.deposit)||0);var pending=Math.max(0,grand-deposit);
   inv.total=total;inv.fee=fee;inv.feePct=F.pct;inv.feeCarrier=F.carrier;inv.taxable=taxable;inv.grandTotal=grand;inv.gstRate=gst?gst.rate:0;inv.gstAmount=gst?gst.tax:0;inv.deposit=deposit;inv.pending=pending;
   var note=document.getElementById("invFeeNote");if(note)note.textContent=fee>0?invFeeNoteText(inv,F).replace(/\u201c|\u201d/g,"\""):"";
   var ts=document.getElementById("invTaxSum");if(ts){var tmp=document.createElement("div");tmp.innerHTML=invTaxSummaryHTML(inv,F,gst);if(tmp.firstElementChild)ts.replaceWith(tmp.firstElementChild);}
