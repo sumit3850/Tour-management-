@@ -306,7 +306,8 @@ td.strong{font-weight:600;color:var(--ink)}
 .bk-table .tbl-actions{gap:4px}.bk-table .tbl-actions button{width:28px;height:28px}
 .bk-table .pill{font-size:11px;padding:2px 8px}
 .bk-table td.bk-guest{font-size:13.5px}
-.bk-table td.bk-tour{min-width:0}
+.bk-table td.bk-tour{min-width:150px}
+@media(max-width:900px){.bk-table td.bk-tour{min-width:0}}
 .bk-table td.bk-tour .bk-code{font-family:var(--font-mono);font-size:11px;font-weight:700;color:#0c5760;background:var(--sea-soft);border-radius:5px;padding:1px 6px;margin-right:6px;white-space:nowrap}
 .bk-table td.bk-notes{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .bk-table .bk-dates{font-size:12px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1829,6 +1830,28 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
 @media(max-width:600px){.nc-row{flex-wrap:wrap;gap:8px 10px;padding:11px 10px}.nc-main{flex-basis:calc(100% - 60px)}.nc-side{order:3;flex-basis:100%;text-align:left;display:flex;gap:10px;align-items:baseline;margin-left:19px}.nc-tag,.nc-date{display:inline}.nc-date{margin-top:0}}
 .bk-table .bk-sub.bk-over{color:var(--coral);font-weight:600}
 .rv-note{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px}.rv-text{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;line-height:1.55;resize:vertical;min-height:260px}.rv-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rv-act>.btn{flex:none !important;min-width:0 !important}
+/* ---- Editorial skin: grid-paper canvas, hairline cards, outlined state chips, uppercase column labels ---- */
+.content{background-color:var(--paper);background-image:linear-gradient(rgba(40,60,90,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(40,60,90,.05) 1px,transparent 1px);background-size:28px 28px}
+html.dark .content{background-image:none}
+.card{border-color:#e1e5ee;box-shadow:0 1px 2px rgba(20,40,80,.04)}html.dark .card{border-color:var(--line)}
+.pill{border:1px solid transparent;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+.pill.open{background:#eef1fc;border-color:#c9d2f3;color:#2945ba}.pill.full{background:#fdeeee;border-color:#f3c3c3;color:#c43c3c}.pill.completed{background:#eaf7ef;border-color:#bfe3cc;color:#157a3f}.pill.plain,.pill.closed{background:#f7f8fa;border-color:#e1e5ee;color:#58667a}
+html.dark .pill.open,html.dark .pill.full,html.dark .pill.completed,html.dark .pill.plain,html.dark .pill.closed{border-color:transparent}
+.bk-chip{border:1px solid transparent}.bk-chip.ok{background:#eaf7ef;border-color:#bfe3cc;color:#157a3f}.bk-chip.info{background:#eef1fc;border-color:#c9d2f3;color:#2945ba}.bk-chip.warn{background:#fff6e6;border-color:#f5d9a6;color:#9a5b00}.bk-chip.bad{background:#fdeeee;border-color:#f3c3c3;color:#b42318}.bk-chip.muted{background:#f7f8fa;border-color:#e1e5ee;color:#6b7280}
+th{font-size:10.5px;letter-spacing:.08em;font-weight:700;color:#5f6f8a;text-transform:uppercase}html.dark th{color:var(--ink-soft)}
+tbody tr:hover td{background:rgba(52,84,209,.025)}
+.eyebrow{font-size:10.5px;letter-spacing:.1em}
+.page-lead{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.5}
+/* money due in the notification-row style */
+.nc-amt{display:block;font-weight:700;margin-top:4px;font-size:13.5px;color:var(--ink)}.nc-row.md-overdue .nc-amt{color:var(--coral)}.nc-row.md-week .nc-amt{color:#b45309}
+.md-k span{text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:700}.md-k{border-radius:10px;border-color:#e1e5ee}.md-k.md-overdue{border-color:#f3c3c3;background:#fdf4f4}.md-k.md-week{border-color:#f5d9a6;background:#fffaf0}
+.md-sec{margin:14px 0 8px}
+/* departures in the same row style */
+.dep-row{border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}.dep-row:last-child{border-bottom:1px solid var(--line-soft)}.dep-row .nc-side{margin-left:auto}
+@media(max-width:600px){.dep-row{flex-wrap:wrap}.dep-row .nc-side{flex:0 0 calc(100% - 58px);min-width:0;text-align:left;display:flex;gap:10px;align-items:baseline;margin-left:58px}.dep-row .nc-tag,.dep-row .nc-date{display:inline}.dep-row .nc-date{margin-top:0}}
+/* bookings: messaging tools fold away so the list leads */
+.bk-msg{margin-bottom:14px}.bk-msg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-weight:600;font-size:13.5px}.bk-msg summary::-webkit-details-marker{display:none}.bk-msg summary .s{font-weight:400;color:var(--ink-soft);font-size:12.5px}.bk-msg summary svg{width:16px;height:16px;stroke:var(--ink-soft);fill:none;stroke-width:2;transition:transform .2s}.bk-msg[open] summary svg{transform:rotate(180deg)}.bk-msg[open] summary{border-bottom:1px solid var(--line-soft)}
+.bk-msg-body{padding:14px 18px 16px}.bk-msg-body .card{box-shadow:none;border-color:var(--line-soft)}.bk-msg-body .bk-tools{margin-bottom:14px}
 
 @media(max-width:600px){.a2-twinbar{gap:6px}.a2-twinseg{width:100%}.a2-twinseg button{flex:1;padding:6px 4px}.a2-twinbar .input{flex:1 1 38%;min-width:0;max-width:100%;box-sizing:border-box}.a2-twinbar .btn,.a2-twinnote{flex-basis:100%}.a2-twin.one .a2-pie{flex-direction:column}}
 </style>
@@ -1874,7 +1897,7 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 342</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 343</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1883,7 +1906,7 @@ html.dark .pc-state{background:#15301f;color:#7fd3a0}html.dark .pc-state.edit{ba
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 342</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 343</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4830,17 +4853,19 @@ function moneyDueCard(){
   var total=rs.reduce(function(s,r){return s+r.pend;},0),over=sum("overdue"),week=sum("week");
   var esc=function(s){return String(s||"").replace(/</g,"&lt;");};
   var row=function(r){
-    var b=r.b,t=r.t;
-    var col=r.bucket==="overdue"?"var(--coral)":(r.bucket==="week"?"#b45309":"var(--ink-soft)");
-    var when=r.bucket==="overdue"?(-r.days)+" day"+(r.days===-1?"":"s")+" overdue"
-      :(r.bucket==="week"?(r.days===0?"Due today":"Due in "+r.days+" day"+(r.days===1?"":"s"))
-      :(r.due?"Due "+dShort(r.due):"No due date"));
-    return "<div class='list-row md-row md-"+r.bucket+"'>"+
-      "<div class='meta'><div class='t'>"+esc(b.guest)+" <span style='color:var(--ink-soft);font-weight:500'>· "+esc(t?shortName(t):(b.customTour||"—"))+"</span></div>"+
-      "<div class='s' style='color:"+col+";font-weight:600'>"+when+(t&&t.start?" · departs "+dShort(t.start):"")+"</div></div>"+
-      "<div class='md-amt mono'>"+fmt(r.pend)+"</div>"+
-      "<div class='md-act'><button class='btn btn-primary btn-sm' onclick=\"paymentReminder('"+b.id+"')\" title='Send WhatsApp reminder'>WA</button>"+
-      (b.email?"<button class='btn btn-ghost btn-sm' onclick=\"paymentReminderEmail('"+b.id+"')\" title='Email reminder'>✉</button>":"")+"</div></div>";
+    var b=r.b,t=r.t,over=r.bucket==="overdue",soon=r.bucket==="week";
+    var state=over?"Payment overdue by "+(-r.days)+" day"+(r.days===-1?"":"s")+"."
+      :(soon?(r.days===0?"Payment due today.":"Payment due in "+r.days+" day"+(r.days===1?"":"s")+".")
+      :(r.due?"Balance due "+dDash(r.due)+".":"No due date set."));
+    var dep=t?tourDates(t).start:"";
+    return "<div class='nc-row md-row md-"+r.bucket+"'>"+
+      "<span class='nc-dot "+(over?"over":(soon?"new":"read"))+"'></span>"+
+      "<div class='nc-main' onclick=\"gotoAlert('booking','"+b.id+"')\"><div class='nc-t'>"+esc(b.guest)+" — <span class='"+(over?"hot":(soon?"warm":"calm"))+"'>"+state+"</span></div>"+
+      "<div class='nc-s'>"+fmt(r.pend)+" outstanding"+(r.due?(over?" · was due ":" · due ")+dDash(r.due):"")+" · "+esc(t?shortName(t):(b.customTour||"—"))+(dep?" · departs "+dDash(dep):"")+"</div>"+
+      "<div class='nc-acts'><button class='btn btn-ghost btn-sm' onclick=\"event.stopPropagation();paymentReminder('"+b.id+"')\">Remind · WA</button>"+
+      (b.email?"<button class='btn btn-ghost btn-sm' onclick=\"event.stopPropagation();paymentReminderEmail('"+b.id+"')\">Email</button>":"")+"</div></div>"+
+      "<div class='nc-side'><span class='nc-tag'>"+(over?"Overdue":(soon?"Due soon":(r.bucket==="later"?"Later":"No date")))+"</span>"+(r.due?"<span class='nc-date'>"+ncDate(r.due)+"</span>":"")+"<span class='nc-amt mono'>"+fmt(r.pend)+"</span></div>"+
+    "</div>";
   };
   var section=function(k,label){var list=rs.filter(function(r){return r.bucket===k;});if(!list.length)return "";
     return "<div class='md-sec'><span>"+label+" · "+list.length+"</span><span class='mono'>"+fmt(list.reduce(function(s,r){return s+r.pend;},0))+"</span></div>"+list.map(row).join("");};
@@ -4924,7 +4949,9 @@ function departuresCard(){
       "<div class='meta'><div class='t'>"+esc(shortName(t))+" <span class='dep-code mono'>"+tourCode(t)+"</span>"+(t.tourType==="session"?"":"<span class='dep-n'>"+durNights(t)+"N</span>")+"</div>"+
         "<div class='s'>"+bits.join(" · ")+"</div>"+
         (cap?"<div class='dep-fill'><span class='fr-bar'><span style='width:"+pct+"%;background:"+(r?(r.level==="red"?"var(--coral)":"#e8843c"):"var(--sea)")+"'></span></span><span class='dep-seats'>"+bk+"/"+cap+" seats · "+pct+"%</span>"+(r?"<span class='dep-risk "+r.level+"'>"+(r.breakEven!=null&&r.booked<r.breakEven?"needs "+r.breakEven+" pax to break even":"underbooked")+"</span>":"")+"</div>":"")+
-      "</div></div>";
+      "</div>"+
+      "<div class='nc-side'><span class='nc-tag'>"+(going?"On tour":(t.tourType==="session"?"Session":"Departure"))+"</span><span class='nc-date'>"+(n===0?"Today":(n===1?"Tomorrow":"in "+n+" days"))+"</span></div>"+
+      "</div>";
   }).join("");
   return "<div class='card card-pad' id='depCard'>"+
     "<div class='section-head' style='margin-bottom:6px'><div><div class='eyebrow'>"+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+"</div><div class='h-sec' style='font-size:15px'>Departures</div></div><span class='pill plain'>"+ups.length+" upcoming</span></div>"+
@@ -6613,6 +6640,7 @@ function viewBookings(){
   return "<section class='view' id='v-bookings'>"+
     "<div class='section-head' style='flex-wrap:wrap;gap:10px'><div><div class='eyebrow'>Sales</div><div class='h-sec'>Bookings</div><div class='bk-summary' id='bkSummary'></div></div>"+
       "<div class='bk-head-acts'>"+dlBtn('exportBookingsCSV')+"<button class='btn btn-soft blue' onclick='openAddBooking()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add booking</button></div></div>"+
+    "<details class='card bk-msg'><summary><span>Message guests <span class='s'>· WhatsApp or email a whole tour, share the review link, send a template</span></span><svg viewBox='0 0 24 24'><path d='M6 9l6 6 6-6'/></svg></summary><div class='bk-msg-body'>"+
     "<div class='card card-pad bk-tools'>"+
       "<div class='bk-tool'><div class='bk-tool-l'>Message every guest on a tour</div><div class='bk-tool-r'><select class='input' id='bkBulkTour'></select>"+
         "<button class='btn btn-soft green' onclick='waAllBooked()'>WhatsApp all</button><button class='btn btn-soft blue' onclick='emailAllBooked()'>Email all</button></div></div>"+
@@ -6621,6 +6649,7 @@ function viewBookings(){
         "<span class='bk-tool-k'>Feedback form</span><button class='btn btn-soft green btn-sm' onclick=\"shareLinkVia('feedback','wa')\">WhatsApp</button><button class='btn btn-soft blue btn-sm' onclick=\"shareLinkVia('feedback','em')\">Email</button></div></div>"+
     "</div>"+
     msgPanelMarkup()+
+    "</div></details>"+
     "<div class='card'>"+
       "<div class='bk-filterbar'><div class='bk-filters' id='bkFilters'></div><input class='input bk-search' id='bkSearch' placeholder='Search guest, tour, country…' oninput='bkSearch(this.value)'></div>"+
       "<div class='tbl-wrap'><table class='bk-table'><thead><tr><th class='bk-guest'>Guest</th><th class='bk-tour'>Tour</th><th>Dates</th><th class='num'>Party</th><th>Country</th><th>Status</th><th class='num'>Total</th><th class='num'>Deposit</th><th class='num'>Pending</th><th class='bk-notes'>Notes</th><th class='bk-quick'></th><th></th></tr></thead><tbody id='bkBody'></tbody></table></div>"+
