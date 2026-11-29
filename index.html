@@ -1909,7 +1909,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 346</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 347</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1918,7 +1918,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 346</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 347</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3417,6 +3417,7 @@ function refInvoiceRows(){
   return (invoiceLog||[]).map(function(v){
     return {
       "Invoice #":v.invid||"",
+      "Status":v.status==="Cancelled"?"Cancelled":(v.stage==="proforma"?"Proforma":"Tax invoice"),
       "Invoice To":v.guest||"",
       "Address":v.address||"",
       "GST No.":v.gst||"",
@@ -6249,6 +6250,7 @@ function tourCard(t){
       "<button class='tc-chip' onclick='event.stopPropagation();togglePubTour(\""+t.id+"\")' title='"+(t.pub?"Shown on the public departures page — click to unlist":"Not on the public page — click to show it")+"' style='cursor:pointer;border:1px solid "+(t.pub?"var(--sea)":"var(--line)")+";"+(t.pub?"background:var(--sea-soft);color:var(--sea);font-weight:700":"color:var(--ink-soft)")+"'>"+(t.pub?"🌐 Public":"🌐 Private")+"</button>"+
       "<button class='tc-chip' onclick='event.stopPropagation();ebirdReport(\""+t.id+"\")' title='Build a branded species-list trip report from eBird checklists' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>🐦 eBird</button>"+
       "<button class='tc-chip' onclick='event.stopPropagation();pullGuestsDlg(\""+t.id+"\")' title='Pull participants from another tour card into this one' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>👥 Pull</button>"+
+      "<button class='tc-chip' onclick='event.stopPropagation();invoiceFromTour(\""+t.id+"\")' title='Generate the invoice for this tour in one press — title, dates, group size, client type and guest filled from the tour' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>🧾 Invoice</button>"+
       (when.label?"<span class='tc-when "+when.cls+"'>"+when.label+"</span>":"")+"</div>"+
     "<div class='tc-name' title='"+nm+"'>"+shortName(t)+"</div>"+
     "<div class='tc-dates'>"+CAL+"<span>"+dateLine+"</span><span class='tc-nights'>"+(isSess?((t.sessionDates||[t.start]).length+" day"+((t.sessionDates||[t.start]).length===1?"":"s")):durNights(t)+"N")+"</span></div>"+
@@ -8579,6 +8581,18 @@ function setInvMode(m){
   rebuildView("invoices",viewInvoices);
   if(typeof renderSavedInvoices==="function")renderSavedInvoices();
 }
+/* One press from a tour card: open Invoices, fill the form from the tour and generate. */
+function invoiceFromTour(id){
+  var t=(tours||[]).find(function(x){return x.id===id;});if(!t)return;
+  go("invoices");
+  setInvMode(t.tourType==="session"?"session":"group");
+  setTimeout(function(){
+    var sel=document.getElementById("invFromTour");if(sel)sel.value=id;
+    invPickTour(id);
+    if(t.tourType==="session"){var pp=document.getElementById("inv_pp");if(pp&&!(parseFloat(pp.value)>0)){var tc=parseFloat(t.tourCost)||0,px=Math.max(1,parseInt((document.getElementById("inv_pax")||{}).value,10)||1);if(tc>0)pp.value=String(Math.round(tc/px));}}
+    generateInvoice("inv");
+  },80);
+}
 /* Session picked on the invoice form → pull its saved rate + pricing basis. */
 function invPickSession(v){
   var r=sessRateFor(v);
@@ -9046,7 +9060,7 @@ function quoteConversion(){
 }
 /* The saved-quotations folder rendered inside the Group Quotation module. */
 /* Icon buttons for folder rows: open / edit / delete. */
-var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>"};
+var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>",cancel:"<circle cx='12' cy='12' r='9'/><path d='M5.6 5.6l12.8 12.8'/>"};
 function fdIcon(kind,fn,title){return "<button class='fd-ic"+(kind==="del"?" del":"")+"' title='"+title+"' aria-label='"+title+"' onclick=\"event.stopPropagation();"+fn+"\"><svg viewBox='0 0 24 24'>"+FD_ICONS[kind]+"</svg></button>";}
 function fdDate(d){return String(d||"").replace(/\//g,"-");}
 function renderSavedQuotes(){
@@ -9564,9 +9578,30 @@ function openSavedInvoice(id){
   _docPrev=null;docPrimeMath();
 }
 function editSavedInvoice(id){openSavedInvoice(id);setTimeout(function(){var b=document.getElementById("qEditBtn");if(b&&b.textContent.indexOf("Done")<0)toggleQuoteEdit();},60);}
+/* GST invoices must run in an unbroken series, so only the LATEST invoice can be
+   deleted (its number is simply reused by the next one). Anything earlier is
+   cancelled instead: the record and its number stay in the folder with a
+   CANCELLED stamp, and the next invoice carries on with the next number. */
+function invNumOf(r){var m=String((r&&r.invid)||"").match(/(?:INV-?|IN)(\d+)\s*$/i);return m?parseInt(m[1],10):0;}
+function invIsLatest(rec){var n=invNumOf(rec);if(!n)return true;return !(invoiceLog||[]).some(function(x){return x&&x.id!==rec.id&&invNumOf(x)>n;});}
 function deleteSavedInvoice(id){
-  if(!confirm("Delete this saved invoice?"))return;
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  if(!invIsLatest(rec)){alert("Later invoices already carry the next numbers, so "+rec.invid+" cannot be deleted without leaving a gap in the series.\n\nUse Cancel instead: the invoice stays in the folder stamped CANCELLED, keeps its number, and the next invoice continues the sequence. Issue a fresh invoice (or a credit note) for the corrected amount.");return;}
+  if(!confirm("Delete "+rec.invid+"? It is the latest invoice, so its number will be reused by the next one."))return;
   invoiceLog=invoiceLog.filter(function(x){return x.id!==id;});
+  persistData();renderSavedInvoices();
+}
+function cancelSavedInvoice(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  if(rec.status==="Cancelled"){if(!confirm("Restore "+rec.invid+" (remove the CANCELLED stamp)?"))return;rec.status="";rec.cancelledAt="";rec.html=String(rec.html||"").replace(/<div class='doc-cancel'[\s\S]*?<\/div>/,"");}
+  else{
+    if(!confirm("Cancel "+rec.invid+"?\n\nIt stays in the folder stamped CANCELLED and keeps its number, so the series has no gap. Nothing is deleted."))return;
+    rec.status="Cancelled";rec.cancelledAt=new Date().toISOString();
+    var stamp="<div class='doc-cancel' style='text-align:center;margin:0 0 14px;padding:9px 12px;border:2px solid #c0392b;color:#c0392b;font-weight:800;letter-spacing:.22em;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact'>CANCELLED · "+dDash(todayISO)+" · number retained</div>";
+    rec.html=stamp+String(rec.html||"").replace(/<div class='doc-cancel'[\s\S]*?<\/div>/,"");
+    audit("invoice","cancelled",rec.invid);
+  }
+  rec.updatedAt=new Date().toISOString();
   persistData();renderSavedInvoices();
 }
 function renderSavedInvoices(){
@@ -9576,12 +9611,12 @@ function renderSavedInvoices(){
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved invoices yet. Open the Cost Calculator, press <b>Invoice</b>, then <b>Save invoice</b>.</div>";return;}
   var esc=function(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   el.innerHTML=list.map(function(r){
-    var pro=r.stage==="proforma";
-    return "<div class='fd-row'>"+
+    var pro=r.stage==="proforma",can=r.status==="Cancelled";
+    return "<div class='fd-row"+(can?" done":"")+"'>"+
       "<div class='fd-main' onclick=\"openSavedInvoice('"+r.id+"')\"><div class='fd-t'><span class='id'>"+esc(r.invid)+"</span>"+esc(r.title)+"</div>"+
-        "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):""].filter(Boolean).join(" · ")+"</div></div>"+
-      "<div class='fd-side'><span class='fd-tag "+(pro?"warn":"info")+"'>"+(pro?"Proforma":"Tax invoice")+"</span>"+(r.total!=null?"<span class='fd-amt'>"+fmt(r.total)+"</span>":"")+"</div>"+
-      "<div class='fd-acts'>"+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit")+fdIcon("del","deleteSavedInvoice('"+r.id+"')","Delete")+"</div>"+
+        "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):"",can?"cancelled "+dDash(String(r.cancelledAt||"").slice(0,10))+" · number retained":""].filter(Boolean).join(" · ")+"</div></div>"+
+      "<div class='fd-side'><span class='fd-tag "+(can?"bad":(pro?"warn":"info"))+"'>"+(can?"Cancelled":(pro?"Proforma":"Tax invoice"))+"</span>"+(r.total!=null?"<span class='fd-amt'>"+fmt(r.total)+"</span>":"")+"</div>"+
+      "<div class='fd-acts'>"+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+(can?"":fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit"))+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+(invIsLatest(r)?fdIcon("del","deleteSavedInvoice('"+r.id+"')","Delete (latest invoice — its number is reused)"):"")+"</div>"+
     "</div>";
   }).join("");
 }
