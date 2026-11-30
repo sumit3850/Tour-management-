@@ -565,6 +565,59 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .set-row .si{width:40px;height:40px;border-radius:11px;background:var(--sea-soft);display:grid;place-items:center}
 .set-row .si svg{width:19px;height:19px;stroke:var(--sea)}
 .set-row .sm{flex:1}.set-row .sm b{font-size:14px;display:block}.set-row .sm span{font-size:12px;color:var(--ink-soft)}
+/* ===== Settings (build 374) ===== */
+.stg{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
+.stg-nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.stg-nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink-soft);font-weight:500;font-size:13.5px;cursor:pointer;text-decoration:none}
+.stg-nav a:hover{background:var(--surface-2);color:var(--ink)}
+.stg-nav a.on{background:var(--card,#fff);color:var(--ink);font-weight:600;box-shadow:0 1px 0 var(--line-soft),0 1px 3px rgba(20,30,40,.06)}
+.stg-body{min-width:0}
+.stg-h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+.stg-lead{font-size:13px;color:var(--ink-soft);margin:0 0 16px}
+.stg-card{margin-bottom:16px;overflow:hidden}
+.stg-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+.stg-ch b{font-size:14.5px;font-weight:600}.stg-ch small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:3px;max-width:720px}
+.stg-ch-r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.stg-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line-soft);align-items:center}
+.stg-row:last-child{border-bottom:0}
+.stg-row b{font-weight:600;font-size:13.5px}.stg-row small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+.stg-row-r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.stg-kv{display:grid;grid-template-columns:repeat(4,1fr)}
+.stg-kv>div{padding:14px 18px;border-right:1px solid var(--line-soft);min-width:0}.stg-kv>div:last-child{border-right:0}
+.stg-kv small{display:block;color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px}
+.stg-kv b{font-size:16px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg-note{padding:16px 18px;font-size:13px;color:var(--ink-soft)}.stg-note.warn{color:var(--coral)}
+.stg-when{display:inline-flex;flex-direction:column;line-height:1.25}.stg-when .mono{font-size:12.5px}.stg-when-t{color:var(--ink-soft);font-size:11.5px !important}
+.stg-log{max-height:420px;overflow:auto}
+.stg-details summary{cursor:pointer;padding:12px 18px;font-size:13px;font-weight:600;color:var(--sea);list-style:none}
+.stg-details summary::-webkit-details-marker{display:none}.stg-details summary:before{content:'▸ ';font-size:11px}.stg-details[open] summary:before{content:'▾ '}
+.stg .hint{color:var(--ink-soft);font-weight:400;font-size:11.5px}
+.stg-tbl{padding:0}.stg-tbl table{margin:0}
+.bk-table{font-size:13px}
+.bk-head,.bk-row{display:grid;grid-template-columns:150px 70px 80px 90px 80px 80px minmax(96px,1fr) 76px;gap:8px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line-soft)}
+.bk-head{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;padding:9px 18px}
+.bk-row:last-child{border-bottom:0}
+.bk-n{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12.5px}
+.bk-size{color:var(--ink-soft);font-size:12px}
+.bk-acts{display:flex;gap:6px;justify-content:flex-end}
+.bk-acts .ib{width:30px;height:30px;border:1px solid var(--line-soft);border-radius:7px;background:var(--card,#fff);display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.bk-acts .ib svg{width:14px;height:14px}.bk-acts .ib:hover{color:var(--sea);border-color:var(--sea)}
+.bk-nums{display:contents}
+@media(max-width:860px){
+  .stg{grid-template-columns:1fr;gap:12px}
+  .stg-nav{position:static;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .stg-nav a{white-space:nowrap;padding:8px 12px;font-size:13px}
+  .stg-kv{grid-template-columns:1fr 1fr}.stg-kv>div{border-bottom:1px solid var(--line-soft)}.stg-kv>div:nth-child(2n){border-right:0}.stg-kv>div:nth-last-child(-n+2){border-bottom:0}
+  .stg-ch{flex-direction:column}.stg-ch-r{justify-content:flex-start}
+  .stg-row{grid-template-columns:1fr}.stg-row-r{justify-content:flex-start}
+  .bk-head{display:none}
+  .bk-row{grid-template-columns:1fr auto;grid-template-areas:"when acts" "nums nums" "kind kind";row-gap:8px;padding:12px 16px}
+  .bk-when{grid-area:when}.bk-when .stg-when{flex-direction:row;gap:8px;align-items:baseline}.bk-when .stg-when .mono{font-size:14px;font-weight:600}.bk-when .stg-when-t{font-size:12.5px !important;font-weight:400}
+  .bk-acts{grid-area:acts}
+  .bk-nums{grid-area:nums;display:flex;gap:12px;flex-wrap:wrap}
+  .bk-n:after{content:' ' attr(data-l);color:var(--ink-soft);font-family:var(--font-body);font-size:12px}
+  .bk-size{display:none}.bk-kind{grid-area:kind}
+}
 .toggle{width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex-shrink:0}
 .toggle.on{background:var(--sea)}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -1942,7 +1995,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 373</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 374</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1951,7 +2004,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 373</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 374</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3975,7 +4028,7 @@ function mergeRecords(key,remote,local,prev){
 var _recordsChanged=false;
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
-  if(!PER_RECORD_ENABLED)return false; /* build 373: switched off — see applyStore */
+  if(!PER_RECORD_ENABLED)return false; /* build 374: switched off — see applyStore */
   try{
     /* All tables are read IN PARALLEL (one round trip instead of one per table);
        a single failure still rejects the whole pull, so nothing is applied partially. */
@@ -12649,167 +12702,192 @@ Hashtags: #AndamanBirding #NicobarMegapode #IslandExplorer #BirdsOfIndia #Endemi
   else addMsg("bot","I can help with that. Try a quick action below, or ask me to draft a quote, summarise your pipeline, or check occupancy. (Demo UI — wiring the model to your real records happens at build time.)");}
 
 /* ===== SETTINGS ===== */
+/* ===== SETTINGS (build 374) — six pages, one at a time ===================== */
+var _stgPage="data";
+var STG_PAGES=[["data","Data & backups"],["team","Team"],["integrations","Integrations"],["automation","Automation"],["preferences","Preferences"],["appearance","Appearance"]];
+function stgGo(p){_stgPage=p;try{localStorage.setItem("ieo_stg_page",p);}catch(e){}refreshSettings();var s=document.getElementById("v-settings");if(s)s.scrollIntoView({block:"start"});}
+function stgCard(title,sub,right,body){return "<div class='card stg-card'><div class='stg-ch'><div><b>"+title+"</b>"+(sub?"<small>"+sub+"</small>":"")+"</div>"+(right?"<div class='stg-ch-r'>"+right+"</div>":"")+"</div>"+(body||"")+"</div>";}
+function stgRow(title,sub,right){return "<div class='stg-row'><div><b>"+title+"</b>"+(sub?"<small>"+sub+"</small>":"")+"</div><div class='stg-row-r'>"+(right||"")+"</div></div>";}
+function stgTime(iso){if(!iso)return "<span class='mono'>—</span>";var d=new Date(iso);if(isNaN(d))return "<span class='mono'>—</span>";var t=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});return "<span class='stg-when'><span class='mono'>"+dShort(iso)+"</span><span class='mono stg-when-t'>"+t+"</span></span>";}
 function viewSettings(){
+  try{_stgPage=localStorage.getItem("ieo_stg_page")||_stgPage;}catch(e){}
+  if(!STG_PAGES.some(function(p){return p[0]===_stgPage;}))_stgPage="data";
+  var nav="<nav class='stg-nav'>"+STG_PAGES.map(function(p){return "<a class='"+(p[0]===_stgPage?"on":"")+"' onclick=\"stgGo('"+p[0]+"')\">"+p[1]+"</a>";}).join("")+"</nav>";
+  var pages={data:stgPageData,team:stgPageTeam,integrations:stgPageIntegrations,automation:stgPageAutomation,preferences:stgPagePreferences,appearance:stgPageAppearance};
+  var body="";try{body=pages[_stgPage]();}catch(e){body="<div class='card stg-card card-pad'>This page could not be drawn: "+String(e.message||e).replace(/</g,"&lt;")+"</div>";}
+  return "<section class='view' id='v-settings'><div class='stg'>"+nav+"<main class='stg-body'>"+body+"</main></div></section>";
+}
+/* ---- Data & backups ------------------------------------------------------- */
+function stgPageData(){
   var sbc=sbConfig()||{};
-  const integ=[
+  var ws=(typeof wsTag==="function"?wsTag():(sbc.ws||"default"));
+  var last=localUpdated();
+  var kv="<div class='card stg-card'><div class='stg-kv'>"+
+    "<div><small>Workspace</small><b class='mono'>"+String(ws).replace(/</g,"&lt;")+"</b></div>"+
+    "<div><small>Last synced</small><b>"+(last?stgTime(last):"<span class='mono'>never</span>")+"</b></div>"+
+    "<div><small>Records on this device</small><b class='mono'>"+totalRecordCount()+"</b></div>"+
+    "<div><small>Cloud guard</small><b><span class='pill plain' id='bkGuard'>checking…</span></b></div>"+
+  "</div></div>";
+  var auto=stgCard("Automatic backups","A copy of everything is kept in the cloud every time your data changes, and at least every 6 hours, for 60 days. Restoring a copy keeps the current one too, so nothing is ever lost.",
+    "<button class='btn btn-primary btn-sm' id='bkNowBtn' onclick='backupSnapshotNow()'>Back up now</button>",
+    "<div id='bkList'><div class='stg-note'>Loading the backup list…</div></div>");
+  var files=stgCard("Files you keep","Copies outside the cloud, on your own computer.","",
+    stgRow("Download full backup","Everything as one .json file."+(lastBackupAt()?" Last downloaded "+dShort(new Date(lastBackupAt()).toISOString())+".":""),
+      "<button class='btn btn-sea btn-sm' onclick='backupNow(false)'>Download (.json)</button><button class='btn btn-ghost btn-sm' id='wbDlBtn' onclick='downloadWorkbookXlsx()'>Excel workbook</button>")+
+    stgRow("Restore from a file","Replaces this device's data with the file, then syncs. The cloud guard keeps the current copy first.",
+      "<button class='btn btn-ghost btn-sm' onclick=\"document.getElementById('bk_file').click()\">Choose file…</button><input type='file' id='bk_file' accept='.json,application/json' style='display:none' onchange='restoreBackupFile(this)'>")+
+    stgRow("Weekly automatic download","A .json copy every week into your Downloads folder.",
+      "<div class='toggle "+(prefs.autoBackup!==false?"on":"")+"' onclick='toggleWeeklyBackup(this)'></div>")+
+    stgRow("Take the cloud copy again","Reloads everything from the cloud on this device.",
+      "<button class='btn btn-ghost btn-sm' onclick='forceFullResync()'>Force full re-sync</button>"+
+      (function(){var b=localBackupInfo();return (b&&b.ws===(sbc.ws||""))?"<button class='btn btn-ghost btn-sm' onclick='restoreLocalBackup()'>Restore local copy ("+dShort(b.at)+")</button>":"";})()+
+      "<span class='sb-status' id='diagStatus'></span>"));
+  var log=stgCard("Activity log","Last "+Math.min((auditLog||[]).length,60)+" of "+(auditLog||[]).length+" actions on this workspace.",
+    ((auditLog||[]).length?"<button class='btn btn-ghost btn-sm' onclick='exportAuditLog()'>Export</button>":""),
+    "<div class='stg-log'>"+((auditLog||[]).slice(0,60).map(function(a){return "<div class='stg-row'><div><b>"+String(a.action||"").replace(/</g,"&lt;")+"</b><small>"+String(a.cat||"")+" · "+String(a.detail||"").replace(/</g,"&lt;")+(a.who?" · "+String(a.who).replace(/</g,"&lt;"):"")+"</small></div><div class='stg-row-r'>"+stgTime(a.at)+"</div></div>";}).join("")||"<div class='stg-note'>Nothing logged yet.</div>")+"</div>");
+  setTimeout(renderBackupList,30);
+  return "<h1 class='stg-h1'>Data &amp; backups</h1><p class='stg-lead'>Where your data lives, every copy kept of it, and how to get one back.</p>"+kv+auto+files+log;
+}
+function bkCounts(c){c=c||{};var f=function(k){return c[k]!=null?c[k]:"—";};return {tours:f("tours"),bookings:f("bookings"),quotes:f("quotationLog"),invoices:f("invoiceLog"),customers:f("customers"),ops:f("ops")};}
+function bkSize(b){b=+b||0;return b>=1048576?(b/1048576).toFixed(1)+" MB":b>=1024?Math.round(b/1024)+" KB":b+" B";}
+function bkKindPill(k){return k==="manual"?"<span class='pill open'>Manual</span>":k==="before-restore"?"<span class='pill completed'>Before restore</span>":"<span class='pill plain'>Automatic</span>";}
+async function renderBackupList(){
+  var el=document.getElementById("bkList"),g=document.getElementById("bkGuard");if(!el)return;
+  var cl=sbClient();
+  if(!cl||window.__DEMO__){el.innerHTML="<div class='stg-note'>Sign in to see the backups kept in the cloud.</div>";if(g){g.textContent="—";}return;}
+  var ws=(typeof wsTag==="function"?wsTag():"");
+  var res;try{res=await cl.from("workspace_history").select("id,saved_at,updated_at,counts,kind,bytes").eq("workspace_id",ws).order("saved_at",{ascending:false}).limit(40);}catch(e){res={error:e};}
+  if(!res||res.error){
+    var msg=String((res&&res.error&&res.error.message)||"");
+    var notSetUp=/does not exist|relation|404|schema cache|permission denied/i.test(msg);
+    el.innerHTML="<div class='stg-note warn'>"+(notSetUp?"Automatic backups are not switched on yet. Run <b>supabase/saas/data-safety.sql</b> once in Supabase → SQL Editor; this list fills in by itself afterwards.":"The backup list could not be read: "+msg.replace(/</g,"&lt;"))+"</div>";
+    if(g){g.textContent=notSetUp?"Not set up":"Unavailable";g.className="pill "+(notSetUp?"full":"plain");}
+    return;
+  }
+  if(g){g.textContent="Active";g.className="pill completed";}
+  var rows=res.data||[];
+  if(!rows.length){el.innerHTML="<div class='stg-note'>No copies kept yet. The first one is made the next time your data changes, or press Back up now.</div>";return;}
+  el.innerHTML="<div class='bk-table'><div class='bk-head'><span>Saved</span><span>Tours</span><span>Bookings</span><span>Quotations</span><span>Invoices</span><span>Size</span><span>Made by</span><span></span></div>"+
+    rows.map(function(r){var c=bkCounts(r.counts);return "<div class='bk-row' data-id='"+r.id+"'>"+
+      "<span class='bk-when'>"+stgTime(r.saved_at)+"</span>"+
+      "<span class='bk-nums'><span class='bk-n' data-l='tours'>"+c.tours+"</span><span class='bk-n' data-l='bookings'>"+c.bookings+"</span><span class='bk-n' data-l='quotations'>"+c.quotes+"</span><span class='bk-n' data-l='invoices'>"+c.invoices+"</span></span>"+
+      "<span class='bk-size mono'>"+bkSize(r.bytes)+"</span><span class='bk-kind'>"+bkKindPill(r.kind)+"</span>"+
+      "<span class='bk-acts'><button class='ib' title='Download this copy' onclick='downloadBackupVersion("+r.id+")'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg></button>"+
+      "<button class='ib' title='Restore this copy' onclick='restoreBackupVersion("+r.id+",\""+String(r.saved_at||"")+"\")'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10'/></svg></button></span>"+
+    "</div>";}).join("")+"</div>";
+}
+async function backupSnapshotNow(){
+  var cl=sbClient();if(!cl||window.__DEMO__){alert("Sign in first.");return;}
+  var b=document.getElementById("bkNowBtn");if(b){b.disabled=true;b.textContent="Saving…";}
+  try{
+    if(_localDirty)await cloudPush(true);
+    var r=await cl.rpc("snapshot_workspace");
+    if(r.error)throw r.error;
+    audit("backup","cloud copy kept","manual backup #"+r.data);
+    await renderBackupList();
+  }catch(e){alert("Could not keep a copy: "+(e.message||e)+"\n\nIf automatic backups are not set up yet, run supabase/saas/data-safety.sql in Supabase → SQL Editor.");}
+  if(b){b.disabled=false;b.textContent="Back up now";}
+}
+async function downloadBackupVersion(id){
+  var cl=sbClient();if(!cl)return;
+  var r=await cl.from("workspace_history").select("data,saved_at").eq("id",id).single();
+  if(r.error||!r.data){alert("Could not read that copy: "+((r.error&&r.error.message)||""));return;}
+  var d=r.data.data||{};
+  var payload={version:DATA_KEY,exportedAt:r.data.saved_at,data:d,trips:d.trips||[]};
+  var name="ops-console-backup-"+(typeof wsTag==="function"?wsTag():"workspace")+"-"+String(r.data.saved_at||"").slice(0,16).replace(/[T:]/g,"-")+".json";
+  try{var blob=new Blob([JSON.stringify(payload)],{type:"application/json"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},2000);}catch(e){alert("Download failed: "+(e.message||e));}
+}
+async function restoreBackupVersion(id,savedAt){
+  var cl=sbClient();if(!cl)return;
+  var when=savedAt?dShort(savedAt)+" "+new Date(savedAt).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
+  var typed=prompt("Put back the copy saved on "+when+"?\n\nEverything on every device goes back to that moment. The current copy is kept in the list first, so this can be undone.\n\nType RESTORE to continue.");
+  if(typed!=="RESTORE")return;
+  try{
+    var r=await cl.rpc("restore_my_workspace_version",{p_id:id});
+    if(r.error)throw r.error;
+    try{localStorage.removeItem("ieo_updated");}catch(e){}
+    _localDirty=false;
+    await cloudPull(false);
+    audit("backup","restored",String(r.data||("copy #"+id)));
+    boot(true);
+    alert("Done. "+String(r.data||""));
+    go("settings");
+  }catch(e){alert("Restore failed: "+(e.message||e));}
+}
+function toggleWeeklyBackup(el){prefs.autoBackup=!(prefs.autoBackup!==false);el.classList.toggle("on",prefs.autoBackup!==false);persistData();}
+function exportAuditLog(){
+  try{var blob=new Blob([JSON.stringify(auditLog||[],null,1)],{type:"application/json"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="ops-console-activity-log-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);}catch(e){alert("Export failed: "+(e.message||e));}
+}
+/* ---- Team ------------------------------------------------------------------ */
+function stgPageTeam(){
+  setTimeout(renderOperators,30);
+  return "<h1 class='stg-h1'>Team</h1><p class='stg-lead'>Who can sign in to this console, and what they can see.</p>"+
+    stgCard("Users","Each user signs in with their phone number and personal code.",
+      "<button class='btn btn-ghost btn-sm' onclick='logout()'>Sign out</button><button class='btn btn-primary btn-sm' onclick='openAddOperator()'>Add user</button>",
+      "<div class='tbl-wrap stg-tbl'><table><thead><tr><th>User</th><th>Phone</th><th>Code</th><th>Role</th><th>Access</th><th></th></tr></thead><tbody id='opBody'></tbody></table></div>");
+}
+/* ---- Integrations ---------------------------------------------------------- */
+function stgPageIntegrations(){
+  var integ=[
     ["sheets","Google Sheets",(sheetHookRaw()?"Auto-push to your Sheet — connected":"Auto-push — add the Apps Script URL below"),"M3 3h18v18H3zM3 9h18M9 3v18"],
     ["maps","Google Maps","Pickup & birding locations","M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"],
     ["whatsapp","WhatsApp","Every WhatsApp share/send button","M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5z"],
     ["email","Email","Every email share/send button","M4 4h16v16H4zM4 7l8 6 8-6"]];
-  return "<section class='view' id='v-settings'><div class='grid-2'>"+
-    "<div class='card card-pad'><div class='eyebrow'>Connections</div><div class='h-sec' style='margin-bottom:6px'>Integrations</div>"+
-      integ.map(function(s){return "<div class='set-row'><div class='si'><svg viewBox='0 0 24 24' fill='none' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='"+s[3]+"'/></svg></div><div class='sm'><b>"+s[1]+"</b><span>"+s[2]+"</span></div><div class='toggle "+(integCfg[s[0]]!==false?"on":"")+"' onclick=\"toggleInteg('"+s[0]+"')\"></div></div>";}).join("")+
-      "<p style='font-size:11.5px;color:var(--ink-soft);margin-top:8px'>These switches are live: turning one off pauses that channel everywhere in the console (saved to your workspace).</p>"+
-    "</div>"+
-    "<div class='card card-pad'><div class='section-head' style='margin-bottom:8px'><div><div class='eyebrow'>Access</div><div class='h-sec'>User roles &amp; access</div></div><div style='display:flex;gap:6px'><button class='btn btn-ghost btn-sm' onclick='logout()'>Sign out</button><button class='btn btn-primary btn-sm' onclick='openAddOperator()'>Add user</button></div></div>"+
-      "<p style='font-size:12px;color:var(--ink-soft);margin-bottom:10px'>Each user signs in with their phone number and personal code. Edit or remove anyone below.</p>"+
-      "<div class='tbl-wrap'><table><thead><tr><th>User</th><th>Phone</th><th>Code</th><th>Role</th><th>Access</th><th></th></tr></thead><tbody id='opBody'></tbody></table></div>"+
-    "</div>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Storage</div><div class='h-sec' style='margin-bottom:6px'>Data &amp; Backup</div>"+
-    "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center'>"+
-      "<button class='btn btn-primary btn-sm' onclick='backupNow(false)'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg>Backup now</button>"+
-      "<span id='bkLast' style='font-size:12px;color:var(--ink-soft)'>"+(lastBackupAt()?"Last backup: "+new Date(lastBackupAt()).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"No backup taken yet on this device")+(prefs.autoBackup===false?" \u00b7 weekly auto-backup off":" \u00b7 runs weekly")+"</span>"+
-      "<label class='btn btn-sea btn-sm' style='cursor:pointer'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 8l5-5 5 5M12 3v12'/></svg>Import backup<input type='file' accept='application/json,.json' style='display:none' onchange='importData(this)'></label>"+
-      "<button class='btn btn-ghost btn-sm' onclick='clearAllData()' style='color:var(--coral)'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg>Clear ALL data (device + cloud)</button>"+
-    "</div>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Export</div><div class='h-sec' style='margin-bottom:6px'>Download workbook (Excel)</div>"+
-    "<div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn btn-primary btn-sm' id='wbDlBtn' onclick='downloadWorkbookXlsx()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='width:15px;height:15px'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg>Download workbook (.xlsx)</button></div>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Maintenance</div><div class='h-sec' style='margin-bottom:6px'>Re-sync tours</div>"+
-    "<div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn btn-sea btn-sm' onclick='resyncAllTours()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='width:15px;height:15px'><path d='M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15'/></svg>Re-sync all tours now</button></div>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Automation</div><div class='h-sec' style='margin-bottom:6px'>Lead capture <span class='pill' id='ls_state' style='font-size:11px'>…</span></div>"+
-    "<div class='field'><label>Your email-ingest domain <span style='color:var(--ink-soft);font-weight:400'>(only for the Cloudflare email route — skip if using n8n IMAP)</span></label><input class='input' id='ls_domain' placeholder='ingest.yourdomain.com' onchange='saveIngestDomain()'></div>"+
-    "<div class='field'><label>Forward inquiry emails to</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='ls_email' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('ls_email')\">Copy</button></div><p style='font-size:11.5px;color:var(--ink-soft);margin-top:4px'>Personal mailbox? Add one forwarding rule (Gmail/Outlook/any) to this address — no password shared.</p></div>"+
-    "<div class='field'><label>Email endpoint <span style='color:var(--ink-soft);font-weight:400'>(n8n IMAP → HTTP)</span></label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='ls_em_ep' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('ls_em_ep')\">Copy</button></div></div>"+
-    "<div class='field'><label>WhatsApp Business webhook URL (Meta Cloud API)</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='ls_wa' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('ls_wa')\">Copy</button></div></div>"+
-    "<div class='field'><label>WhatsApp webhook Verify token</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='ls_verify' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('ls_verify')\">Copy</button></div></div>"+
-    "<div class='field'><label>Facebook Lead Ads endpoint</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='ls_fb' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('ls_fb')\">Copy</button></div></div>"+
-    "<div class='field'><label>Instagram endpoint</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='ls_ig' readonly style='flex:1;min-width:220px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('ls_ig')\">Copy</button></div></div>"+
-    "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'><button class='btn btn-sea btn-sm' onclick='testLeadCapture()'>Send test lead</button><button class='btn btn-ghost btn-sm' onclick='toggleLeadCapture()' id='ls_toggle'>…</button><button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick='rotateLeadToken()'>Rotate token</button></div>"+
-    "<p style='font-size:11.5px;color:var(--ink-soft);margin-top:8px'>Rotating the token instantly revokes every endpoint above (update n8n/webhooks with the new ones).</p>"+
-  "</div>"+
-  (function(){var gw=msgGateway();var def=msgGatewayUrl();return "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Automation</div><div class='h-sec' style='margin-bottom:6px'>Messaging gateway <span class='pill "+(gw.on?"completed":"plain")+"' style='font-size:11px'>"+(gw.on?"Automatic sending on":"Manual")+"</span></div>"+
-    "<p style='font-size:12.5px;color:var(--ink-soft);margin-bottom:10px'>Sends the Notify team messages through the WhatsApp Business API, SMS (MSG91 / Twilio) and email (Resend) without opening your apps, and sends the tour-updated notice automatically. Setup guide: docs/MESSAGING.md.</p>"+
-    "<div class='form-grid'>"+
-      "<div class='field full'><label>Gateway URL <span style='color:var(--ink-soft);font-weight:400'>(blank = this project's notify function)</span></label><input class='input mono' id='gw_url' value='"+String(gw.url||"").replace(/'/g,"&#39;")+"' placeholder='"+String(def||"https://<project>.supabase.co/functions/v1/notify").replace(/'/g,"")+"'></div>"+
-      "<div class='field'><label>Test phone</label><input class='input mono' id='gw_phone' placeholder='10-digit number'></div>"+
-      "<div class='field'><label>Test email</label><input class='input' id='gw_email' placeholder='you@domain.com'></div>"+
-    "</div>"+
-    "<div class='btn-row'><button class='btn btn-primary btn-sm' onclick='saveGateway(true)'>"+(gw.on?"Save":"Turn on automatic sending")+"</button>"+(gw.on?"<button class='btn btn-ghost btn-sm' onclick='saveGateway(false)'>Turn off</button>":"")+"<button class='btn btn-ghost btn-sm' onclick='checkGateway()'>Check gateway</button><button class='btn btn-sea btn-sm' onclick='testGateway()'>Send test</button></div>"+
-    "<div id='gw_status' style='font-size:12px;margin-top:8px;color:var(--ink-soft)'></div>"+
-  "</div>";})()+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Sharing</div><div class='h-sec' style='margin-bottom:6px'>Review &amp; feedback links</div>"+
-    "<div class='form-grid'>"+
-      "<div class='field full'><label>Google review link <span style='color:var(--ink-soft);font-weight:400'>(Google Maps → your business → Share review form)</span></label><input class='input' id='rl_review' value='"+(payCfg.reviewUrl||"")+"' placeholder='https://g.page/r/…/review'></div>"+
+  return "<h1 class='stg-h1'>Integrations</h1><p class='stg-lead'>Services the console talks to. A switch turned off pauses that channel everywhere.</p>"+
+    stgCard("Channels","","","<div class='card-pad' style='padding-top:4px;padding-bottom:4px'>"+integ.map(function(s){return "<div class='set-row'><div class='si'><svg viewBox='0 0 24 24' fill='none' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='"+s[3]+"'/></svg></div><div class='sm'><b>"+s[1]+"</b><span>"+s[2]+"</span></div><div class='toggle "+(integCfg[s[0]]!==false?"on":"")+"' onclick=\"toggleInteg('"+s[0]+"')\"></div></div>";}).join("")+"</div>")+
+    stgCard("Google Sheet","New bookings and customers are pushed to your Sheet automatically. Setup steps: docs/SHEET_SYNC.md.","",
+      "<div class='card-pad'><div class='form-grid'>"+
+      "<div class='field full'><label>Apps Script web-app URL</label><input class='input' id='sheethook_url' placeholder='https://script.google.com/macros/s/XXXX/exec' value='"+(sheetHookRaw())+"'></div>"+
+      "<div class='field full'><label>Your Google Sheet link</label><input class='input' id='sheetview_url' placeholder='https://docs.google.com/spreadsheets/d/…' value='"+(sheetViewUrl())+"'></div></div>"+
+      "<div class='btn-row' style='margin-top:10px'><button class='btn btn-primary btn-sm' onclick='saveSheetHook()'>Save</button><button class='btn btn-sea btn-sm' onclick='pushAllToSheet()'>Push all now</button><button class='btn btn-ghost btn-sm' onclick='openSheet()'>Open Google Sheet</button></div></div>")+
+    stgCard("Review, feedback and eBird","Links used on the review request and the species-list trip report.","",
+      "<div class='card-pad'><div class='form-grid'>"+
+      "<div class='field full'><label>Google review link</label><input class='input' id='rl_review' value='"+(payCfg.reviewUrl||"")+"' placeholder='https://g.page/r/…/review'></div>"+
       "<div class='field full'><label>Custom feedback link</label><input class='input' id='rl_feedback' value='"+(payCfg.feedbackUrl||"")+"' placeholder='https://forms.gle/… (blank = built-in form)'></div>"+
-      "<div class='field full'><label>eBird API key <span style='color:var(--ink-soft);font-weight:400'>(free from ebird.org/api/keygen — powers the 🐦 species-list trip report on each tour card)</span></label><input class='input mono' id='rl_ebird' value='"+(payCfg.ebirdKey||"")+"' placeholder='e.g. abc1def2ghi3'></div>"+
-    "</div>"+
-    "<button class='btn btn-primary btn-sm' style='margin-top:6px' onclick='saveReviewLinks()'>Save links</button>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Automation</div><div class='h-sec' style='margin-bottom:6px'>Google Sheet auto-push</div>"+
-    "<p style='font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Paste a Google Apps Script <b>web-app URL</b> below. New bookings &amp; customers are then pushed to your Sheet automatically. Setup steps are in docs/SHEET_SYNC.md.</p>"+
-    "<div class='field'><label>Apps Script web-app URL</label><input class='input' id='sheethook_url' placeholder='https://script.google.com/macros/s/XXXX/exec' value='"+(sheetHookRaw())+"'></div>"+
-    "<div class='field'><label>Your Google Sheet link (to open it from the app)</label><input class='input' id='sheetview_url' placeholder='https://docs.google.com/spreadsheets/d/…' value='"+(sheetViewUrl())+"'></div>"+
-    "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'><button class='btn btn-primary btn-sm' onclick='saveSheetHook()'>Save</button><button class='btn btn-sea btn-sm' onclick='pushAllToSheet()'>Push all now</button><button class='btn btn-ghost btn-sm' onclick='openSheet()'>Open Google Sheet</button></div>"+
-  "</div>"+
-  (function(){
-    return "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Cloud</div><div class='h-sec' style='margin-bottom:6px'>Sync status <span class='pill completed'>Your workspace</span></div>"+
-    "<p style='font-size:12px;color:var(--ink-soft);margin-bottom:10px'>Your company's data lives in its own private workspace (below) and loads automatically when you sign in — on any device. <b>Only your company can read it:</b> access is enforced by the database, so no other company can ever see or change your data, and you can't see theirs.</p>"+
-    "<div class='rows' style='display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:14px'>"+
-      "<span style='color:var(--ink-soft)'>Signed in as</span><b id='diagUser'>"+((document.querySelector(".nav-foot .role")||{}).textContent||"Not signed in")+"</b>"+
-      "<span style='color:var(--ink-soft)'>Your workspace</span><b class='mono' id='diagWs'>"+(sbc.ws||"default")+"</b>"+
-      "<span style='color:var(--ink-soft)'>Auto-sync</span><b id='diagAuto'>"+(sbc.auto?"On":"Off")+"</b>"+
-      "<span style='color:var(--ink-soft)'>Records on this device</span><b class='mono' id='diagCount'>"+totalRecordCount()+"</b>"+
-      "<span style='color:var(--ink-soft)'>Last synced (this device)</span><b id='diagLast'>"+(localUpdated()?dShort(localUpdated())+" "+new Date(localUpdated()).toLocaleTimeString():"never")+"</b>"+
-      (typeof _ltSummary==="function"&&_ltSummary()?"<span style='color:var(--ink-soft)'>Last sign-in load</span><span id='diagLoad' style='font-size:12.5px'>"+_ltSummary()+"</span>":"")+
-    "</div>"+
-    "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center'>"+
-      "<button class='btn btn-sea btn-sm' onclick='forceFullResync()'>Force full re-sync ↓</button>"+
-      (function(){var b=localBackupInfo();return (b&&b.ws===(sbc.ws||""))?"<button class='btn btn-ghost btn-sm' onclick='restoreLocalBackup()'>Restore local backup ("+new Date(b.at).toLocaleDateString()+")</button>":"";})()+
-      "<span class='sb-status' id='diagStatus'></span>"+
-    "</div>"+
-  "</div>";
-  })()+
-  /* Advanced backend card: only the primary (Island Explorer) workspace sees it.
-     Other companies get every settings card except this one — their sync runs on
-     the shared default automatically and mustn't be re-pointed by accident. */
-  ((typeof wsTag==="function"&&wsTag()!=="island-explorer")?"":
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Cloud</div><div class='h-sec' style='margin-bottom:6px'>Cloud Sync · Supabase</div>"+
-    "<div class='form-grid'>"+
-      "<div class='field full'><label>Project URL</label><input class='input' id='sb_url' placeholder='https://xxxxxxxx.supabase.co' value='"+(sbc.url||"")+"'></div>"+
-      "<div class='field full'><label>Anon public key</label><input class='input' id='sb_key' placeholder='eyJhbGciOi...' value='"+(sbc.key||"")+"'></div>"+
-      "<div class='field'><label>Workspace name</label><input class='input' id='sb_ws' placeholder='default' value='"+(sbc.ws||"default")+"'></div>"+
-      "<div class='field'><label>Auto-sync</label><label style='display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--ink)'><input type='checkbox' id='sb_auto' "+(sbc.auto?"checked":"")+" style='width:auto;margin:0'> Push on every change &amp; pull on load</label></div>"+
-    "</div>"+
-    "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px'>"+
-      "<button class='btn btn-primary btn-sm' onclick='sbSaveConfig()'>Save &amp; connect</button>"+
-      "<button class='btn btn-sea btn-sm' onclick='cloudPush()'>Push to cloud ↑</button>"+
-      "<button class='btn btn-ghost btn-sm' onclick='cloudPull()'>Pull from cloud ↓</button>"+
-      "<span class='sb-status' id='sbStatus'></span>"+
-    "</div>"+
-    "<details style='margin-top:14px'><summary style='cursor:pointer;font-size:13px;color:var(--sea);font-weight:600'>Backend setup notes</summary>"+
-      "<p style='font-size:12px;color:var(--ink-soft);margin-top:8px'>The shared SaaS backend is already set up (tables, per-company isolation and sign-in policies) by <code>supabase/saas/schema.sql</code> in the repo. Data problems after a migration? Run <code>supabase/saas/recover-data.sql</code> once in the Supabase SQL editor — it repairs account linkage, restores the data blob and re-opens the inbox. Never disable row level security on the shared project: it would let every company read every other company's data.</p>"+
-    "</details>"+
-  "</div>")+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Cloud</div><div class='h-sec' style='margin-bottom:6px'>Per-record database <span class='pill "+(_perRecordActive?"completed":"plain")+"' style='margin-left:6px'>"+(_perRecordActive?"Active":"Not set up yet")+"</span></div>"+
-    "<p style='font-size:13px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Every tour, booking, customer, vehicle, driver, guide, operation, reservation, quotation and trip log gets its <b>own row in its own table</b>, instead of one shared file being overwritten wholesale. A sync can only ever touch the specific record that changed — never wipe your whole dataset. Run the SQL below <b>once</b> in the Supabase SQL editor; the app detects the tables automatically on its next load — no further setup.</p>"+
-    "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px'>"+
-      "<button class='btn btn-sea btn-sm' onclick='pushAllRecords();alert(\"Pushed every record to its own table.\")'>Push all records ↑</button>"+
-      "<button class='btn btn-ghost btn-sm' onclick='pullAllRecords().then(function(ok){_perRecordActive=ok;if(ok){boot(true);alert(\"Pulled — per-record sync is active.\");}else{alert(\"Tables not found yet — run the SQL below in Supabase first.\");}})'>Pull all records ↓</button>"+
-    "</div>"+
-    "<details><summary style='cursor:pointer;font-size:13px;color:var(--sea);font-weight:600'>Why is there no setup SQL here?</summary>"+
-      "<p style='font-size:12px;color:var(--ink-soft);margin-top:8px'>On the shared SaaS backend the per-record tables are locked down (no direct browser access) because they aren't separated per company — the console uses the workspace-scoped sync above instead, which is fully isolated. The old permissive setup SQL was removed from here so it can't accidentally be run on the shared project.</p>"+
-    "</details>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Safety</div><div class='h-sec' style='margin-bottom:6px'>Backup &amp; restore</div>"+
-    "<p style='font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Download everything (tours, bookings, customers, leads, quotations, invoices, settings) as one JSON file you keep. Restore replaces this device's data with the file's contents and then syncs.</p>"+
-    "<div style='display:flex;gap:8px;flex-wrap:wrap'>"+
-      "<button class='btn btn-sea btn-sm' onclick='downloadBackup()'>Download full backup (.json)</button>"+
-      "<button class='btn btn-ghost btn-sm' onclick=\"document.getElementById('bk_file').click()\">Restore from file…</button>"+
-      "<input type='file' id='bk_file' accept='.json,application/json' style='display:none' onchange='restoreBackupFile(this)'>"+
-    "</div>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Safety</div><div class='h-sec' style='margin-bottom:6px'>Activity log <span style='font-weight:400;font-size:12px;color:var(--ink-soft)'>(last "+Math.min((auditLog||[]).length,60)+" of "+(auditLog||[]).length+")</span></div>"+
-    "<div style='max-height:280px;overflow:auto;font-size:12.5px'>"+
-      ((auditLog||[]).slice(0,60).map(function(a){var d=new Date(a.at);return "<div style='display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft)'><span class='mono' style='color:var(--ink-soft);white-space:nowrap'>"+d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})+" "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</span><span><b>"+a.cat+"</b> "+a.action+" · "+String(a.detail||"").replace(/</g,"&lt;")+" <span style='color:var(--ink-soft)'>· "+String(a.who||"").replace(/</g,"&lt;")+"</span></span></div>";}).join("")||"<div class='empty'>Nothing logged yet — actions like creating tours, bookings, quotes and deletes appear here.</div>")+
-    "</div>"+
-    ((auditLog||[]).length?"<button class='btn btn-ghost btn-sm' style='margin-top:8px;color:var(--coral)' onclick=\"if(confirm('Clear the activity log?')){auditLog=[];persistData();refreshSettings();}\">Clear log</button>":"")+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Preferences</div><div class='h-sec' style='margin-bottom:6px'>Warning thresholds</div>"+
-    "<p style='font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Drive the dashboard's <b>Underbooked departures</b> card, the ⚠ chip on tour cards and the margin alert in Analytics. Saved to your workspace.</p>"+
-    "<div class='cost-grid' style='max-width:720px'>"+
+      "<div class='field full'><label>eBird API key</label><input class='input mono' id='rl_ebird' value='"+(payCfg.ebirdKey||"")+"' placeholder='from ebird.org/api/keygen'></div></div>"+
+      "<div class='btn-row' style='margin-top:10px'><button class='btn btn-primary btn-sm' onclick='saveReviewLinks()'>Save links</button></div></div>");
+}
+/* ---- Automation ------------------------------------------------------------ */
+function stgPageAutomation(){
+  var gw=msgGateway();var def=msgGatewayUrl();
+  setTimeout(function(){if(typeof loadLeadSources==="function")loadLeadSources();},30);
+  var ep=function(id,label){return "<div class='field'><label>"+label+"</label><div style='display:flex;gap:8px;flex-wrap:wrap'><input class='input mono' id='"+id+"' readonly style='flex:1;min-width:200px;background:var(--surface-2)' value='—'><button class='btn btn-ghost btn-sm' onclick=\"copyLS('"+id+"')\">Copy</button></div></div>";};
+  return "<h1 class='stg-h1'>Automation</h1><p class='stg-lead'>Leads that arrive by themselves, and messages that send themselves.</p>"+
+    stgCard("Lead capture <span class='pill' id='ls_state' style='font-size:11px;margin-left:6px'>…</span>","Inquiries from email, WhatsApp, Facebook and Instagram land in Leads (CRM) on their own.",
+      "<button class='btn btn-sea btn-sm' onclick='testLeadCapture()'>Send test lead</button><button class='btn btn-ghost btn-sm' onclick='toggleLeadCapture()' id='ls_toggle'>…</button>",
+      "<details class='stg-details'><summary>Endpoints and tokens (set up once)</summary><div class='card-pad'>"+
+      "<div class='field'><label>Your email-ingest domain <span class='hint'>(Cloudflare email route only)</span></label><input class='input' id='ls_domain' placeholder='ingest.yourdomain.com' onchange='saveIngestDomain()'></div>"+
+      ep("ls_email","Forward inquiry emails to")+ep("ls_em_ep","Email endpoint (n8n IMAP → HTTP)")+ep("ls_wa","WhatsApp Business webhook URL")+ep("ls_verify","WhatsApp webhook verify token")+ep("ls_fb","Facebook Lead Ads endpoint")+ep("ls_ig","Instagram endpoint")+
+      "<div class='btn-row' style='margin-top:6px'><button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick='rotateLeadToken()'>Rotate token</button></div><p class='hint' style='margin-top:8px'>Rotating the token revokes every endpoint above at once.</p></div></details>")+
+    stgCard("Messaging gateway <span class='pill "+(gw.on?"completed":"plain")+"' style='font-size:11px;margin-left:6px'>"+(gw.on?"Automatic sending on":"Manual")+"</span>","Sends the Notify team messages by WhatsApp Business API, SMS and email without opening your apps. Setup: docs/MESSAGING.md.","",
+      "<div class='card-pad'><div class='form-grid'>"+
+      "<div class='field full'><label>Gateway URL <span class='hint'>(blank = this project's notify function)</span></label><input class='input mono' id='gw_url' value='"+String(gw.url||"").replace(/'/g,"&#39;")+"' placeholder='"+String(def||"https://<project>.supabase.co/functions/v1/notify").replace(/'/g,"")+"'></div>"+
+      "<div class='field'><label>Test phone</label><input class='input mono' id='gw_phone' placeholder='10-digit number'></div>"+
+      "<div class='field'><label>Test email</label><input class='input' id='gw_email' placeholder='you@domain.com'></div></div>"+
+      "<div class='btn-row' style='margin-top:10px'><button class='btn btn-primary btn-sm' onclick='saveGateway(true)'>"+(gw.on?"Save":"Turn on automatic sending")+"</button>"+(gw.on?"<button class='btn btn-ghost btn-sm' onclick='saveGateway(false)'>Turn off</button>":"")+"<button class='btn btn-ghost btn-sm' onclick='checkGateway()'>Check gateway</button><button class='btn btn-sea btn-sm' onclick='testGateway()'>Send test</button></div>"+
+      "<div id='gw_status' style='font-size:12px;margin-top:8px;color:var(--ink-soft)'></div></div>");
+}
+/* ---- Preferences ----------------------------------------------------------- */
+function stgPagePreferences(){
+  return "<h1 class='stg-h1'>Preferences</h1><p class='stg-lead'>Warnings, reminders and housekeeping. Saved to your workspace.</p>"+
+    stgCard("Warnings and reminders","Drive the Underbooked departures card, the warning chip on tour cards and the margin alert in Analytics.","",
+      "<div class='card-pad'><div class='cost-grid' style='max-width:760px'>"+
       "<div class='field'><label>Flag tours under (% full)</label><input class='input mono' type='number' id='pf_pct' min='1' max='100' value='"+(+prefs.fillWarnPct||50)+"'></div>"+
       "<div class='field'><label>…within (days before departure)</label><input class='input mono' type='number' id='pf_days' min='1' max='365' value='"+(+prefs.fillWarnDays||45)+"'></div>"+
       "<div class='field'><label>Minimum profit margin (%)</label><input class='input mono' type='number' id='pf_margin' min='0' max='100' value='"+(+prefs.marginMin||20)+"'></div>"+
       "<div class='field'><label>Payment reminder (days before due date)</label><input class='input mono' type='number' id='pf_remind' min='1' max='60' value='"+remindDays()+"'></div>"+
       "<div class='field'><label>Reminder digest goes to (email)</label><input class='input' type='email' id='pf_digest' value='"+String(prefs.digestEmail||"").replace(/'/g,"&#39;")+"' placeholder='"+((window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.email)||"info@islandexplorer.in")+"'></div>"+
       "<div class='field'><label>Auto-archive finished tours</label><select class='input' id='pf_archive'><option value='on' "+(prefs.autoArchive!==false?"selected":"")+">On — 90 days after the end, once costed and fully paid</option><option value='off' "+(prefs.autoArchive===false?"selected":"")+">Off</option></select></div>"+
-      "<div class='field'><label>Weekly automatic backup</label><select class='input' id='pf_backup'><option value='on' "+(prefs.autoBackup!==false?"selected":"")+">On \u2014 download a .json copy every week (and file it in Drive via the Sheet script)</option><option value='off' "+(prefs.autoBackup===false?"selected":"")+">Off</option></select></div>"+
-    "</div>"+
-    "<div style='display:flex;gap:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div>"+
-  "</div>"+
-  "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Appearance</div><div class='h-sec' style='margin-bottom:6px'>Theme</div>"+
-    "<div style='display:flex;gap:8px;flex-wrap:wrap'>"+[["light","Day"],["dark","Night"]].map(function(o){return "<button class='btn btn-sm "+(themePref()===o[0]?"btn-primary":"btn-ghost")+"' data-theme-opt='"+o[0]+"' onclick=\"setTheme('"+o[0]+"')\">"+o[1]+"</button>";}).join("")+"</div>"+
-    "<p style='font-size:12px;color:var(--ink-soft);margin-top:12px'>Tip: press <b>Ctrl+K</b> (\u2318K on Mac) anywhere to search tours, guests, quotes, invoices, leads and vehicles.</p>"+
-  "</div>"+
-  "</section>";
+      "<div class='field'><label>Weekly automatic backup download</label><select class='input' id='pf_backup'><option value='on' "+(prefs.autoBackup!==false?"selected":"")+">On — a .json copy every week</option><option value='off' "+(prefs.autoBackup===false?"selected":"")+">Off</option></select></div>"+
+      "</div><div class='btn-row' style='margin-top:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div></div>")+
+    stgCard("Housekeeping","","",
+      stgRow("Re-sync tours to their operations and bookings","Copies dates, names, guide and pickup from each tour to its linked records. Asks first; vehicles and drivers are kept.","<button class='btn btn-sea btn-sm' onclick='resyncAllTours()'>Re-sync all tours</button>"));
+}
+/* ---- Appearance ------------------------------------------------------------ */
+function stgPageAppearance(){
+  return "<h1 class='stg-h1'>Appearance</h1><p class='stg-lead'>How the console looks on this device.</p>"+
+    stgCard("Theme","","",stgRow("Day or night","Applies on this device only.",[["light","Day"],["dark","Night"]].map(function(o){return "<button class='btn btn-sm "+(themePref()===o[0]?"btn-primary":"btn-ghost")+"' data-theme-opt='"+o[0]+"' onclick=\"setTheme('"+o[0]+"')\">"+o[1]+"</button>";}).join(""))+
+      stgRow("Search anywhere","Press Ctrl+K (⌘K on Mac) to search tours, guests, quotes, invoices, leads and vehicles.",""));
 }
 /* ---- Tour costing → Billing & instructions ------------------------------------
    Payment / GST details and the policies & terms printed on every document.
