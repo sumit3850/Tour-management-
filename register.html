@@ -168,7 +168,7 @@ function addPaxRow(){
     "<div><input class='pax-phone' type='tel' placeholder='Phone / WhatsApp'></div>"+
     "<div><input class='pax-email' type='email' placeholder='Email'></div>"+
     "<div><input class='pax-hotel' placeholder='Hotel / Pickup point'></div>"+
-    "<div class='ebird-only'><input class='pax-ebird' placeholder='eBird username'></div>"+
+    "<div class='ebird-only'><input class='pax-ebird' placeholder='eBird username (if any)'></div>"+
     "</div>";
   box.appendChild(d);
 }
@@ -242,7 +242,7 @@ if(type==="guide"){
   html+=rowOf(inp("c_start","Tour start date",{type:"date",val:presetStart}),inp("c_end","Tour end date",{type:"date",val:presetEnd}));
   html+=inp("c_name","Full name (as on passport/ID)",{req:1});
   html+=rowOf(inp("c_phone","Phone / WhatsApp",{req:1,type:"tel"}),inp("c_email","Email",{req:1,type:"email"}));
-  html+="<div class='ebird-only'>"+inp("c_ebird","eBird username",{ph:"e.g. birder123 — so we can share the species we record on your tour"})+"</div>";
+  html+="<div class='ebird-only'>"+inp("c_ebird","eBird username (if any)",{ph:"e.g. birder123 — so we can share the species we record on your tour"})+"</div>";
   html+=inp("c_address","Full residential Address",{type:"textarea",ph:"Full residential address"});
   html+=rowOf(inp("c_city","City",{ph:"City / town"}),inp("c_state","State",{ph:"State / province"}));
   html+=rowOf(inp("c_nationality","Nationality",{req:1}),inp("c_dob","Date of birth",{type:"date"}));
@@ -264,7 +264,7 @@ if(type==="guide"){
   }
   html+=inp("i_name","Your name",{req:1});
   html+=rowOf(inp("i_phone","Phone / WhatsApp",{req:1,type:"tel"}),inp("i_email","Email",{req:1,type:"email"}));
-  html+="<div class='ebird-only'>"+inp("i_ebird","eBird username",{ph:"e.g. birder123 — so we can share the species we record on your session"})+"</div>";
+  html+="<div class='ebird-only'>"+inp("i_ebird","eBird username (if any)",{ph:"e.g. birder123 — so we can share the species we record on your session"})+"</div>";
   html+=inp("i_address","Full residential address",{type:"textarea",ph:"Full residential address"});
   html+=rowOf(inp("i_city","City",{ph:"City / town"}),inp("i_state","State",{ph:"State / province"}));
   html+=rowOf(inp("i_country","Country",{req:1}),inp("i_hotel","Hotel / Pickup point",{ph:"Hotel name or where we should pick you up"}));
