@@ -1949,7 +1949,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 377</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 378</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1958,7 +1958,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 377</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 378</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3692,7 +3692,12 @@ function countDataset(d){var n=0;STORE.forEach(function(s){if(s.arr&&d[s.k]&&d[s
 function totalRecordCount(){return countDataset(sbCollect());}
 var _lastKnownCloudTotal=0,_lastCloudData=null;
 function blobCounts(d){var o={};(typeof PER_RECORD_KEYS!=="undefined"?PER_RECORD_KEYS:[]).forEach(function(k){o[k]=Array.isArray(d&&d[k])?d[k].length:0;});return o;}
+/* Sync pause: while on, nothing is sent to the cloud (blob or tables) from this
+   device — used while data is being recovered so nothing can be overwritten. */
+function syncPaused(){try{return localStorage.getItem("ieo_sync_paused")==="1";}catch(e){return false;}}
+function setSyncPaused(on){try{if(on)localStorage.setItem("ieo_sync_paused","1");else localStorage.removeItem("ieo_sync_paused");}catch(e){}audit("sync",on?"paused":"resumed","from Settings");if(on)storageBanner("Sync is PAUSED on this device — nothing is sent to the cloud until you resume it in Settings → Cloud.");else{var b=document.getElementById("storeBanner");if(b)b.remove();}if(typeof refreshSettings==="function")refreshSettings();}
 async function cloudPush(silent){
+  if(syncPaused()){if(!silent)sbStatus("Sync is paused on this device (Settings → Cloud).","err");return;}
   var c=sbConfig(),cl=sbClient();
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
   if(silent&&_lastKnownCloudTotal>=30&&totalRecordCount()<_lastKnownCloudTotal*0.2){
@@ -3810,6 +3815,7 @@ async function cloudInit(){
     /* repairs that need the real data (the boot-time run only saw the local copy) */
     try{if(fixDocTourCapacity())_recordsChanged=true;}catch(e){}
     try{deflateStoredDocs();}catch(e){}
+    if(syncPaused())storageBanner("Sync is PAUSED on this device — nothing is sent to the cloud until you resume it in Settings → Cloud.");
     /* The tables are the precise source for the list collections: when they
        differ from the blob, repaint (sign-in hook) or refresh the open view. */
     if(_perRecordActive&&_recordsChanged){if(typeof window._onCloudLoaded==="function"){try{window._onCloudLoaded();}catch(e){}}else refreshUI();}
@@ -3907,6 +3913,7 @@ function recStoreEntry(key){
   return STORE.find(function(s){return s.k===key;});
 }
 async function pushRecordsForKey(key){
+  if(syncPaused())return false;
   var cl=sbClient();if(!cl)return false;
   var entry=recStoreEntry(key);if(!entry)return false;
   if(key==="ops"&&typeof syncOpShadows==="function")try{syncOpShadows();}catch(e){}
@@ -12865,6 +12872,7 @@ function viewSettings(){
       "<button class='btn btn-sea btn-sm' onclick='pushAllRecords();alert(\"Pushed every record to its own table.\")'>Push all records ↑</button>"+
       "<button class='btn btn-ghost btn-sm' onclick='pullAllRecords().then(function(ok){_perRecordActive=ok;if(ok){boot(true);alert(\"Pulled — per-record sync is active.\");}else{alert(\"Tables not found yet — run the SQL below in Supabase first.\");}})'>Pull all records ↓</button>"+
       "<button class='btn btn-ghost btn-sm' onclick='recoverFromCloud()' title='Merges the cloud copy of your data back into the tables — nothing is deleted'>Recover from cloud copy</button>"+
+      "<button class='btn btn-sm "+(syncPaused()?"btn-primary":"btn-ghost")+"' onclick='setSyncPaused(!syncPaused())' title='While paused, nothing is sent to the cloud from this device'>"+(syncPaused()?"Resume sync":"Pause sync")+"</button>"+
     "</div>"+
     "<details><summary style='cursor:pointer;font-size:13px;color:var(--sea);font-weight:600'>Why is there no setup SQL here?</summary>"+
       "<p style='font-size:12px;color:var(--ink-soft);margin-top:8px'>On the shared SaaS backend the per-record tables are locked down (no direct browser access) because they aren't separated per company — the console uses the workspace-scoped sync above instead, which is fully isolated. The old permissive setup SQL was removed from here so it can't accidentally be run on the shared project.</p>"+
