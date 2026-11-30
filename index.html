@@ -1949,7 +1949,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 376</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 377</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1958,7 +1958,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 376</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 377</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3690,7 +3690,8 @@ function forceFullResync(){
    backstop now, not the primary defense. */
 function countDataset(d){var n=0;STORE.forEach(function(s){if(s.arr&&d[s.k]&&d[s.k].length)n+=d[s.k].length;});return n+((d.trips&&d.trips.length)||0);}
 function totalRecordCount(){return countDataset(sbCollect());}
-var _lastKnownCloudTotal=0;
+var _lastKnownCloudTotal=0,_lastCloudData=null;
+function blobCounts(d){var o={};(typeof PER_RECORD_KEYS!=="undefined"?PER_RECORD_KEYS:[]).forEach(function(k){o[k]=Array.isArray(d&&d[k])?d[k].length:0;});return o;}
 async function cloudPush(silent){
   var c=sbConfig(),cl=sbClient();
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
@@ -3740,11 +3741,14 @@ async function cloudPull(silent){
     if(!res.data){if(!silent)sbStatus("Nothing saved in the cloud yet — Push from one device first.","");return "empty";}
     var cd=res.data.data||{};
     _lastKnownCloudTotal=countDataset(cd);
+    _lastCloudData=cd;try{localStorage.setItem("ieo_blob_counts",JSON.stringify(blobCounts(cd)));}catch(e){}
     var cloudTs=res.data.updated_at||"",localTs=localUpdated();
     /* On auto-sync (silent), only overwrite local if the cloud copy is genuinely newer —
        this stops stale cloud data from wiping out your latest local changes/deletions.
        A manual "Pull from cloud" always applies. */
     var shouldApply=!silent||!localTs||(cloudTs&&cloudTs>localTs);
+    /* a local copy that holds less than half of what the cloud holds is not "newer", it is damaged */
+    var _lc=totalRecordCount();if(!shouldApply&&_lastKnownCloudTotal>=30&&_lc<_lastKnownCloudTotal*0.5){stashLocalData("smaller than cloud");shouldApply=true;audit("sync","guard","local copy ("+_lc+" records) was far smaller than the cloud copy ("+_lastKnownCloudTotal+") — cloud copy applied");}
     if(!shouldApply){if(!silent)sbStatus("Your local copy is newer — kept your changes.","ok");return "kept-local";}
     _sbApplying=true;
     sbApply(res.data.data,cloudTs);
@@ -3977,6 +3981,64 @@ function mergeRecords(key,remote,local,prev){
    nothing changed — otherwise the every-45s poll visibly "refreshed" the screen
    (fade-in replay + scroll reset) even though the data was identical. */
 var _recordsChanged=false;
+function recTs(r){return String((r&&(r.updatedAt||r.savedAt||r.createdAt))||"");}
+/* union of several lists by record id; the copy with the newest clock wins,
+   later lists win ties (callers pass the most trusted list last) */
+function unionNewest(key){
+  var by={},order=[];
+  for(var i=1;i<arguments.length;i++){(arguments[i]||[]).forEach(function(r){var id=recId(key,r);if(!id)return;if(!by[id]){by[id]=r;order.push(id);}else if(recTs(r)>=recTs(by[id]))by[id]=r;});}
+  return order.map(function(id){return by[id];});
+}
+var _seedKeys=[];
+async function seedTablesFromBlob(fetched){
+  var cl=sbClient();if(!cl)return false;_seedKeys=[];
+  var counts=null;try{counts=JSON.parse(localStorage.getItem("ieo_blob_counts")||"null");}catch(e){}
+  var short=[];
+  PER_RECORD_KEYS.forEach(function(k){
+    var have=(fetched[k]||[]).length,want=counts?(counts[k]||0):null;
+    if(want==null)short.push(k); /* never compared: look once */
+    else if(want>=3&&have<want*0.8)short.push(k);
+  });
+  if(!short.length)return false;
+  var blob=_lastCloudData;
+  if(!blob){try{var res=await cl.from("workspaces").select("data").eq("id",(sbConfig().ws||"default")).maybeSingle();blob=res&&res.data&&res.data.data||null;if(blob){_lastCloudData=blob;try{localStorage.setItem("ieo_blob_counts",JSON.stringify(blobCounts(blob)));}catch(e){}}}catch(e){blob=null;}}
+  if(!blob)return false;
+  var seeded=0,detail=[];
+  PER_RECORD_KEYS.forEach(function(k){
+    var remote=fetched[k]||[],fromBlob=Array.isArray(blob[k])?blob[k]:[];
+    if(!fromBlob.length)return;
+    var have={};remote.forEach(function(r){have[recId(k,r)]=1;});
+    var missing=fromBlob.filter(function(r){return !have[recId(k,r)];}).length;
+    if(missing<Math.max(3,Math.ceil(fromBlob.length*0.2))&&remote.length>=fromBlob.length*0.8)return;
+    var entry=recStoreEntry(k);if(!entry)return;
+    var merged=unionNewest(k,remote,fromBlob,entry.get()||[]);
+    fetched[k]=merged;seeded+=missing;detail.push(k+" +"+missing);
+    _seedKeys.push(k);
+  });
+  if(!seeded)return false;
+  try{localStorage.setItem("ieo_record_pending","1");}catch(e){}_localDirty=true;
+  audit("sync","re-seeded","the tables were short of the cloud copy — merged back: "+detail.join(", "));
+  setTimeout(function(){if(typeof pushAllRecords==="function")pushAllRecords();},800);
+  return seeded;
+}
+/* Settings → Cloud → Recover: fetch the cloud copy and merge it into the tables on demand. */
+async function recoverFromCloud(){
+  var cl=sbClient();if(!cl){alert("Sign in first.");return;}
+  if(!confirm("Merge the cloud copy of your data back into this device and the per-record tables?\n\nNothing is deleted: for every record the newest copy wins, and records only the cloud copy still has are brought back."))return;
+  try{
+    stashLocalData("before recover");
+    var res=await cl.from("workspaces").select("data").eq("id",(sbConfig().ws||"default")).maybeSingle();if(res.error)throw res.error;
+    var blob=res.data&&res.data.data;if(!blob){alert("No cloud copy found for this company.");return;}
+    _lastCloudData=blob;try{localStorage.removeItem("ieo_blob_counts");}catch(e){}
+    var fetched={};var lists=await Promise.all(_recordKeys.map(fetchRecordsForKey));_recordKeys.forEach(function(k,i){fetched[k]=lists[i];});
+    var n=0;PER_RECORD_KEYS.forEach(function(k){var entry=recStoreEntry(k);if(!entry)return;var fromBlob=Array.isArray(blob[k])?blob[k]:[];var merged=unionNewest(k,fetched[k]||[],fromBlob,entry.get()||[]);n+=Math.max(0,merged.length-(entry.get()||[]).length);entry.set(merged);_lastRecordSnapshot[k]={};});
+    try{localStorage.setItem("ieo_record_pending","1");}catch(e){}_localDirty=true;
+    persistData();await pushAllRecords();
+    try{localStorage.setItem("ieo_blob_counts",JSON.stringify(blobCounts(blob)));}catch(e){}
+    audit("sync","recovered",n+" record(s) brought back from the cloud copy");
+    alert("Done — "+n+" record(s) brought back. Reloading…");location.reload();
+  }catch(e){alert("Recovery failed: "+(e.message||e));}
+}
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
   try{
@@ -3987,8 +4049,13 @@ async function pullAllRecords(){
     var lists=await Promise.all(_recordKeys.map(fetchRecordsForKey));
     _ltMark("tables",_tt,lists);
     _recordKeys.forEach(function(k,i){fetched[k]=lists[i];});
-    var changed=false;
-    var keptLocal=false;
+    /* GUARD: the tables must never shrink the dataset. If they hold clearly less
+       than the cloud blob (a stale mirror unlocked by a migration, a half-seeded
+       table), the blob's records are merged in — newest copy of each record wins,
+       nothing is dropped — and the tables are re-seeded from the result. */
+    var seeded=await seedTablesFromBlob(fetched);
+    var changed=!!seeded;
+    var keptLocal=!!seeded;
     _recordKeys.forEach(function(key){
       var entry=recStoreEntry(key);if(!entry)return;
       var items=fetched[key];
@@ -4002,6 +4069,8 @@ async function pullAllRecords(){
          differs from it and goes up on the next push */
       _lastRecordSnapshot[key]=snap;
     });
+    /* re-seeded collections: an empty snapshot makes the next push send every record up */
+    (_seedKeys||[]).forEach(function(k){_lastRecordSnapshot[k]={};});_seedKeys=[];
     _recordsChanged=changed;
     try{localStorage.setItem("ieo_per_record","1");}catch(e){}
     if(keptLocal){_localDirty=true;try{localStorage.setItem("ieo_record_pending","1");}catch(e){}if(typeof scheduleRecordPush==="function")setTimeout(scheduleRecordPush,50);}
@@ -12795,6 +12864,7 @@ function viewSettings(){
     "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px'>"+
       "<button class='btn btn-sea btn-sm' onclick='pushAllRecords();alert(\"Pushed every record to its own table.\")'>Push all records ↑</button>"+
       "<button class='btn btn-ghost btn-sm' onclick='pullAllRecords().then(function(ok){_perRecordActive=ok;if(ok){boot(true);alert(\"Pulled — per-record sync is active.\");}else{alert(\"Tables not found yet — run the SQL below in Supabase first.\");}})'>Pull all records ↓</button>"+
+      "<button class='btn btn-ghost btn-sm' onclick='recoverFromCloud()' title='Merges the cloud copy of your data back into the tables — nothing is deleted'>Recover from cloud copy</button>"+
     "</div>"+
     "<details><summary style='cursor:pointer;font-size:13px;color:var(--sea);font-weight:600'>Why is there no setup SQL here?</summary>"+
       "<p style='font-size:12px;color:var(--ink-soft);margin-top:8px'>On the shared SaaS backend the per-record tables are locked down (no direct browser access) because they aren't separated per company — the console uses the workspace-scoped sync above instead, which is fully isolated. The old permissive setup SQL was removed from here so it can't accidentally be run on the shared project.</p>"+
