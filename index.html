@@ -1942,7 +1942,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 368</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 369</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1951,7 +1951,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 368</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 369</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -11176,6 +11176,7 @@ function loadSubmissions(force){
     applyDriverTripLogs();
     applyDriverTripDeletes();
     autoProcessSubmissions();
+    try{backfillParticipantDetails();}catch(e){}
     renderRequests();
   }).catch(function(e){if(body)body.innerHTML="<div class='empty'>Network error loading submissions.</div>";});
 }
@@ -11299,6 +11300,8 @@ function addOrUpdateCustomer(s){
     documents:d.documents,tourId:d.tourId||(c.details&&c.details.tourId)||"",tourCode:d.tourCode||(c.details&&c.details.tourCode)||"",lastTour:s.tour||"",startDate:s.start_date||(c.details&&c.details.startDate)||"",endDate:s.end_date||(c.details&&c.details.endDate)||"",lastDates:(s.start_date?dShort(s.start_date)+(s.end_date?" – "+dShort(s.end_date):""):"")
   });
   pushCustomer(c);
+  /* every additional participant on the form gets a record with their own details */
+  subParticipants(s).forEach(function(p){if(p.name)ensureCustomer(p.name,{email:p.email,phone:p.phone,country:s.country,gender:p.gender,hotel:p.hotel,tourId:d.tourId||"",tour:s.tour||"",start:s.start_date||"",end:s.end_date||""});});
 }
 /* Make sure a person exists in the Customer Database (by name), filling in any
    details we have. Used for booking POCs and every listed party member. */
@@ -11316,6 +11319,7 @@ function ensureCustomer(name,opts){
     email:opts.email||(c.details&&c.details.email),phone:opts.phone||(c.details&&c.details.phone),
     nationality:opts.country||(c.details&&c.details.nationality),
     address:opts.address||(c.details&&c.details.address)||"",city:opts.city||(c.details&&c.details.city)||"",state:opts.state||(c.details&&c.details.state)||"",
+    gender:opts.gender||(c.details&&c.details.gender)||"",hotel:opts.hotel||(c.details&&c.details.hotel)||"",
     tourId:opts.tourId||(c.details&&c.details.tourId)||"",
     lastTour:opts.tour||(c.details&&c.details.lastTour),
     startDate:opts.start||(c.details&&c.details.startDate)||"",endDate:opts.end||(c.details&&c.details.endDate)||"",
@@ -11336,7 +11340,46 @@ function syncBookingCustomers(b){
   /* every other member of the party inherits the POC's payment status — and because
      ensureCustomer updates pay when it's passed, changing the POC/tour status later
      re-runs this and updates all members too. */
-  if(b.members)String(b.members).split(/[,\n]/).forEach(function(nm){ensureCustomer(nm,{tourId:b.tour||"",tour:tourName,start:b.start,end:b.end,pay:pocPay});});
+  if(b.members)String(b.members).split(/[,\n]/).forEach(function(nm){
+    var p=memberDetails(b,nm);
+    ensureCustomer(nm,{email:p.email,phone:p.phone,country:p.country||b.country,gender:p.gender,hotel:p.hotel,tourId:b.tour||"",tour:tourName,start:b.start,end:b.end,pay:pocPay});
+  });
+}
+/* The participant rows a registration form carried (name, gender, email, phone, hotel). */
+function subParticipants(s){var d=(s&&s.data)||{};return Array.isArray(d.participants)?d.participants.filter(function(p){return p&&(p.name||p.email||p.phone);}).map(function(p){return {name:String(p.name||"").trim(),gender:p.gender||"",email:String(p.email||"").trim(),phone:String(p.phone||"").trim(),hotel:p.hotel||""};}):[];}
+/* A member's own details: from the booking's participant rows, else from the submission it came from. */
+function memberDetails(b,nm){
+  nm=String(nm||"").trim().toLowerCase();if(!nm)return {};
+  var list=Array.isArray(b.participants)?b.participants:[];
+  if(!list.length&&b.fromSub){var s=(_submissions||[]).find(function(x){return x.id===b.fromSub;});if(s)list=subParticipants(s);}
+  return list.find(function(p){return String(p.name||"").trim().toLowerCase()===nm;})||{};
+}
+/* Members added to the Customer Database before their details were carried
+   across pick up the phone / email / country from the form they came on. */
+function backfillParticipantDetails(){
+  var n=0;
+  (_submissions||[]).forEach(function(s){
+    var ps=subParticipants(s);if(!ps.length)return;
+    var b=(bookings||[]).find(function(x){return x.fromSub===s.id;});
+    if(b&&!(Array.isArray(b.participants)&&b.participants.length)){b.participants=ps;n++;}
+    ps.forEach(function(p){
+      if(!p.name||!(p.email||p.phone))return;
+      var c=(typeof findCustomer==="function")?findCustomer(p.name,"",""):null;if(!c)return;
+      var ch=false;
+      if(!c.phone&&p.phone){c.phone=p.phone;ch=true;}
+      if(!c.email&&p.email){c.email=p.email;ch=true;}
+      if(!c.country&&s.country){c.country=s.country;ch=true;}
+      c.details=c.details||{};
+      if(!c.details.phone&&p.phone){c.details.phone=p.phone;ch=true;}
+      if(!c.details.email&&p.email){c.details.email=p.email;ch=true;}
+      if(!c.details.nationality&&s.country){c.details.nationality=s.country;ch=true;}
+      if(!c.details.gender&&p.gender){c.details.gender=p.gender;ch=true;}
+      if(!c.details.hotel&&p.hotel){c.details.hotel=p.hotel;ch=true;}
+      if(ch){n++;if(typeof pushCustomer==="function")pushCustomer(c);}
+    });
+  });
+  if(n){audit("customer","details",n+" participant record(s) completed from registration forms");if(typeof persistData==="function")persistData();if(typeof renderCustomers==="function"&&document.getElementById("v-customers"))renderCustomers();}
+  return n;
 }
 function viewCustomerDetail(name){
   var c=customers.find(function(x){return x.name===name;});if(!c)return;
@@ -11380,7 +11423,7 @@ function makeBookingFromSub(s){
           bookings.find(function(b){return (b.guest||"").toLowerCase()===(s.name||"").toLowerCase()&&b.tour===(t?t.id:"")&&b.start===(s.start_date||(t?t.start:""));});
   if(!dup){
     var start=s.start_date||(t?t.start:"");var end=s.end_date||(t?t.end:start);
-    var nb={id:"B"+Date.now()+Math.floor(Math.random()*100),fromSub:s.id,bookingDate:dShort(new Date()),tour:t?t.id:"",customTour:t?"":(s.tour||""),guest:s.name||"—",members:(s.data&&Array.isArray(s.data.participants)?s.data.participants.map(function(p){return p&&p.name;}).filter(Boolean).join(", "):""),party:s.party||1,country:s.country||"—",address:(s.data&&s.data.address)||"",city:(s.data&&s.data.city)||"",state:(s.data&&s.data.state)||"",email:s.email||"",phone:s.phone||"",status:"Confirmed",pay:"Deposit",notes:(s.data&&(s.data.message||s.data.medical))||"",start:start,end:end,deposit:0,lastPendingDate:"",documents:(s.data&&Array.isArray(s.data.documents)?s.data.documents:[])};
+    var nb={id:"B"+Date.now()+Math.floor(Math.random()*100),fromSub:s.id,bookingDate:dShort(new Date()),tour:t?t.id:"",customTour:t?"":(s.tour||""),guest:s.name||"—",members:(s.data&&Array.isArray(s.data.participants)?s.data.participants.map(function(p){return p&&p.name;}).filter(Boolean).join(", "):""),participants:subParticipants(s),party:s.party||1,country:s.country||"—",address:(s.data&&s.data.address)||"",city:(s.data&&s.data.city)||"",state:(s.data&&s.data.state)||"",email:s.email||"",phone:s.phone||"",status:"Confirmed",pay:"Deposit",notes:(s.data&&(s.data.message||s.data.medical))||"",start:start,end:end,deposit:0,lastPendingDate:"",documents:(s.data&&Array.isArray(s.data.documents)?s.data.documents:[])};
     if(!nb.lastPendingDate)nb.lastPendingDate=autoDueFor(!!(t&&t.tourType==="session"),start)||"";
     bookings.unshift(nb);
     addOrUpdateCustomer(s);
