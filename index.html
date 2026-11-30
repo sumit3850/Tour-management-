@@ -1919,7 +1919,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 362</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 363</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1928,7 +1928,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 362</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 363</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -9186,7 +9186,7 @@ function quoteConversion(){
 }
 /* The saved-quotations folder rendered inside the Group Quotation module. */
 /* Icon buttons for folder rows: open / edit / delete. */
-var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>",cancel:"<circle cx='12' cy='12' r='9'/><path d='M5.6 5.6l12.8 12.8'/>"};
+var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>",cancel:"<circle cx='12' cy='12' r='9'/><path d='M5.6 5.6l12.8 12.8'/>",redo:"<path d='M21 12a9 9 0 1 1-2.6-6.4'/><path d='M21 3v6h-6'/>",num:"<path d='M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'/>"};
 function fdIcon(kind,fn,title){return "<button class='fd-ic"+(kind==="del"?" del":"")+"' title='"+title+"' aria-label='"+title+"' onclick=\"event.stopPropagation();"+fn+"\"><svg viewBox='0 0 24 24'>"+FD_ICONS[kind]+"</svg></button>";}
 function fdDate(d){return String(d||"").replace(/\//g,"-");}
 /* Category tabs with counts for a folder (All · Draft · Sent …). */
@@ -9932,9 +9932,10 @@ function saveCurrentInvoice(){
     /* folder-driven number; keep the legacy counter aligned */
     var _in=parseInt((String(_curInvoice.invid||"").match(/(?:INV-?|IN)(\d+)\s*$/i)||[])[1],10)||((parseInt(invoiceSeq,10)||0)+1);
     invoiceSeq=Math.max(parseInt(invoiceSeq,10)||0,_in);
-    var id="INV"+_in+"-"+Date.now().toString(36);
+    var _old=_curInvoice.replacesId?(invoiceLog||[]).findIndex(function(x){return x.id===_curInvoice.replacesId;}):-1;
+    var id=(_old>=0)?_curInvoice.replacesId:"INV"+_in+"-"+Date.now().toString(36);
     var cl=_curInvoice.client||{};
-    invoiceLog.unshift({
+    var _rec=({
       id:id, invid:_curInvoice.invid, tour:_curInvoice.title, title:_curInvoice.title,
       clientType:_curInvoice.clientType, guest:cl.name||"", address:cl.address||"", gst:cl.gst||"",
       date:_curInvoice.date, startDate:_curInvoice.startDate||"", endDate:_curInvoice.endDate||"", startISO:_curInvoice.startISO||"", endISO:_curInvoice.endISO||"",
@@ -9949,9 +9950,11 @@ function saveCurrentInvoice(){
       gstMode:_curInvoice.gstMode||"", cgstPct:_curInvoice.cgstPct, sgstPct:_curInvoice.sgstPct, igstPct:_curInvoice.igstPct, payAcc:_curInvoice.payAcc||"", dueDate:_curInvoice.dueDate||"", depositReceived:!!_curInvoice.depositReceived, paidInFull:!!_curInvoice.paidInFull, paid:+_curInvoice.paid||0,
       html:docHtml, savedAt:new Date().toISOString()
     });
+    if(_old>=0){_rec.reissuedAt=new Date().toISOString();invoiceLog.splice(_old,1,_rec);audit("invoice","re-issued",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));}
+    else{invoiceLog.unshift(_rec);audit("invoice","saved",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));}
+    delete _curInvoice.replacesId;
     if(typeof renderAcceptedQuotes==="function")renderAcceptedQuotes();
     _curInvoice.savedId=id;
-    audit("invoice","saved",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));
   }
   persistData();
   if(typeof renderSavedInvoices==="function")renderSavedInvoices();
@@ -9995,10 +9998,53 @@ function invNumOf(r){var m=String((r&&r.invid)||"").match(/(?:INV-?|IN)(\d+)\s*$
 function invIsLatest(rec){var n=invNumOf(rec);if(!n)return true;return !(invoiceLog||[]).some(function(x){return x&&x.id!==rec.id&&invNumOf(x)>n;});}
 function deleteSavedInvoice(id){
   var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
-  if(!invIsLatest(rec)){alert("Later invoices already carry the next numbers, so "+rec.invid+" cannot be deleted without leaving a gap in the series.\n\nUse Cancel instead: the invoice stays in the folder stamped CANCELLED, keeps its number, and the next invoice continues the sequence. Issue a fresh invoice (or a credit note) for the corrected amount.");return;}
-  if(!confirm("Delete "+rec.invid+"? It is the latest invoice, so its number will be reused by the next one."))return;
+  var msg=invIsLatest(rec)
+    ?"Delete "+rec.invid+"? It is the latest invoice, so its number will be reused by the next one."
+    :"Delete "+rec.invid+"?\n\nLater invoices already carry the next numbers, so this leaves a gap in the series. Cancel (the ⊘ button) keeps the number in the folder with a CANCELLED stamp instead.\n\nDelete anyway?";
+  if(!confirm(msg))return;
   invoiceLog=invoiceLog.filter(function(x){return x.id!==id;});
+  audit("invoice","deleted",rec.invid+" · "+(rec.title||""));
   persistData();renderSavedInvoices();
+}
+/* Change the number of a saved invoice: the record, its document and the folder follow. */
+function renumberSavedInvoice(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  var nn=prompt("Invoice number for this invoice:",rec.invid||"");if(nn==null)return;
+  nn=String(nn).trim();if(!nn||nn===rec.invid)return;
+  var clash=(invoiceLog||[]).find(function(x){return x.id!==id&&String(x.invid||"").toUpperCase()===nn.toUpperCase();});
+  if(clash){alert(nn+" is already used by "+(clash.title||"another invoice")+".");return;}
+  var old=rec.invid;rec.invid=nn;
+  if(rec.html&&old)rec.html=String(rec.html).split(old).join(nn);
+  rec.updatedAt=new Date().toISOString();
+  if(_invModalInv&&_invModalInv.savedId===id)_invModalInv.invid=nn;
+  audit("invoice","renumbered",old+" → "+nn);
+  persistData();renderSavedInvoices();
+}
+/* Re-issue an older invoice in the current layout under the SAME number: the
+   form's document opens filled from the record (guest, tour, dates, group size,
+   amounts, GST, deposit, due date) in Edit amounts; saving replaces the old record. */
+function reissueInvoice(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  var pax=parseInt(rec.participants,10)||1;
+  var stISO=dmyToISO(rec.startISO||rec.startDate),enISO=dmyToISO(rec.endISO||rec.endDate)||stISO;
+  var startD=stISO?dmy(new Date(stISO+"T00:00:00")):(rec.startDate||""),endD=enISO?dmy(new Date(enISO+"T00:00:00")):(rec.endDate||"");
+  var base=Math.max(0,parseFloat(rec.total)||0);
+  var isSess=!!rec.isSess;
+  var lines=isSess
+    ?[{label:'Guided session charges — guide, vehicle, hotel pick-up & drop',sub:[(startD?"Session dates: "+String(startD).replace(/\//g,"-")+(endD&&endD!==startD?" – "+String(endD).replace(/\//g,"-"):""):""),"Pack of "+pax+" participant"+(pax===1?"":"s")].filter(Boolean),sac:"998556",qty:pax,rate:(base?Math.round(base/pax*100)/100:""),amount:(base||"")}]
+    :[invTourLine({nights:invNightsBetween(stISO,enISO),name:(rec.title||rec.tour||"Tour package"),code:(rec.tourCode||""),startD:startD,endD:endD,pax:pax,total:base})];
+  var ctype=rec.clientType||"Indian";
+  var inv={invid:rec.invid,tour:rec.title||rec.tour,title:rec.title||rec.tour,clientType:ctype,client:{name:rec.guest||"",address:rec.address||"",gst:rec.gst||"",country:""},
+    date:rec.date||dmy(new Date()),startDate:startD,endDate:endD,startISO:stISO,endISO:enISO,participants:String(pax),isSess:isSess,sessDur:"",lines:lines,quotedTotal:0,
+    deposit:Math.max(0,parseFloat(rec.deposit)||0),depositSet:(parseFloat(rec.deposit)||0)>0,
+    gstMode:rec.gstMode||undefined,cgstPct:rec.cgstPct!=null?rec.cgstPct:null,sgstPct:rec.sgstPct!=null?rec.sgstPct:null,igstPct:rec.igstPct!=null?rec.igstPct:null,
+    payAcc:rec.payAcc||(/foreign/i.test(ctype)?"x":"in"),dueDate:rec.dueDate||autoDueFor(isSess,stISO)||"",
+    stage:rec.stage||"tax",depositReceived:!!rec.depositReceived,paidInFull:!!rec.paidInFull,paid:+rec.paid||0,
+    tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",fromQuote:rec.fromQuote||"",replacesId:rec.id,savedId:null};
+  invGstCfg(inv);
+  _curInvoice=inv;_invModalInv=inv;
+  showInvoiceModal(true);
+  var h=document.getElementById("invKindEyebrow");if(h)h.textContent=invStageLabel(invStage(inv))+" · re-issue of "+(rec.invid||"")+" (same number)";
 }
 function cancelSavedInvoice(id){
   var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
@@ -10030,7 +10076,7 @@ function renderSavedInvoices(){
       "<div class='fd-main' onclick=\"openSavedInvoice('"+r.id+"')\"><div class='fd-t'><span class='id'>"+esc(r.invid)+"</span>"+esc(r.title)+"</div>"+
         "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):"",(!can&&(+r.pending||0)>0)?"<span style='color:#c43c3c;font-weight:600'>"+fmt(+r.pending)+" due"+(r.dueDate?" by "+dDash(r.dueDate):"")+"</span>":(!can?"paid in full":""),can?"cancelled "+dDash(String(r.cancelledAt||"").slice(0,10))+" · number retained":""].filter(Boolean).join(" · ")+"</div></div>"+
       "<div class='fd-side'><span class='fd-tag "+(can?"bad":(pro?"warn":"info"))+"'>"+(can?"Cancelled":(pro?"Proforma":"Tax invoice"))+"</span>"+((r.grandTotal!=null||r.total!=null)?"<span class='fd-amt'>"+fmt(r.grandTotal!=null?r.grandTotal:r.total)+"</span>":"")+"</div>"+
-      "<div class='fd-acts'>"+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+(can?"":fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit"))+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+(invIsLatest(r)?fdIcon("del","deleteSavedInvoice('"+r.id+"')","Delete (latest invoice — its number is reused)"):"")+"</div>"+
+      "<div class='fd-acts'>"+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+(can?"":fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit"))+fdIcon("redo","reissueInvoice('"+r.id+"')","Re-issue in the current layout — same number, replaces this one")+fdIcon("num","renumberSavedInvoice('"+r.id+"')","Change the invoice number")+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+fdIcon("del","deleteSavedInvoice('"+r.id+"')",invIsLatest(r)?"Delete (latest invoice — its number is reused)":"Delete (leaves a gap in the series)")+"</div>"+
     "</div>";
   }).join("");
 }
