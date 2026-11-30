@@ -687,7 +687,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .lg-ok.show{display:block}
 .lg-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin-top:12px;cursor:pointer}
 .lg-check input{width:auto}
-.lg-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px}
+.lg-links{display:flex;justify-content:space-between;margin-top:14px;font-size:13px}
 .lg-links a{color:var(--sea);font-weight:600}
 .lg-foot{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:16px}
 
@@ -826,7 +826,7 @@ th.bk-quick,td.bk-quick{display:none}
 @media(max-width:600px){
   .tbl-wrap table.m-cards{min-width:0 !important;width:100%;border-collapse:separate;border-spacing:0}
   .m-cards thead{display:none}
-  .m-cards tbody tr{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;box-shadow:none;overflow:hidden}
+  .m-cards tbody tr{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;box-shadow:var(--shadow);overflow:hidden}
   .m-cards tbody tr:hover{background:var(--surface)}
   .m-cards td{display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;padding:7px 12px !important;border-bottom:1px solid var(--line-soft);font-size:13px;text-align:left;white-space:normal !important;max-width:none !important;min-width:0 !important;width:auto !important;line-height:1.45}
   .m-cards td:last-child{border-bottom:none}
@@ -1721,7 +1721,6 @@ html.dark .a2-hero-main{background:var(--surface-2);border-color:var(--line)}htm
 .bl-card{margin-top:16px}.bl-grid .bl-card{margin-top:0}
 .bl-card .h-sec{margin-bottom:2px}
 .bl-sub{font-size:12px;color:var(--ink-soft);margin-bottom:12px}
-.gq-fold{cursor:pointer;user-select:none}.gq-chev{width:8px;height:8px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);margin-left:4px;transition:transform .15s}.gq-fold.folded .gq-chev{transform:rotate(-45deg)}.gq-sum{margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-soft);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
 .gq-step{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft)}
 .gq-step.first{border-top:0;padding-top:0;margin-top:4px}
 .gq-step span{width:22px;height:22px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
@@ -1899,7 +1898,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   .fd-chk{position:absolute;left:12px;top:16px;z-index:1}.fd-row .fd-chk~.fd-main{padding-left:26px}
   .fd-tag,.fd-date{display:inline;margin:0}.fd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fd-tools>.btn{flex:1 1 45% !important}.fd-tools .sp{display:none}.fd-tools label{flex-basis:100%}}
 
-@media(max-width:600px){.a2-top,.a2-top>div{flex-wrap:wrap;max-width:100%;min-width:0}.a2-top>div>*{max-width:100%;min-width:0}.a2-twinbar{gap:6px;max-width:100%}.a2-twinbar>*{max-width:100%;min-width:0}.a2-twinseg{width:100%}.a2-twinseg button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:11px;white-space:normal;line-height:1.2}.a2-range{flex:1 1 100%;min-width:0}.a2-twinbar .input{flex:1 1 38%;min-width:0;max-width:100%;box-sizing:border-box}.a2-twinbar .btn,.a2-twinnote{flex-basis:100%}.a2-twin.one .a2-pie{flex-direction:column}}
+@media(max-width:600px){.a2-twinbar{gap:6px}.a2-twinseg{width:100%}.a2-twinseg button{flex:1;padding:6px 4px}.a2-twinbar .input{flex:1 1 38%;min-width:0;max-width:100%;box-sizing:border-box}.a2-twinbar .btn,.a2-twinnote{flex-basis:100%}.a2-twin.one .a2-pie{flex-direction:column}}
 </style>
 <script src="config.js"></script>
 </head>
@@ -1933,23 +1932,17 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <label>Password</label>
         <input id="lg_pw" type="password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authPrimary()">
       </div>
-      <div id="lg_codewrap" style="display:none">
-        <label>Sign-in code <span style="font-weight:400;color:var(--ink-soft)">(from the email we just sent)</span></label>
-        <input id="lg_code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" onkeydown="if(event.key==='Enter')authVerifyCode()">
-        <button class="lg-btn" type="button" onclick="authVerifyCode()" style="margin-top:8px">Sign in with the code</button>
-      </div>
       <label class="lg-check" id="lg_rememberwrap"><input type="checkbox" id="lg_remember" checked> Remember me on this device</label>
       <button class="lg-btn" id="lgBtn" onclick="authPrimary()">Sign in</button>
       <div class="lg-links">
         <a href="#" id="lgForgot" onclick="authForgot();return false">Forgot password?</a>
-        <a href="#" id="lgCode" onclick="authSendCode();return false">Email me a sign-in code</a>
         <a href="signup.html" id="lgToggle">Create new account</a>
       </div>
       <button id="lgInstallBtn" style="display:flex;align-items:center;gap:7px;width:fit-content;margin:14px auto 0;padding:9px 15px;background:var(--surface);color:var(--forest);border:1.5px solid var(--forest);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer" onclick="installApp()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 378</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 372</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1958,7 +1951,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 378</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 372</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2002,11 +1995,7 @@ const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 /* Real current date (local time) — was hardcoded to a sample date, which froze
    "today"/"this month" stats (Daily Activity km, trips today, active vehicles)
    and calendar highlighting in the past. */
-function isoToday(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var todayISO=isoToday();
-/* a tab left open overnight must not keep yesterday's date: due dates, overdue
-   counts and deposit tiers all read todayISO */
-(function(){function tick(){var n=isoToday();if(n!==todayISO){todayISO=n;try{if(typeof refreshUI==="function")refreshUI();}catch(e){}}}setInterval(tick,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)tick();});})();
+const todayISO=(function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
 /* Built-in seed for the base catalog. The LIVE list is `catalog.cats`, editable
    under Overview → Categories; CATS is rebuilt from it (id → name) so every
    existing lookup keeps working. */
@@ -2550,20 +2539,12 @@ var _syncBooting=true;
    snapshot so your pending push then thinks nothing changed and drops it. That race
    is exactly why deletions "came back" and additions "disappeared". */
 var _localDirty=false,_pushInFlight=false;
-var _storeWarned=false;
-function storageBanner(msg){var b=document.getElementById("storeBanner");if(!b){b=document.createElement("div");b.id="storeBanner";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b42318;color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:10px 16px;text-align:center";document.body.appendChild(b);}b.textContent=msg;}
 function persistData(){
   if(window.__DEMO__)return; /* demo sandbox: never write to disk or cloud — resets fresh each load */
   try{
-    var _json=JSON.stringify(collectStore());
-    localStorage.setItem(DATA_KEY,_json);
+    localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));
     if(!_syncBooting)localStorage.setItem("ieo_updated",new Date().toISOString());
-    if(_json.length>3500000&&!_storeWarned){_storeWarned=true;audit("storage","warning",Math.round(_json.length/1e5)/10+" MB kept in this browser");setTimeout(function(){alert("This browser now holds "+(Math.round(_json.length/1e5)/10)+" MB of console data, close to the limit browsers allow. Everything is also in the cloud, but to keep this device safe: archive old tours, and remove ID photos from old submissions.");},200);}
-  }catch(e){
-    window._storeFull=true;
-    try{audit("storage","full","the browser refused to save — "+(e&&e.name||""));}catch(x){}
-    storageBanner("This browser's storage is full — your latest changes are being sent to the cloud but are NOT kept on this device. Archive old tours or clear old submissions, then reload.");
-  }
+  }catch(e){}
   if(typeof enrichAllOps==="function")enrichAllOps();
   if(!_syncBooting&&!_sbApplying){
     _localDirty=true;
@@ -3690,14 +3671,8 @@ function forceFullResync(){
    backstop now, not the primary defense. */
 function countDataset(d){var n=0;STORE.forEach(function(s){if(s.arr&&d[s.k]&&d[s.k].length)n+=d[s.k].length;});return n+((d.trips&&d.trips.length)||0);}
 function totalRecordCount(){return countDataset(sbCollect());}
-var _lastKnownCloudTotal=0,_lastCloudData=null;
-function blobCounts(d){var o={};(typeof PER_RECORD_KEYS!=="undefined"?PER_RECORD_KEYS:[]).forEach(function(k){o[k]=Array.isArray(d&&d[k])?d[k].length:0;});return o;}
-/* Sync pause: while on, nothing is sent to the cloud (blob or tables) from this
-   device — used while data is being recovered so nothing can be overwritten. */
-function syncPaused(){try{return localStorage.getItem("ieo_sync_paused")==="1";}catch(e){return false;}}
-function setSyncPaused(on){try{if(on)localStorage.setItem("ieo_sync_paused","1");else localStorage.removeItem("ieo_sync_paused");}catch(e){}audit("sync",on?"paused":"resumed","from Settings");if(on)storageBanner("Sync is PAUSED on this device — nothing is sent to the cloud until you resume it in Settings → Cloud.");else{var b=document.getElementById("storeBanner");if(b)b.remove();}if(typeof refreshSettings==="function")refreshSettings();}
+var _lastKnownCloudTotal=0;
 async function cloudPush(silent){
-  if(syncPaused()){if(!silent)sbStatus("Sync is paused on this device (Settings → Cloud).","err");return;}
   var c=sbConfig(),cl=sbClient();
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
   if(silent&&_lastKnownCloudTotal>=30&&totalRecordCount()<_lastKnownCloudTotal*0.2){
@@ -3746,14 +3721,11 @@ async function cloudPull(silent){
     if(!res.data){if(!silent)sbStatus("Nothing saved in the cloud yet — Push from one device first.","");return "empty";}
     var cd=res.data.data||{};
     _lastKnownCloudTotal=countDataset(cd);
-    _lastCloudData=cd;try{localStorage.setItem("ieo_blob_counts",JSON.stringify(blobCounts(cd)));}catch(e){}
     var cloudTs=res.data.updated_at||"",localTs=localUpdated();
     /* On auto-sync (silent), only overwrite local if the cloud copy is genuinely newer —
        this stops stale cloud data from wiping out your latest local changes/deletions.
        A manual "Pull from cloud" always applies. */
     var shouldApply=!silent||!localTs||(cloudTs&&cloudTs>localTs);
-    /* a local copy that holds less than half of what the cloud holds is not "newer", it is damaged */
-    var _lc=totalRecordCount();if(!shouldApply&&_lastKnownCloudTotal>=30&&_lc<_lastKnownCloudTotal*0.5){stashLocalData("smaller than cloud");shouldApply=true;audit("sync","guard","local copy ("+_lc+" records) was far smaller than the cloud copy ("+_lastKnownCloudTotal+") — cloud copy applied");}
     if(!shouldApply){if(!silent)sbStatus("Your local copy is newer — kept your changes.","ok");return "kept-local";}
     _sbApplying=true;
     sbApply(res.data.data,cloudTs);
@@ -3814,8 +3786,6 @@ async function cloudInit(){
     _perRecordActive=await pullAllRecords();
     /* repairs that need the real data (the boot-time run only saw the local copy) */
     try{if(fixDocTourCapacity())_recordsChanged=true;}catch(e){}
-    try{deflateStoredDocs();}catch(e){}
-    if(syncPaused())storageBanner("Sync is PAUSED on this device — nothing is sent to the cloud until you resume it in Settings → Cloud.");
     /* The tables are the precise source for the list collections: when they
        differ from the blob, repaint (sign-in hook) or refresh the open view. */
     if(_perRecordActive&&_recordsChanged){if(typeof window._onCloudLoaded==="function"){try{window._onCloudLoaded();}catch(e){}}else refreshUI();}
@@ -3902,9 +3872,7 @@ window.addEventListener("focus",cloudResync);
 var _perRecordActive=false;
 var _lastRecordSnapshot={};
 var RECORD_KEYFIELD={vehicles:"name",drivers:"name",operators:"name",externalGuides:"gid"};
-var PER_RECORD_KEYS=["tours","bookings","customers","accommodations","accBookings","leads","vehicles","drivers","ops","externalGuides","reservations","operators","quotationLog","invoiceLog","profitLogs"];
-/* every record row carries the company's workspace id (supabase/saas/per-record-sync.sql) */
-function recWs(){try{return (sbConfig()&&sbConfig().ws)||"default";}catch(e){return "default";}}
+var PER_RECORD_KEYS=["tours","bookings","customers","accommodations","accBookings","leads","vehicles","drivers","ops","externalGuides","reservations","operators","quotationLog","invoiceLog"];
 function recTable(key){return "ieo_"+key.replace(/([A-Z])/g,function(m){return "_"+m.toLowerCase();});}
 function recKeyField(key){return RECORD_KEYFIELD[key]||"id";}
 function recId(key,item){return String((item&&item[recKeyField(key)])||"");}
@@ -3913,7 +3881,6 @@ function recStoreEntry(key){
   return STORE.find(function(s){return s.k===key;});
 }
 async function pushRecordsForKey(key){
-  if(syncPaused())return false;
   var cl=sbClient();if(!cl)return false;
   var entry=recStoreEntry(key);if(!entry)return false;
   if(key==="ops"&&typeof syncOpShadows==="function")try{syncOpShadows();}catch(e){}
@@ -3927,13 +3894,13 @@ async function pushRecordsForKey(key){
     if(prev[id]!==json){
       /* record-level clock for cross-device merging (see mergeRecords) */
       if(item&&typeof item==="object"&&!Array.isArray(item)){item.updatedAt=new Date().toISOString();json=JSON.stringify(item);}
-      upserts.push({id:id,workspace:recWs(),data:item,updated_at:new Date().toISOString()});
+      upserts.push({id:id,data:item,updated_at:new Date().toISOString()});
     }
   });
   var deletedIds=Object.keys(prev).filter(function(id){return !seen[id];});
   try{
-    if(upserts.length){var r1=await cl.from(recTable(key)).upsert(upserts,{onConflict:"workspace,id"});if(r1.error)throw r1.error;}
-    if(deletedIds.length){var r2=await cl.from(recTable(key)).delete().eq("workspace",recWs()).in("id",deletedIds);if(r2.error)throw r2.error;}
+    if(upserts.length){var r1=await cl.from(recTable(key)).upsert(upserts);if(r1.error)throw r1.error;}
+    if(deletedIds.length){var r2=await cl.from(recTable(key)).delete().in("id",deletedIds);if(r2.error)throw r2.error;}
     var snap={};items.forEach(function(item){var id=recId(key,item);if(id)snap[id]=JSON.stringify(item);});
     _lastRecordSnapshot[key]=snap;
     return true;
@@ -3947,7 +3914,7 @@ function pushAllRecords(){return Promise.all(_recordKeys.map(pushRecordsForKey))
 var _recPushTimer=null;
 function scheduleRecordPush(){if(!_perRecordActive||_sbApplying)return;clearTimeout(_recPushTimer);_recPushTimer=setTimeout(pushAllRecords,1500);}
 async function fetchRecordsForKey(key){
-  var res=await sbClient().from(recTable(key)).select("id,data").eq("workspace",recWs());
+  var res=await sbClient().from(recTable(key)).select("id,data");
   if(res.error)throw res.error;
   return (res.data||[]).map(function(r){return r.data;});
 }
@@ -3988,64 +3955,6 @@ function mergeRecords(key,remote,local,prev){
    nothing changed — otherwise the every-45s poll visibly "refreshed" the screen
    (fade-in replay + scroll reset) even though the data was identical. */
 var _recordsChanged=false;
-function recTs(r){return String((r&&(r.updatedAt||r.savedAt||r.createdAt))||"");}
-/* union of several lists by record id; the copy with the newest clock wins,
-   later lists win ties (callers pass the most trusted list last) */
-function unionNewest(key){
-  var by={},order=[];
-  for(var i=1;i<arguments.length;i++){(arguments[i]||[]).forEach(function(r){var id=recId(key,r);if(!id)return;if(!by[id]){by[id]=r;order.push(id);}else if(recTs(r)>=recTs(by[id]))by[id]=r;});}
-  return order.map(function(id){return by[id];});
-}
-var _seedKeys=[];
-async function seedTablesFromBlob(fetched){
-  var cl=sbClient();if(!cl)return false;_seedKeys=[];
-  var counts=null;try{counts=JSON.parse(localStorage.getItem("ieo_blob_counts")||"null");}catch(e){}
-  var short=[];
-  PER_RECORD_KEYS.forEach(function(k){
-    var have=(fetched[k]||[]).length,want=counts?(counts[k]||0):null;
-    if(want==null)short.push(k); /* never compared: look once */
-    else if(want>=3&&have<want*0.8)short.push(k);
-  });
-  if(!short.length)return false;
-  var blob=_lastCloudData;
-  if(!blob){try{var res=await cl.from("workspaces").select("data").eq("id",(sbConfig().ws||"default")).maybeSingle();blob=res&&res.data&&res.data.data||null;if(blob){_lastCloudData=blob;try{localStorage.setItem("ieo_blob_counts",JSON.stringify(blobCounts(blob)));}catch(e){}}}catch(e){blob=null;}}
-  if(!blob)return false;
-  var seeded=0,detail=[];
-  PER_RECORD_KEYS.forEach(function(k){
-    var remote=fetched[k]||[],fromBlob=Array.isArray(blob[k])?blob[k]:[];
-    if(!fromBlob.length)return;
-    var have={};remote.forEach(function(r){have[recId(k,r)]=1;});
-    var missing=fromBlob.filter(function(r){return !have[recId(k,r)];}).length;
-    if(missing<Math.max(3,Math.ceil(fromBlob.length*0.2))&&remote.length>=fromBlob.length*0.8)return;
-    var entry=recStoreEntry(k);if(!entry)return;
-    var merged=unionNewest(k,remote,fromBlob,entry.get()||[]);
-    fetched[k]=merged;seeded+=missing;detail.push(k+" +"+missing);
-    _seedKeys.push(k);
-  });
-  if(!seeded)return false;
-  try{localStorage.setItem("ieo_record_pending","1");}catch(e){}_localDirty=true;
-  audit("sync","re-seeded","the tables were short of the cloud copy — merged back: "+detail.join(", "));
-  setTimeout(function(){if(typeof pushAllRecords==="function")pushAllRecords();},800);
-  return seeded;
-}
-/* Settings → Cloud → Recover: fetch the cloud copy and merge it into the tables on demand. */
-async function recoverFromCloud(){
-  var cl=sbClient();if(!cl){alert("Sign in first.");return;}
-  if(!confirm("Merge the cloud copy of your data back into this device and the per-record tables?\n\nNothing is deleted: for every record the newest copy wins, and records only the cloud copy still has are brought back."))return;
-  try{
-    stashLocalData("before recover");
-    var res=await cl.from("workspaces").select("data").eq("id",(sbConfig().ws||"default")).maybeSingle();if(res.error)throw res.error;
-    var blob=res.data&&res.data.data;if(!blob){alert("No cloud copy found for this company.");return;}
-    _lastCloudData=blob;try{localStorage.removeItem("ieo_blob_counts");}catch(e){}
-    var fetched={};var lists=await Promise.all(_recordKeys.map(fetchRecordsForKey));_recordKeys.forEach(function(k,i){fetched[k]=lists[i];});
-    var n=0;PER_RECORD_KEYS.forEach(function(k){var entry=recStoreEntry(k);if(!entry)return;var fromBlob=Array.isArray(blob[k])?blob[k]:[];var merged=unionNewest(k,fetched[k]||[],fromBlob,entry.get()||[]);n+=Math.max(0,merged.length-(entry.get()||[]).length);entry.set(merged);_lastRecordSnapshot[k]={};});
-    try{localStorage.setItem("ieo_record_pending","1");}catch(e){}_localDirty=true;
-    persistData();await pushAllRecords();
-    try{localStorage.setItem("ieo_blob_counts",JSON.stringify(blobCounts(blob)));}catch(e){}
-    audit("sync","recovered",n+" record(s) brought back from the cloud copy");
-    alert("Done — "+n+" record(s) brought back. Reloading…");location.reload();
-  }catch(e){alert("Recovery failed: "+(e.message||e));}
-}
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
   try{
@@ -4056,13 +3965,8 @@ async function pullAllRecords(){
     var lists=await Promise.all(_recordKeys.map(fetchRecordsForKey));
     _ltMark("tables",_tt,lists);
     _recordKeys.forEach(function(k,i){fetched[k]=lists[i];});
-    /* GUARD: the tables must never shrink the dataset. If they hold clearly less
-       than the cloud blob (a stale mirror unlocked by a migration, a half-seeded
-       table), the blob's records are merged in — newest copy of each record wins,
-       nothing is dropped — and the tables are re-seeded from the result. */
-    var seeded=await seedTablesFromBlob(fetched);
-    var changed=!!seeded;
-    var keptLocal=!!seeded;
+    var changed=false;
+    var keptLocal=false;
     _recordKeys.forEach(function(key){
       var entry=recStoreEntry(key);if(!entry)return;
       var items=fetched[key];
@@ -4076,8 +3980,6 @@ async function pullAllRecords(){
          differs from it and goes up on the next push */
       _lastRecordSnapshot[key]=snap;
     });
-    /* re-seeded collections: an empty snapshot makes the next push send every record up */
-    (_seedKeys||[]).forEach(function(k){_lastRecordSnapshot[k]={};});_seedKeys=[];
     _recordsChanged=changed;
     try{localStorage.setItem("ieo_per_record","1");}catch(e){}
     if(keptLocal){_localDirty=true;try{localStorage.setItem("ieo_record_pending","1");}catch(e){}if(typeof scheduleRecordPush==="function")setTimeout(scheduleRecordPush,50);}
@@ -5587,7 +5489,7 @@ function renderPayments(){
   var el=document.getElementById("payPanel");if(!el)return;
   if(typeof a2Bounds!=="function"){el.innerHTML="";return;}
   var bnd=a2Bounds();
-  var T=(tours||[]).filter(function(t){return t.start&&a2In(t.start,bnd);}); /* archived tours count: archiving only tidies the board */
+  var T=(tours||[]).filter(function(t){return !t.archived&&t.start&&a2In(t.start,bnd);});
   var _pf=payFrom,_pt=payTo;payFrom=bnd.from||"";payTo=bnd.to||"";var s=paymentStats();payFrom=_pf;payTo=_pt;
   var exp=T.reduce(function(a,t){return a+(autoTourProfit(t).exp||0);},0),profit=s.val-exp;
   var pRec=a2Pct(s.dep,s.val),pPend=Math.max(0,100-pRec),pExp=s.val?Math.min(Math.round(exp/s.val*100),999):0,pMar=s.val?Math.round(profit/s.val*100):null;
@@ -5991,7 +5893,7 @@ function autoTourProfit(t){
 /* ---- OCCUPANCY / SEASON DATA: seats offered vs booked, by start month ------ */
 function seasonMonthData(filterFn){
   var m=[];for(var i=0;i<12;i++)m.push({tours:0,cap:0,booked:0});
-  (tours||[]).filter(function(t){return t.start;}).filter(filterFn).forEach(function(t){
+  (tours||[]).filter(function(t){return !t.archived&&t.start;}).filter(filterFn).forEach(function(t){
     var mi=parseInt(t.start.slice(5,7),10)-1;if(mi<0||mi>11)return;
     m[mi].tours++;m[mi].cap+=(parseInt(t.cap,10)||0);m[mi].booked+=(typeof booked==="function"?booked(t.id):0);
   });
@@ -6171,7 +6073,7 @@ function renderAnalytics(){
 function renderAnalyticsInner(){
   var el=document.getElementById("anaBody");if(!el)return;
   var b=a2Bounds(),MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  var T=(tours||[]).filter(function(t){return t.start&&a2In(t.start,b);}); /* archived tours count here too */
+  var T=(tours||[]).filter(function(t){return !t.archived&&t.start&&a2In(t.start,b);});
   var isDark=document.documentElement.classList.contains("dark");
   var GOOD="#0f9a4f",BAD="#ea4d4d",WARN="#b45309",NEUT=isDark?"#3b3d47":"#dcdee4";
   var pct=function(v){return v==null?"—":v+"%";};
@@ -6315,7 +6217,7 @@ function renderAnalyticsInner(){
     if(TW.year&&d.slice(0,4)!==String(TW.year))return false;
     if(TW.month&&d.slice(5,7)!==String(TW.month).padStart(2,"0"))return false;
     return true;};
-  var TWALL=(tours||[]).filter(function(t){return twinIn(t);});
+  var TWALL=(tours||[]).filter(function(t){return !t.archived&&twinIn(t);});
   var typeStats=function(list){
     var revAll=0,rev=0,exp=0,guests=0,persons={},bookN=0,rows=[],waitDone=0,waitOpen=0,done=0;
     list.forEach(function(t){
@@ -7095,7 +6997,7 @@ function viewInvoices(){
     "<div class='card card-pad' style='margin-bottom:16px'>"+
       "<div class='eyebrow'>New invoice</div><div class='h-sec' style='margin-bottom:4px'>Generate an invoice</div>"+
       "<div class='bl-sub'>Pick the tour, pick the guest, then press Generate — the amounts are filled in on the invoice itself. Next number: <b class='mono'>"+peekInvoiceNo()+"</b></div>"+
-      "<div class='gq-step first gq-fold' onclick='gqFold(this)'><span>1</span>Tour<i class='gq-chev'></i></div>"+
+      "<div class='gq-step first'><span>1</span>Tour</div>"+
       "<div class='cost-grid'>"+
         "<div class='field full'><label>Tour ID &amp; name"+hint("(from your Tours list — fills the title, dates, group size, client type and guest)")+"</label>"+tourSearchBox("invFromTour")+"<select class='input' id='invFromTour' onchange='invPickTour(this.value)'>"+docTourListOptions("")+"</select></div>"+
         "<div class='field'><label>Invoice for</label><div class='tourist-toggle'>"+
@@ -7112,14 +7014,14 @@ function viewInvoices(){
         "<div class='field'><label>"+(invMode==="session"?"Session start date":"Tour start date")+"</label><input class='input' type='date' id='inv_start' onchange='invDueAuto()'></div>"+
         "<div class='field'><label>"+(invMode==="session"?"Session end date":"Tour end date")+"</label><input class='input' type='date' id='inv_end'></div>"+
       "</div>"+
-      "<div class='gq-step gq-fold' onclick='gqFold(this)'><span>2</span>Guest<i class='gq-chev'></i></div>"+
+      "<div class='gq-step'><span>2</span>Guest</div>"+
       "<div class='cost-grid'>"+
         "<div class='field full'><label>Guest"+hint("(customer database — fills the name and address)")+"</label><select class='input' id='inv_guest' onchange='invPickGuest(this.value)'>"+docGuestOptions("")+"</select></div>"+
         "<div class='field'><label>Invoice to"+hint("(guest / company, as printed)")+"</label><input class='input' id='inv_name' placeholder='Guest name'></div>"+
         "<div class='field'><label>Client GST No."+hint("(optional — another state switches to IGST)")+"</label><input class='input mono' id='inv_gst' placeholder='29XXXXXXXXXXXZ5' onchange='invGstNoChanged()'></div>"+
         "<div class='field full'><label>Address</label><input class='input' id='inv_addr' placeholder='Billing address'></div>"+
       "</div>"+
-      "<div class='gq-step gq-fold' onclick='gqFold(this)'><span>3</span>Tax &amp; payment details<i class='gq-chev'></i></div>"+
+      "<div class='gq-step'><span>3</span>Tax &amp; payment details</div>"+
       "<div class='cost-grid'>"+
         "<div class='field'><label>GST on this invoice</label><select class='input' id='inv_gstmode' onchange='invGstFieldsPaint()'><option value='intra'>CGST + "+utgstLabel()+" (supply within "+(gstStateName(payCfg.stateCode||"35")||"the state")+")</option><option value='inter'>IGST (client registered in another state)</option><option value='none'>No GST</option></select></div>"+
         "<div class='field' id='invGstIntra'><label>CGST % and "+utgstLabel()+" %</label><div style='display:flex;gap:8px'><input class='input mono' type='number' min='0' step='0.01' id='inv_cgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'><input class='input mono' type='number' min='0' step='0.01' id='inv_sgst' value='"+(((parseFloat(payCfg.gstRate)||0)>0)?Math.round((parseFloat(payCfg.gstRate)||0)*50)/100:9)+"' placeholder='9'></div></div>"+
@@ -7239,7 +7141,7 @@ function utgstLabel(){return UTGST_CODES[(payCfg.stateCode||"35").slice(0,2)]?"U
 function invGst(inv,taxable){
   invGstCfg(inv);
   if(inv.gstMode==="none")return null;
-  var r2=function(x){return Math.round(x);}; /* every figure on an invoice is a whole rupee */
+  var r2=function(x){return Math.round(x*100)/100;};
   if(inv.gstMode==="inter"){var ip=parseFloat(inv.igstPct)||0;if(ip<=0)return null;var ig=r2(taxable*ip/100);return {mode:"inter",rate:ip,igstPct:ip,cgstPct:0,sgstPct:0,igst:ig,cgst:0,sgst:0,tax:ig,grand:r2(taxable+ig),ut:utgstLabel(),inter:true};}
   var cp=parseFloat(inv.cgstPct)||0,sp=parseFloat(inv.sgstPct)||0;if(cp+sp<=0)return null;
   var cg=r2(taxable*cp/100),sg=r2(taxable*sp/100);
@@ -7276,13 +7178,13 @@ function invLineRate(l){
 function invFeeInfo(inv){
   var pct=(inv.feePct!=null&&inv.feePctLocked)?inv.feePct:platformFeePct(inv.clientType);
   var base=invTotal();
-  var fee=Math.round(base*pct/100);base=Math.round(base);
+  var fee=Math.round(base*pct/100);
   var L=inv.lines||[],carrier=-1;
   if(invLinesEntered()){
     for(var i=0;i<L.length;i++){if(/guide/i.test(L[i].label||"")&&!invLineBlank(L[i])){carrier=i;break;}}
     if(carrier<0){for(var j=L.length-1;j>=0;j--){if(!invLineBlank(L[j])){carrier=j;break;}}}
   }
-  return {pct:pct,fee:fee,base:base,taxable:Math.round(base+fee),carrier:carrier};
+  return {pct:pct,fee:fee,base:base,taxable:Math.round((base+fee)*100)/100,carrier:carrier};
 }
 /* Total of the line items, or null when every amount is still blank. */
 function invLinesEntered(){return (_curInvoice&&_curInvoice.lines||[]).some(function(l){return l.amount!==""&&l.amount!=null&&!isNaN(parseFloat(l.amount));});}
@@ -7344,19 +7246,13 @@ function quotePrefix(){
    plus one — so renaming/deleting documents keeps the sequence honest (rename
    Q-3 → Q-2 and the next generate offers Q-3 again, not Q-4). Falls back to
    the legacy counter when the folder is empty. */
-function maxDocNum(list,field,re,yr){
-  var mx=0;(list||[]).forEach(function(r){var v=String(r&&r[field]||"");if(yr&&v.indexOf("-"+yr+"-")<0)return;var m=v.match(re);if(m){var n=parseInt(m[1],10);if(n>mx)mx=n;}});
+function maxDocNum(list,field,re){
+  var mx=0;(list||[]).forEach(function(r){var m=String(r&&r[field]||"").match(re);if(m){var n=parseInt(m[1],10);if(n>mx)mx=n;}});
   return mx;
 }
-/* Financial year (April–March): the year printed in a document number is the
-   year the financial year started in, and the series restarts every 1 April. */
-function fyStartYear(d){d=d||new Date();return d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;}
 function nextQuoteNum(){
-  var yr=fyStartYear();
-  var mx=maxDocNum(quotationLog,"qid",/Q-?(\d+)\s*$/i,yr);
-  if(mx>0)return mx+1;
-  /* nothing yet in this financial year: a fresh series — the legacy counter only applies to the first year */
-  return (quotationLog||[]).some(function(r){return /-\d{4}-/.test(String(r.qid||""));})?1:((parseInt(quoteSeq,10)||0)+1);
+  var mx=maxDocNum(quotationLog,"qid",/Q-?(\d+)\s*$/i);
+  return mx>0?mx+1:((parseInt(quoteSeq,10)||0)+1);
 }
 /* Every saved number in the current spelling: <PREFIX>-<year>-Q<nn> for
    quotations, <PREFIX>-<year>-IN<nn> for invoices. Older documents were saved
@@ -7492,13 +7388,13 @@ function docRecalcInvoice(root,prev,live){
   if(subRow&&focus&&focus===subRow.lastElementChild){var typed=docNum(focus);if(typed!=null){total=typed;entered=false;}}
   if(total==null)total=0;
   var feePct=0;var fmm=feeRow&&docCellText(feeRow.firstElementChild).match(/([\d.]+)\s*%/);if(fmm)feePct=parseFloat(fmm[1])||0;
-  var fee=feeRow?Math.round(total*feePct/100):0;
-  var taxable=Math.round(total+fee);
+  var fee=feeRow?Math.round(total*feePct)/100:0;
+  var taxable=Math.round((total+fee)*100)/100;
   var pctOf=function(row){var m=row&&docCellText(row.firstElementChild).match(/([\d.]+)\s*%/);return m?(parseFloat(m[1])||0):0;};
   var igP=pctOf(igRow),cgP=pctOf(cgRow),sgP=pctOf(sgRow);
   var rate=igRow?igP:(cgP+sgP);
-  var cgA=Math.round(taxable*cgP/100),sgA=Math.round(taxable*sgP/100);
-  var tax=igRow?Math.round(taxable*igP/100):(cgA+sgA);
+  var cgA=Math.round(taxable*cgP)/100,sgA=Math.round(taxable*sgP)/100;
+  var tax=igRow?Math.round(taxable*igP)/100:Math.round((cgA+sgA)*100)/100;
   var grand=Math.round(taxable+tax);
   var dep=depRow?docNum(depRow.lastElementChild):null;
   var pending=depRow?Math.max(0,grand-(dep||0)):null;
@@ -7574,13 +7470,7 @@ function docSyncFigures(){
    formatted), and the editing buttons (delete-row crosses, "+ Add line item")
    are removed. Applied on save, on reopening a saved invoice and at boot, so a
    document saved while in edit mode never prints with form controls. */
-/* The UPI QR image is kept once in Billing; a saved document stores the marker
-   "ieo:qr" in its place and gets the current image back when it is opened. */
-function docDeflateQr(html){var q=String((payCfg&&payCfg.upiQr)||"");return (q.length>200&&html)?String(html).split(q).join("ieo:qr"):html;}
-function docInflateQr(html){var q=String((payCfg&&payCfg.upiQr)||"");return html?String(html).split("ieo:qr").join(q):html;}
-function deflateStoredDocs(){var n=0;[invoiceLog,quotationLog].forEach(function(L){(L||[]).forEach(function(r){if(r&&r.html&&String(r.html).indexOf("data:image")>-1){var h=docDeflateQr(r.html);if(h!==r.html){r.html=h;n++;}}});});if(n){audit("documents","compacted",n+" saved document(s) now reference the QR image instead of carrying a copy");if(typeof persistData==="function")persistData();}return n;}
 function docFinalizeHtml(html){
-  html=docInflateQr(html);
   if(!html||!/<(input|button)/i.test(html))return html;
   var box=document.createElement("div");box.innerHTML=html;
   Array.prototype.forEach.call(box.querySelectorAll("input"),function(inp){
@@ -7631,7 +7521,7 @@ function migrateDocNumbers(){
   return changed;
 }
 function peekQuoteNo(){
-  var yr=fyStartYear();
+  var yr=(new Date()).getFullYear();
   return quotePrefix()+"-"+yr+"-Q"+pad2(nextQuoteNum()); /* IEBT-2026-Q14 */
 }
 /* Public-facing company email for letterheads / documents. The brand's stored
@@ -9282,7 +9172,7 @@ function saveCurrentQuote(){
   try{docSyncFigures();}catch(e){}
   var body=document.getElementById("quotationBody");
   var _cn=docClientFromHtml(body?body.innerHTML:"");if(_cn){_curQuote.client=_curQuote.client||{};_curQuote.client.name=_cn;}
-  var docHtml=docDeflateQr(body?body.innerHTML:"");
+  var docHtml=body?body.innerHTML:"";
   var editedNo=docNoFrom(docHtml,"q");
   if(editedNo)_curQuote.qid=editedNo;
   setDocHeaderNo(editedNo);
@@ -9430,12 +9320,10 @@ function invoicePrefix(){var p=quotePrefix();return p;}
 /* Next invoice number follows the INVOICE FOLDER (highest INV-n saved + 1),
    so renames/deletes keep the sequence honest; legacy counter as fallback. */
 function nextInvoiceNum(){
-  var yr=fyStartYear();
-  var mx=maxDocNum(invoiceLog,"invid",/(?:INV-?|IN)(\d+)\s*$/i,yr);
-  if(mx>0)return mx+1;
-  return (invoiceLog||[]).some(function(r){return /-\d{4}-/.test(String(r.invid||""));})?1:((parseInt(invoiceSeq,10)||0)+1);
+  var mx=maxDocNum(invoiceLog,"invid",/(?:INV-?|IN)(\d+)\s*$/i);
+  return mx>0?mx+1:((parseInt(invoiceSeq,10)||0)+1);
 }
-function peekInvoiceNo(){var yr=fyStartYear();return invoicePrefix()+"-"+yr+"-IN"+pad2(nextInvoiceNum());} /* IEBT-2026-IN02 — 2026 = FY 2026-27 */
+function peekInvoiceNo(){var yr=(new Date()).getFullYear();return invoicePrefix()+"-"+yr+"-IN"+pad2(nextInvoiceNum());} /* IEBT-2026-IN02 */
 function invoiceMetaRow(vid,today,client,startD,endD,tourCode,clientType,dueTxt){
   client=client||{};
   var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
@@ -9637,15 +9525,6 @@ function invDraftRefresh(resetLines){
   if(prev&&prev!==_invDraft&&prev===_invModalInv)_curInvoice=prev;
 }
 function invDraftTouch(){if(_invDraft)_invDraft._touched=true;}
-/* A step heading folds the block under it (click again to open); the summary
-   of what was chosen shows in the heading while folded. */
-function gqFold(h){
-  var box=h.nextElementSibling;if(!box)return;
-  var folded=h.classList.toggle("folded");box.style.display=folded?"none":"";
-  var sum=h.querySelector(".gq-sum");if(!sum){sum=document.createElement("span");sum.className="gq-sum";h.appendChild(sum);}
-  if(folded){var vals=[];box.querySelectorAll("input:not([type=checkbox]),select").forEach(function(el){var v=el.tagName==="SELECT"?(el.options[el.selectedIndex]||{}).text:el.value;if(v&&String(v).trim()&&!/^Search|^Choose/.test(v))vals.push(String(v).trim().slice(0,28));});sum.textContent=vals.slice(0,3).join(" · ");}
-  else sum.textContent="";
-}
 /* which invoice the shared row handlers work on: the form's draft or the open document */
 (function(){
   document.addEventListener("pointerdown",function(e){
@@ -9825,8 +9704,8 @@ function invLinkedBooking(inv){
   var list=(bookings||[]).filter(function(b){return b&&b.status!=="Cancelled";});
   var t=inv.tourRef?(tours||[]).find(function(x){return x.id===inv.tourRef;}):null;
   var onTour=t?list.filter(function(b){return b.tour===t.id;}):[];
-  /* same guest only — never the tour's point of contact, who is another person */
   return onTour.find(function(b){return String(b.guest||"").toLowerCase().trim()===name;})||
+    (t&&t.pocId?onTour.find(function(b){return b.id===t.pocId;}):null)||
     (inv.fromQuote?list.find(function(b){return b.fromQuote===inv.fromQuote;}):null)||
     list.find(function(b){return name&&String(b.guest||"").toLowerCase().trim()===name;})||null;
 }
@@ -9875,7 +9754,7 @@ function invLineSac(i,v){if(_curInvoice&&_curInvoice.lines[i])_curInvoice.lines[
 /* Tax summary per SAC code (printed under the totals when GST applies). */
 function invTaxSummaryHTML(inv,F,gst){
   if(!gst)return "";
-  var r2=function(x){return Math.round(x);};
+  var r2=function(x){return Math.round(x*100)/100;};
   var by={},order=[];
   (inv.lines||[]).forEach(function(l,i){if(invLineBlank(l))return;var code=l.sac||sacDefaultFor(l.label);var a=parseFloat(l.amount)||0;if(i===F.carrier)a=r2(a+F.fee);if(!by[code]){by[code]=0;order.push(code);}by[code]=r2(by[code]+a);});
   if(!order.length){order.push(payCfg.hsn||"998555");by[order[0]]=F.taxable;}
@@ -9995,7 +9874,7 @@ function renderInvoiceDoc(){
     var shownRate=(shown===""||rt==="")?"":Math.round(shown/q*100)/100;
     var subs=(l.sub||[]).filter(Boolean).map(function(x){return "<div class='ln-sub' style='font-size:11.5px;color:#5a6b62;margin-top:2px;white-space:nowrap'>"+esc0(x)+"</div>";}).join("");
     return "<tr style='border-bottom:1px solid #eef4f0'><td style='padding:9px 6px 9px 12px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
-      "<td style='padding:9px 12px'>"+esc0(l.label||"")+subs+(sacName(sac)?"<div class='ln-sub' style='font-size:11px;color:#8a978f;margin-top:2px'><span class='ln-code'>"+esc0(sac)+" · </span>"+esc0(sacName(sac))+"</div>":"")+"</td>"+
+      "<td style='padding:9px 12px'>"+esc0(l.label||"")+subs+(sacName(sac)?"<div class='ln-sub' style='font-size:11px;color:#8a978f;margin-top:2px'>"+esc0(sacName(sac))+"</div>":"")+"</td>"+
       "<td style='padding:9px 12px;white-space:nowrap;font-family:monospace;font-size:12px'>"+esc0(sac)+"</td>"+
       num(amt===""?"":String(q))+num(shownRate===""?"":fmt(shownRate))+num(shown===""?"":fmt(shown))+"</tr>";
   }).join("");
@@ -10040,7 +9919,7 @@ function renderInvoiceDoc(){
       "</tfoot>"+
     "</table>"+
     (edit?"<button type='button' onclick='invAddLine()' style='margin-bottom:12px;padding:8px 14px;border:1px dashed #1f8f5f;border-radius:10px;background:#f3f9f5;color:#15563c;font-weight:700;font-size:12.5px;cursor:pointer'>+ Add line item</button>":"");
-  var _css="<style>.inv-host .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}.inv-host .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}.inv-host .itbl td.num,.inv-host .itbl th.num{width:1%;white-space:nowrap}.ln-code{display:none}@media(max-width:600px){.inv-host .itbl td,.inv-host .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}#quotationBody .itbl td:nth-child(3),#quotationBody .itbl th:nth-child(3){display:none}#quotationBody .ln-code{display:inline}#quotationBody .itbl .ln-sub{white-space:normal !important}}</style>";
+  var _css="<style>.inv-host .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}.inv-host .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}.inv-host .itbl td.num,.inv-host .itbl th.num{width:1%;white-space:nowrap}@media(max-width:600px){.inv-host .itbl td,.inv-host .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}}</style>";
   if(onForm){var fl=document.getElementById("invFormLines");if(fl)fl.innerHTML=_css+"<div style='min-width:640px'>"+_tbl+"</div>";return;}
   _invBodyHTML=
     _css+
@@ -10144,7 +10023,7 @@ function saveCurrentInvoice(){
   var body=document.getElementById("quotationBody");
   var _cn=docClientFromHtml(body?body.innerHTML:"");if(_cn){_curInvoice.client=_curInvoice.client||{};_curInvoice.client.name=_cn;}
   var _link=invEnsureTourBooking(_curInvoice);
-  var docHtml=docDeflateQr(docFinalizeHtml(body?body.innerHTML:""));
+  var docHtml=docFinalizeHtml(body?body.innerHTML:"");
   var editedNo=docNoFrom(docHtml,"inv");
   if(editedNo)_curInvoice.invid=editedNo;
   setDocHeaderNo(editedNo);
@@ -12867,12 +12746,10 @@ function viewSettings(){
   "</div>")+
   "<div class='card card-pad' style='margin-top:16px'>"+
     "<div class='eyebrow'>Cloud</div><div class='h-sec' style='margin-bottom:6px'>Per-record database <span class='pill "+(_perRecordActive?"completed":"plain")+"' style='margin-left:6px'>"+(_perRecordActive?"Active":"Not set up yet")+"</span></div>"+
-    "<p style='font-size:13px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Every tour, booking, customer, vehicle, driver, guide, operation, reservation, quotation and trip log gets its <b>own row in its own table</b>, instead of one shared file being overwritten wholesale. A sync can only ever touch the specific record that changed — never wipe your whole dataset, and two devices merge instead of overwriting each other. Run <b>supabase/saas/per-record-sync.sql</b> once in the Supabase SQL editor (see docs/HARDENING.md); the app detects the tables automatically on its next load — no further setup.</p>"+
+    "<p style='font-size:13px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Every tour, booking, customer, vehicle, driver, guide, operation, reservation, quotation and trip log gets its <b>own row in its own table</b>, instead of one shared file being overwritten wholesale. A sync can only ever touch the specific record that changed — never wipe your whole dataset. Run the SQL below <b>once</b> in the Supabase SQL editor; the app detects the tables automatically on its next load — no further setup.</p>"+
     "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px'>"+
       "<button class='btn btn-sea btn-sm' onclick='pushAllRecords();alert(\"Pushed every record to its own table.\")'>Push all records ↑</button>"+
       "<button class='btn btn-ghost btn-sm' onclick='pullAllRecords().then(function(ok){_perRecordActive=ok;if(ok){boot(true);alert(\"Pulled — per-record sync is active.\");}else{alert(\"Tables not found yet — run the SQL below in Supabase first.\");}})'>Pull all records ↓</button>"+
-      "<button class='btn btn-ghost btn-sm' onclick='recoverFromCloud()' title='Merges the cloud copy of your data back into the tables — nothing is deleted'>Recover from cloud copy</button>"+
-      "<button class='btn btn-sm "+(syncPaused()?"btn-primary":"btn-ghost")+"' onclick='setSyncPaused(!syncPaused())' title='While paused, nothing is sent to the cloud from this device'>"+(syncPaused()?"Resume sync":"Pause sync")+"</button>"+
     "</div>"+
     "<details><summary style='cursor:pointer;font-size:13px;color:var(--sea);font-weight:600'>Why is there no setup SQL here?</summary>"+
       "<p style='font-size:12px;color:var(--ink-soft);margin-top:8px'>On the shared SaaS backend the per-record tables are locked down (no direct browser access) because they aren't separated per company — the console uses the workspace-scoped sync above instead, which is fully isolated. The old permissive setup SQL was removed from here so it can't accidentally be run on the shared project.</p>"+
@@ -12886,9 +12763,6 @@ function viewSettings(){
       "<button class='btn btn-ghost btn-sm' onclick=\"document.getElementById('bk_file').click()\">Restore from file…</button>"+
       "<input type='file' id='bk_file' accept='.json,application/json' style='display:none' onchange='restoreBackupFile(this)'>"+
     "</div>"+
-    "<div style='margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)'><div style='font-weight:700;font-size:13px;margin-bottom:4px'>Cloud snapshots <span style='font-weight:400;color:var(--ink-soft)'>(taken every night on the server, kept 45 days — setup: supabase/saas/snapshots.sql)</span></div>"+
-      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px'><button class='btn btn-ghost btn-sm' onclick='loadSnapshots()'>Show snapshots</button><button class='btn btn-ghost btn-sm' onclick='takeSnapshot()'>Take a snapshot now</button></div>"+
-      "<div id='snapList' style='font-size:12.5px'></div></div>"+
   "</div>"+
   "<div class='card card-pad' style='margin-top:16px'>"+
     "<div class='eyebrow'>Safety</div><div class='h-sec' style='margin-bottom:6px'>Activity log <span style='font-weight:400;font-size:12px;color:var(--ink-soft)'>(last "+Math.min((auditLog||[]).length,60)+" of "+(auditLog||[]).length+")</span></div>"+
@@ -13066,33 +12940,6 @@ function downloadBackup(){
   a.download="island-explorer-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
   audit("backup","downloaded","full workspace snapshot");
-}
-/* Cloud snapshots (supabase/saas/snapshots.sql): list, take, restore. */
-async function loadSnapshots(){
-  var box=document.getElementById("snapList");if(!box)return;var cl=sbClient();
-  if(!cl){box.innerHTML="<span style='color:var(--ink-soft)'>Sign in to see the cloud snapshots.</span>";return;}
-  box.innerHTML="<span style='color:var(--ink-soft)'>Loading…</span>";
-  try{var r=await cl.rpc("list_snapshots");if(r.error)throw r.error;var list=Array.isArray(r.data)?r.data:[];
-    if(!list.length){box.innerHTML="<span style='color:var(--ink-soft)'>No snapshots yet. Run supabase/saas/snapshots.sql (and enable pg_cron) — the first one is taken tonight, or press Take a snapshot now.</span>";return;}
-    box.innerHTML=list.slice(0,60).map(function(sn){var d=new Date(sn.taken_at);return "<div style='display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-soft)'><span class='mono' style='white-space:nowrap'>"+d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"</span><span style='flex:1;color:var(--ink-soft)'>"+String(sn.note||"").replace(/</g,"&lt;")+" · "+Math.round((+sn.bytes||0)/1024)+" KB</span><button class='btn btn-ghost btn-sm' style='flex:none;min-width:0' onclick=\"restoreSnapshot('"+sn.id+"','"+d.toLocaleString("en-GB")+"')\">Restore</button></div>";}).join("");
-  }catch(e){box.innerHTML="<span style='color:var(--coral)'>Snapshots are not set up yet — run supabase/saas/snapshots.sql in the Supabase SQL editor.</span>";}
-}
-async function takeSnapshot(){
-  var cl=sbClient();if(!cl){alert("Sign in first.");return;}
-  try{if(typeof cloudPush==="function")await cloudPush(true);var r=await cl.rpc("take_snapshot",{p_note:"manual"});if(r.error)throw r.error;audit("backup","snapshot","manual cloud snapshot");alert("Snapshot taken ✓");loadSnapshots();}
-  catch(e){alert("Could not take a snapshot — run supabase/saas/snapshots.sql first.");}
-}
-async function restoreSnapshot(id,when){
-  var cl=sbClient();if(!cl)return;
-  if(!confirm("Restore the snapshot of "+when+"?\n\nThis REPLACES the current data of your company with that copy (a snapshot of the current state is taken first, so you can go back)."))return;
-  try{await cl.rpc("take_snapshot",{p_note:"before restore"});
-    var r=await cl.rpc("get_snapshot",{p_id:id});if(r.error)throw r.error;var d=r.data;if(!d||typeof d!=="object"){alert("That snapshot is empty.");return;}
-    if(typeof sbApply==="function")sbApply(d);else applyStore(d);
-    persistData();audit("backup","restored","cloud snapshot of "+when);
-    if(typeof cloudPush==="function")await cloudPush(true);
-    if(typeof pushAllRecords==="function")try{await pushAllRecords();}catch(e){}
-    alert("Restored the snapshot of "+when+". Reloading…");location.reload();
-  }catch(e){alert("Restore failed: "+(e.message||e));}
 }
 function restoreBackupFile(input){
   var f=input.files&&input.files[0];input.value="";if(!f)return;
@@ -14396,27 +14243,6 @@ function handlePasswordRecovery(cl){
     if(r.error){alert("Couldn't save the new password: "+r.error.message+"\n\nTry again from the reset email link.");return;}
     alert("Password updated ✓\n\nYou're signed in — use the new password from now on.");
   }).catch(function(){alert("Network error saving the password — try the reset email link again.");});
-}
-/* One-time code by email: no password typed on a shared or borrowed device.
-   The Supabase "Magic Link" email template must contain {{ .Token }}. */
-function authSendCode(){
-  var cl=authClient();if(!cl){lgMsg("err","Auth service unavailable.");return;}
-  var email=lgEl("lg_email").value.trim();
-  if(!email){lgMsg("err","Enter your email above first, then tap Email me a sign-in code.");return;}
-  cl.auth.signInWithOtp({email:email,options:{shouldCreateUser:false}}).then(function(res){
-    if(res.error){lgMsg("err",res.error.message);return;}
-    var w=lgEl("lg_codewrap");if(w)w.style.display="block";var c=lgEl("lg_code");if(c)c.focus();
-    lgMsg("ok","A 6-digit code has been emailed to "+email+". Type it below.");
-  }).catch(function(e){authNetErr(e);});
-}
-function authVerifyCode(){
-  var cl=authClient();if(!cl){lgMsg("err","Auth service unavailable.");return;}
-  var email=lgEl("lg_email").value.trim(),code=String((lgEl("lg_code")||{}).value||"").replace(/\D/g,"");
-  if(!email||code.length<6){lgMsg("err","Enter the 6-digit code from the email.");return;}
-  cl.auth.verifyOtp({email:email,token:code,type:"email"}).then(function(res){
-    if(res.error){lgMsg("err",res.error.message);return;}
-    lgClearMsg();applyUser(res.data.user);hideLogin();
-  }).catch(function(e){authNetErr(e);});
 }
 function authForgot(){
   var cl=authClient();if(!cl){lgMsg("err","Auth service unavailable.");return;}
