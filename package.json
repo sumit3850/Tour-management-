@@ -1,9 +1,16 @@
 {
   "name": "island-explorer-ops-console",
   "private": true,
-  "description": "Single-file operations console for Island Explorer Birding Tours. `npm test` runs the money-math regression tests against index.html.",
+  "description": "Single-file operations console for Island Explorer Birding Tours. `npm test` runs the money-math tests; `npm run test:e2e` drives the console's demo mode in headless Chromium.",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node --test --test-concurrency=2 tests/e2e/*.test.js",
+    "test:all": "npm test && npm run test:e2e"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
 }
