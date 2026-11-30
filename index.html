@@ -1919,7 +1919,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 365</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 366</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1928,7 +1928,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 365</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 366</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3761,6 +3761,8 @@ async function cloudInit(){
        per-record state. If the tables don't exist yet, this just fails harmlessly and
        everything keeps working exactly as it did before this layer existed. */
     _perRecordActive=await pullAllRecords();
+    /* repairs that need the real data (the boot-time run only saw the local copy) */
+    try{if(fixDocTourCapacity())_recordsChanged=true;}catch(e){}
     /* The tables are the precise source for the list collections: when they
        differ from the blob, repaint (sign-in hook) or refresh the open view. */
     if(_perRecordActive&&_recordsChanged){if(typeof window._onCloudLoaded==="function"){try{window._onCloudLoaded();}catch(e){}}else refreshUI();}
@@ -9542,7 +9544,7 @@ function fixDocTourCapacity(){
      EXPECTED on the tour, and the capacity returns to the party size. Once. */
   var n=0;
   (bookings||[]).slice().forEach(function(b){
-    if(!b||!/^From invoice/.test(String(b.notes||""))||(parseFloat(b.deposit)||0)>0||b.docRepaired)return;
+    if(!b||!/^From invoice/.test(String(b.notes||"")))return;
     var t=(tours||[]).find(function(x){return x.id===b.tour;});
     if(t){
       t.expectedPax=Math.max(parseInt(t.expectedPax,10)||0,parseInt(b.party,10)||1);
