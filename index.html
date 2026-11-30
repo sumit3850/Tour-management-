@@ -1942,7 +1942,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 369</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 370</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1951,7 +1951,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 369</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 370</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7958,6 +7958,9 @@ function viewCostSheet(){
       "<div class='cost-grid' style='margin-top:10px'>"+
         "<div class='field'><label>Tour name (editable — used on quotations)</label><input class='input' id='csTitle' placeholder='Tour name'></div>"+
         "<div class='field'><label>Migrate prebuilt rates → this tour</label><div style='display:flex;gap:8px'><select class='input' id='csCopyFrom' style='flex:1;min-width:0'></select><button class='btn btn-ghost' onclick='copyRatesFrom()' style='white-space:nowrap'>Copy rates</button></div></div>"+
+        "<div class='field full' style='background:var(--surface-2,#f6f7fb);border:1px solid var(--line);border-radius:12px;padding:12px 14px'><label>Other nights from this tour <span style='color:var(--ink-soft);font-weight:400'>(hotel, vehicle, guide and food scale with the nights; ship and entry stay the same — edit afterwards)</span></label>"+
+          "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'><span style='font-size:13px'>Make a</span><input class='input mono' id='csNightsN' type='number' min='1' max='30' value='3' style='width:76px'><span style='font-size:13px'>-night card from the tour selected above</span>"+
+          "<button class='btn btn-sea btn-sm' onclick='csMakeNights()' style='flex:none;min-width:0'>Create card</button><button class='btn btn-ghost btn-sm' onclick='csMakeNightsSet()' style='flex:none;min-width:0' title='Creates every card from 2 to 12 nights that does not exist yet'>Create the 2–12 night set</button></div></div>"+
       "</div>"+
       "<div id='csBody' style='overflow-x:auto;margin-top:14px'></div>"+
       "<div class='cs-botbtns' style='display:flex;gap:10px;margin-top:14px;flex-wrap:wrap'>"+
@@ -8305,6 +8308,47 @@ function deleteCustomTour(key){
 }
 /* One-click migration: copy a reference tour's complete rate table (Indian +
    Foreign, group sizes 1–10) into the tour currently open in the Cost Sheet. */
+/* ---- Rate cards for other nights, derived from the selected card ----
+   nights, rooms kept per group size; hotel, vehicle, guide and food scale
+   with nights ÷ base nights; ship and entry stay; totals recomputed. */
+function cardNights(key){var c=SHEET_DATA[key];if(!c)return 0;var r=(c.indian||c.foreign||{})["2"]||(c.indian||c.foreign||{})["1"]||{};var n=parseInt(r.nights,10);if(n>0)return n;var m=String(calcTourLabel(key)+" "+(c.title||"")).match(/(\d+)\s*N(?:ights?)?\b/i);return m?parseInt(m[1],10):0;}
+function cardBaseName(key){var c=SHEET_DATA[key]||{};var t=String(c.title||calcTourLabel(key)||"Tour");return t.replace(/\(?\s*\d+\s*N(?:ights?)?[^)]*\)?/ig,"").replace(/^\s*\d+N\s*·\s*/,"").replace(/\s{2,}/g," ").replace(/[\s·\-–]+$/,"").trim()||"Tour";}
+function cardForNights(baseKey,N){
+  var base=SHEET_DATA[baseKey];if(!base||!(N>0))return null;
+  var bn=cardNights(baseKey)||N,f=N/bn;
+  var scale=function(rows){var o={};Object.keys(rows||{}).forEach(function(p){var r=rows[p]||{};var row={rooms:r.rooms||Math.ceil((parseInt(p,10)||1)/2),nights:N,ship:Math.round(+r.ship||0),accommodation:Math.round((+r.accommodation||0)*f),vehicle:Math.round((+r.vehicle||0)*f),guide:Math.round((+r.guide||0)*f),entry:Math.round(+r.entry||0),food:Math.round((+r.food||0)*f)};row.total=row.ship+row.accommodation+row.vehicle+row.guide+row.entry+row.food;row.perPerson=Math.round(row.total/(parseInt(p,10)||1));o[p]=row;});return o;};
+  var name=cardBaseName(baseKey),short=String(calcTourLabel(baseKey)).replace(/^\s*\d+N\s*·\s*/,"");
+  var key=String(baseKey).replace(/_\d+N$/,"")+"_"+N+"N";
+  var existed=!!SHEET_DATA[key];
+  if(!existed)addRateCard(name+" ("+N+" Night"+(N===1?"":"s")+")",pad2(N)+"N · "+short,key);
+  SHEET_DATA[key].title=name+" ("+N+" Night"+(N===1?"":"s")+")";SHEET_DATA[key].label=pad2(N)+"N · "+short;
+  SHEET_DATA[key].indian=scale(base.indian);SHEET_DATA[key].foreign=scale(base.foreign);
+  _sheetRev++;
+  sheetChangeLog.unshift({ts:new Date().toISOString(),tour:key,tourName:SHEET_DATA[key].title,type:"Indian + Foreign",via:(existed?"rebuilt":"made")+" from "+String(calcTourLabel(baseKey)).replace(/[<>]/g,"")+" for "+N+" nights"});
+  if(sheetChangeLog.length>300)sheetChangeLog=sheetChangeLog.slice(0,300);
+  return {key:key,existed:existed};
+}
+function csMakeNights(){
+  var N=parseInt((document.getElementById("csNightsN")||{}).value,10);
+  if(!(N>0)){alert("Enter the number of nights.");return;}
+  if(!SHEET_DATA[csTour]){alert("Pick the tour to start from (the Tour dropdown above).");return;}
+  var bn=cardNights(csTour);if(bn===N){alert(calcTourLabel(csTour)+" is already a "+N+"-night card.");return;}
+  var key=String(csTour).replace(/_\d+N$/,"")+"_"+N+"N";
+  if(SHEET_DATA[key]&&!confirm(calcTourLabel(key)+" already exists. Rebuild it from "+calcTourLabel(csTour)+"?"))return;
+  var r=cardForNights(csTour,N);if(!r)return;
+  audit("costsheet","nights-card",calcTourLabel(csTour)+" → "+calcTourLabel(r.key));
+  persistData();rebuildTourSelects();csTour=r.key;renderCostSheet();
+  alert(calcTourLabel(r.key)+" "+(r.existed?"rebuilt":"created")+" ✓\n\nHotel, vehicle, guide and food were scaled from "+bn+" to "+N+" nights; ship and entry fees kept. Check the figures below and Save if you change any.");
+}
+function csMakeNightsSet(){
+  if(!SHEET_DATA[csTour]){alert("Pick the tour to start from (the Tour dropdown above).");return;}
+  var bn=cardNights(csTour),made=[],skipped=[];
+  if(!confirm("Create 2-, 3-, 4- … 12-night cards from "+calcTourLabel(csTour)+" ("+bn+" nights)?\n\nCards that already exist are left as they are."))return;
+  for(var N=2;N<=12;N++){if(N===bn){continue;}var key=String(csTour).replace(/_\d+N$/,"")+"_"+N+"N";if(SHEET_DATA[key]){skipped.push(N+"N");continue;}var r=cardForNights(csTour,N);if(r)made.push(calcTourLabel(r.key));}
+  audit("costsheet","nights-set",calcTourLabel(csTour)+" → "+made.length+" cards");
+  persistData();rebuildTourSelects();renderCostSheet();
+  alert((made.length?"Created:\n"+made.join("\n"):"Nothing new to create.")+(skipped.length?"\n\nAlready there: "+skipped.join(", "):"")+"\n\nEach card is in every tour dropdown now — open it in the Tour list above to fine-tune the figures.");
+}
 function copyRatesFrom(){
   var srcKey=(document.getElementById("csCopyFrom")||{}).value;
   if(!srcKey||!SHEET_DATA[srcKey]){alert("Pick a reference tour to copy rates from.");return;}
