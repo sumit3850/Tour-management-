@@ -1949,7 +1949,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 375</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 376</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1958,7 +1958,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 375</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 376</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -5511,7 +5511,7 @@ function renderPayments(){
   var el=document.getElementById("payPanel");if(!el)return;
   if(typeof a2Bounds!=="function"){el.innerHTML="";return;}
   var bnd=a2Bounds();
-  var T=(tours||[]).filter(function(t){return !t.archived&&t.start&&a2In(t.start,bnd);});
+  var T=(tours||[]).filter(function(t){return t.start&&a2In(t.start,bnd);}); /* archived tours count: archiving only tidies the board */
   var _pf=payFrom,_pt=payTo;payFrom=bnd.from||"";payTo=bnd.to||"";var s=paymentStats();payFrom=_pf;payTo=_pt;
   var exp=T.reduce(function(a,t){return a+(autoTourProfit(t).exp||0);},0),profit=s.val-exp;
   var pRec=a2Pct(s.dep,s.val),pPend=Math.max(0,100-pRec),pExp=s.val?Math.min(Math.round(exp/s.val*100),999):0,pMar=s.val?Math.round(profit/s.val*100):null;
@@ -5915,7 +5915,7 @@ function autoTourProfit(t){
 /* ---- OCCUPANCY / SEASON DATA: seats offered vs booked, by start month ------ */
 function seasonMonthData(filterFn){
   var m=[];for(var i=0;i<12;i++)m.push({tours:0,cap:0,booked:0});
-  (tours||[]).filter(function(t){return !t.archived&&t.start;}).filter(filterFn).forEach(function(t){
+  (tours||[]).filter(function(t){return t.start;}).filter(filterFn).forEach(function(t){
     var mi=parseInt(t.start.slice(5,7),10)-1;if(mi<0||mi>11)return;
     m[mi].tours++;m[mi].cap+=(parseInt(t.cap,10)||0);m[mi].booked+=(typeof booked==="function"?booked(t.id):0);
   });
@@ -6095,7 +6095,7 @@ function renderAnalytics(){
 function renderAnalyticsInner(){
   var el=document.getElementById("anaBody");if(!el)return;
   var b=a2Bounds(),MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  var T=(tours||[]).filter(function(t){return !t.archived&&t.start&&a2In(t.start,b);});
+  var T=(tours||[]).filter(function(t){return t.start&&a2In(t.start,b);}); /* archived tours count here too */
   var isDark=document.documentElement.classList.contains("dark");
   var GOOD="#0f9a4f",BAD="#ea4d4d",WARN="#b45309",NEUT=isDark?"#3b3d47":"#dcdee4";
   var pct=function(v){return v==null?"—":v+"%";};
@@ -6239,7 +6239,7 @@ function renderAnalyticsInner(){
     if(TW.year&&d.slice(0,4)!==String(TW.year))return false;
     if(TW.month&&d.slice(5,7)!==String(TW.month).padStart(2,"0"))return false;
     return true;};
-  var TWALL=(tours||[]).filter(function(t){return !t.archived&&twinIn(t);});
+  var TWALL=(tours||[]).filter(function(t){return twinIn(t);});
   var typeStats=function(list){
     var revAll=0,rev=0,exp=0,guests=0,persons={},bookN=0,rows=[],waitDone=0,waitOpen=0,done=0;
     list.forEach(function(t){
