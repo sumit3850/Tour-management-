@@ -50,6 +50,7 @@ textarea{min-height:84px;resize:vertical}
 .pax-grid input,.pax-grid select{width:100%}
 @media(max-width:520px){.row{grid-template-columns:1fr}.veh-row{grid-template-columns:1fr 1fr}.veh-row>button{grid-column:2;justify-self:end}.pax-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.row{grid-template-columns:1fr}}
+.ebird-only{display:none}body.act-bird .ebird-only{display:block}
 </style>
 </head>
 <body>
@@ -129,6 +130,8 @@ function activityField(id){
 }
 /* Declaration checkboxes follow the chosen activity; every shown box is mandatory. */
 function renderDecl(act){
+  /* eBird username boxes show for birding and mixed tours only */
+  document.body.classList.toggle("act-bird",/bird|mixed/i.test(String(act||"")));
   var box=document.getElementById("decl_wrap");if(!box)return;
   var list=DECL[act]||[];
   box.innerHTML=list.length?"<label style='font-weight:600;font-size:13px'>Declaration <span class='req'>*</span></label>"+list.map(function(t,i){
@@ -165,6 +168,7 @@ function addPaxRow(){
     "<div><input class='pax-phone' type='tel' placeholder='Phone / WhatsApp'></div>"+
     "<div><input class='pax-email' type='email' placeholder='Email'></div>"+
     "<div><input class='pax-hotel' placeholder='Hotel / Pickup point'></div>"+
+    "<div class='ebird-only'><input class='pax-ebird' placeholder='eBird username'></div>"+
     "</div>";
   box.appendChild(d);
 }
@@ -238,6 +242,7 @@ if(type==="guide"){
   html+=rowOf(inp("c_start","Tour start date",{type:"date",val:presetStart}),inp("c_end","Tour end date",{type:"date",val:presetEnd}));
   html+=inp("c_name","Full name (as on passport/ID)",{req:1});
   html+=rowOf(inp("c_phone","Phone / WhatsApp",{req:1,type:"tel"}),inp("c_email","Email",{req:1,type:"email"}));
+  html+="<div class='ebird-only'>"+inp("c_ebird","eBird username",{ph:"e.g. birder123 — so we can share the species we record on your tour"})+"</div>";
   html+=inp("c_address","Full residential Address",{type:"textarea",ph:"Full residential address"});
   html+=rowOf(inp("c_city","City",{ph:"City / town"}),inp("c_state","State",{ph:"State / province"}));
   html+=rowOf(inp("c_nationality","Nationality",{req:1}),inp("c_dob","Date of birth",{type:"date"}));
@@ -259,6 +264,7 @@ if(type==="guide"){
   }
   html+=inp("i_name","Your name",{req:1});
   html+=rowOf(inp("i_phone","Phone / WhatsApp",{req:1,type:"tel"}),inp("i_email","Email",{req:1,type:"email"}));
+  html+="<div class='ebird-only'>"+inp("i_ebird","eBird username",{ph:"e.g. birder123 — so we can share the species we record on your session"})+"</div>";
   html+=inp("i_address","Full residential address",{type:"textarea",ph:"Full residential address"});
   html+=rowOf(inp("i_city","City",{ph:"City / town"}),inp("i_state","State",{ph:"State / province"}));
   html+=rowOf(inp("i_country","Country",{req:1}),inp("i_hotel","Hotel / Pickup point",{ph:"Hotel name or where we should pick you up"}));
@@ -357,7 +363,7 @@ document.getElementById("theForm").addEventListener("submit",async function(e){
   }else if(type==="client"){
     rec.name=val("c_name");rec.phone=val("c_phone");rec.email=val("c_email");rec.country=val("c_nationality");
     rec.tour=val("c_tour");rec.start_date=val("c_start")||null;rec.end_date=val("c_end")||null;
-    rec.data={address:val("c_address"),city:val("c_city"),state:val("c_state"),gender:val("c_gender"),dob:val("c_dob"),idType:val("c_idtype"),idNo:val("c_idno"),idExpiry:val("c_idexp"),arrival:val("c_arrival"),departure:val("c_departure"),diet:val("c_diet"),room:val("c_room"),emergencyName:val("c_emname"),emergencyPhone:val("c_emphone"),medical:val("c_med"),activity:val("c_activity")};
+    rec.data={address:val("c_address"),city:val("c_city"),state:val("c_state"),gender:val("c_gender"),dob:val("c_dob"),idType:val("c_idtype"),idNo:val("c_idno"),idExpiry:val("c_idexp"),arrival:val("c_arrival"),departure:val("c_departure"),diet:val("c_diet"),room:val("c_room"),emergencyName:val("c_emname"),emergencyPhone:val("c_emphone"),medical:val("c_med"),activity:val("c_activity"),ebird:val("c_ebird")};
   }else{
     rec.name=val("i_name");rec.phone=val("i_phone");rec.email=val("i_email");rec.country=val("i_country");
     rec.tour=val("i_tour");
@@ -366,11 +372,11 @@ document.getElementById("theForm").addEventListener("submit",async function(e){
     rec.start_date=dts[0]||null;rec.end_date=dts[dts.length-1]||null;
     var paxs=[];document.querySelectorAll(".pax-row").forEach(function(r){
       function pv(cls){var el=r.querySelector(cls);return el?el.value.trim():"";}
-      var pn=pv(".pax-name"),pg=pv(".pax-gender"),pe=pv(".pax-email"),pp=pv(".pax-phone"),ph=pv(".pax-hotel");
-      if(pn||pe||pp)paxs.push({name:pn,gender:pg,email:pe,phone:pp,hotel:ph});
+      var pn=pv(".pax-name"),pg=pv(".pax-gender"),pe=pv(".pax-email"),pp=pv(".pax-phone"),ph=pv(".pax-hotel"),pb=pv(".pax-ebird");
+      if(pn||pe||pp)paxs.push({name:pn,gender:pg,email:pe,phone:pp,hotel:ph,ebird:pb});
     });
     rec.party=1+paxs.length; /* registrant + additional participants */
-    rec.data={address:val("i_address"),city:val("i_city"),state:val("i_state"),gender:val("i_gender"),clientType:val("i_clienttype"),message:val("i_msg"),hotel:val("i_hotel"),activity:val("i_activity"),emergencyName:val("i_emname"),emergencyPhone:val("i_emphone")};
+    rec.data={address:val("i_address"),city:val("i_city"),state:val("i_state"),gender:val("i_gender"),clientType:val("i_clienttype"),message:val("i_msg"),hotel:val("i_hotel"),activity:val("i_activity"),emergencyName:val("i_emname"),emergencyPhone:val("i_emphone"),ebird:val("i_ebird")};
     if(dts.length>1)rec.data.dates=dts;
     if(paxs.length)rec.data.participants=paxs;
   }
