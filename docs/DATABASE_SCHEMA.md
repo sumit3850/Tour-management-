@@ -1,12 +1,5 @@
 # Per-record database
 
-> **Multi-company (SaaS) projects:** run `supabase/saas/per-record-sync.sql`
-> instead of the `grant all … to anon` statements below. It scopes every
-> `ieo_*` table to a company (`workspace` column, `(workspace, id)` key,
-> row-level security) and adds `ieo_invoice_log` and `ieo_profit_logs`.
-> See `docs/HARDENING.md`.
-
-
 > **Security note:** the SQL below (and the `workspaces` table before it) grants
 > full read/write to the public `anon` key — fine while you're only your own
 > tester, not once real client data is in there. After running this setup,
