@@ -1916,7 +1916,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 360</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 361</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1925,7 +1925,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 360</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 361</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -9399,7 +9399,7 @@ function generateInvoice(src){
     gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?invAccFromTicks():"",
     dueDate:(fromInv&&gv("inv_due"))||autoDueFor(isSess,_isoS)||invDueFromTour(linkTour)};
   invGstCfg(_curInvoice);
-  showInvoiceModal(false);
+  showInvoiceModal(true);
 }
 /* Due-date rule: a group tour's balance is due 15 days before the start date, a
    session's the day before the session; never earlier than today. */
@@ -9684,17 +9684,16 @@ function renderInvoiceDoc(){
     var sac=l.sac||sacDefaultFor(l.label);
     if(edit){
       return "<tr style='border-bottom:1px solid #eef4f0'>"+
-        "<td style='padding:6px 4px 6px 10px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
+        "<td style='padding:6px 4px 6px 8px;color:#5a6b62;white-space:nowrap'><button type='button' onclick='invDeleteLine("+i+")' title='Delete this row' style='padding:5px 8px;border:1px solid #f0c2bb;border-radius:8px;background:#fff;color:#c0392b;font-weight:700;cursor:pointer;margin-right:4px'>✕</button>"+(i+1)+"</td>"+
         "<td style='padding:6px 8px'><input value=\""+String(l.label||"").replace(/"/g,"&quot;")+"\" onchange='invLineLabel("+i+",this.value)' style='width:100%;min-width:140px;padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px'></td>"+
         "<td style='padding:6px 4px;white-space:nowrap'><select onchange='invLineSac("+i+",this.value)' title='HSN/SAC code' style='padding:7px 6px;border:1px solid #d3e7db;border-radius:8px;font-size:12px;max-width:150px'>"+SAC_CODES.map(function(c){return "<option value='"+c[0]+"' "+(c[0]===sac?"selected":"")+">"+c[0]+" · "+esc0(c[1])+"</option>";}).join("")+"</select></td>"+
         "<td style='padding:6px 4px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' value='"+q+"' oninput='invLineQtyRate("+i+",\"qty\",this.value,true)' onchange='invLineQtyRate("+i+",\"qty\",this.value)' style='width:58px;"+cellIn+"'></td>"+
         "<td style='padding:6px 4px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' placeholder='0' value='"+(rt===""?"":rt)+"' oninput='invLineQtyRate("+i+",\"rate\",this.value,true)' onchange='invLineQtyRate("+i+",\"rate\",this.value)' style='width:100px;"+cellIn+"'></td>"+
-        "<td style='padding:6px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums'><span class='inv-amt' style='display:inline-block;min-width:80px;font-weight:600'>"+(amt===""?"":fmt(amt))+"</span>"+
-        " <button type='button' onclick='invDeleteLine("+i+")' title='Delete row' style='padding:6px 9px;border:1px solid #f0c2bb;border-radius:8px;background:#fff;color:#c0392b;font-weight:700;cursor:pointer'>✕</button></td>"+
+        "<td style='padding:6px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums'><span class='inv-amt' style='display:inline-block;min-width:80px;font-weight:600'>"+(amt===""?"":fmt(amt))+"</span></td>"+
       "</tr>";
     }
-    /* the printed document carries the platform fee inside the guide charge */
-    var shown=amt;if(i===F.carrier&&fee>0&&amt!=="")shown=Math.round((amt+fee)*100)/100;
+    /* the platform fee has its own row under the lines, so each line prints as typed */
+    var shown=amt;
     var shownRate=(shown===""||rt==="")?"":Math.round(shown/q*100)/100;
     var subs=(l.sub||[]).filter(Boolean).map(function(x){return "<div class='ln-sub' style='font-size:11.5px;color:#5a6b62;margin-top:2px;white-space:nowrap'>"+esc0(x)+"</div>";}).join("");
     return "<tr style='border-bottom:1px solid #eef4f0'><td style='padding:9px 6px 9px 12px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
@@ -9716,7 +9715,7 @@ function renderInvoiceDoc(){
     "<tr style='background:#fff7ed'>"+lab("<b>"+SL.pen+"</b>","color:#9a3412")+moneyCell(pending,"color:#b45309;font-weight:700")+"</tr>";
   var th=function(t,right){return "<th"+(right?" class='num'":"")+" style='text-align:"+(right?"right":"left")+";padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap'>"+t+"</th>";};
   var company=(window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours";
-  var feeNote=(edit&&fee>0)?"<div id='invFeeNote' style='font-size:12px;color:#5a6b62;margin:-2px 0 12px'>"+invFeeNoteText(inv,F)+"</div>":"";
+  var feeNote="";
   var selIn="padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px;background:#fff";
   var taxBar=edit?"<div id='invTaxBar' style='display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f3f9f5;border:1px solid #dcece3;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px'>"+
       "<label style='display:flex;align-items:center;gap:6px'><b>GST</b><select onchange=\"invSetGst('mode',this.value)\" style='"+selIn+"'><option value='intra' "+(inv.gstMode==="intra"?"selected":"")+">CGST + "+utgstLabel()+"</option><option value='inter' "+(inv.gstMode==="inter"?"selected":"")+">IGST</option><option value='none' "+(inv.gstMode==="none"?"selected":"")+">No GST</option></select></label>"+
@@ -9737,6 +9736,7 @@ function renderInvoiceDoc(){
       "<thead><tr>"+th("#")+th("Description")+th("HSN/SAC")+th("Qty",1)+th("Rate",1)+th("Amount",1)+"</tr></thead>"+
       "<tbody>"+bodyRows+"</tbody>"+
       "<tfoot>"+
+        (fee>0?"<tr>"+lab("Platform fee "+feePct+"%"+(fromLines?"":" (on the quoted total)"),"color:#5a6b62")+moneyCell(fee)+"</tr>":"")+
         (gst?("<tr>"+lab("Sub-total (taxable value)")+moneyCell(taxable)+"</tr>"+
           (gst.inter
             ?"<tr>"+lab("IGST @ "+gst.igstPct+"%")+moneyCell(gst.igst)+"</tr>"
