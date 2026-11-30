@@ -1942,7 +1942,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 372</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 373</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1951,7 +1951,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 372</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 373</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2483,12 +2483,13 @@ function applyStore(d,cloudTs){
      (its own clock is newer than the blob's). Everything else follows the cloud. */
   var pending=false;try{pending=localStorage.getItem("ieo_record_pending")==="1"||(typeof _localDirty!=="undefined"&&_localDirty);}catch(e){}
   var keep=function(l){if(pending)return true;var ts=l&&(l.updatedAt||l.savedAt||l.createdAt||"");return !!(cloudTs&&ts&&ts>cloudTs);};
-  var perRec=false;try{perRec=(typeof _perRecordActive!=="undefined"&&_perRecordActive)||localStorage.getItem("ieo_per_record")==="1";}catch(e){}
-  /* Once this device has synced with the per-record tables, the tables are the
-     only source for those lists — on every later load too, so a stale blob from
-     another device can never drop a tour that only the tables (or this device)
-     still hold. */
-  var skipKeys=(perRec&&typeof PER_RECORD_KEYS!=="undefined")?PER_RECORD_KEYS:[];
+  /* Build 373: the cloud copy is the only source for every collection. The
+     per-record tables are no longer readable from the console, yet a device
+     that still carried the old "ieo_per_record" flag skipped tours, bookings,
+     customers, operations, quotations and invoices from the cloud copy, filled
+     the empty lists from the registration forms and uploaded that — which is
+     how every tour was lost on 30 Nov 2026. Nothing is skipped any more. */
+  var skipKeys=[];
   STORE.forEach(function(s){
     if(skipKeys.indexOf(s.k)>-1)return;
     if(d[s.k]!==undefined&&d[s.k]!==null){
@@ -3672,6 +3673,11 @@ function forceFullResync(){
 function countDataset(d){var n=0;STORE.forEach(function(s){if(s.arr&&d[s.k]&&d[s.k].length)n+=d[s.k].length;});return n+((d.trips&&d.trips.length)||0);}
 function totalRecordCount(){return countDataset(sbCollect());}
 var _lastKnownCloudTotal=0;
+var _lastKnownCloudCounts={};
+var GUARDED_KEYS=["tours","bookings","customers","ops","quotationLog","invoiceLog"];
+/* Collections that are EMPTY on this device although the last cloud copy read
+   held at least three of them. A push would erase them for every device. */
+function wipedCollections(){var cur=collectStore();return GUARDED_KEYS.filter(function(k){return (_lastKnownCloudCounts[k]||0)>=3&&!((cur[k]||[]).length);});}
 async function cloudPush(silent){
   var c=sbConfig(),cl=sbClient();
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
@@ -3679,6 +3685,11 @@ async function cloudPush(silent){
     console.warn("Auto-push skipped: local data ("+totalRecordCount()+" records) looks drastically smaller than the last known cloud copy ("+_lastKnownCloudTotal+"). Re-pulling instead.");
     cloudPull(true);
     return;
+  }
+  var wiped=wipedCollections();
+  if(wiped.length){
+    if(silent){console.warn("Auto-push skipped: no "+wiped.join(", ")+" on this device while the cloud copy has some. Re-pulling instead.");cloudPull(true);return;}
+    if(!confirm("This device has no "+wiped.join(", ")+" but the cloud copy has some. Pushing would erase them on every device. Push anyway?"))return;
   }
   if(!silent)sbStatus("Pushing to cloud…","");
   try{
@@ -3721,6 +3732,7 @@ async function cloudPull(silent){
     if(!res.data){if(!silent)sbStatus("Nothing saved in the cloud yet — Push from one device first.","");return "empty";}
     var cd=res.data.data||{};
     _lastKnownCloudTotal=countDataset(cd);
+    _lastKnownCloudCounts={};GUARDED_KEYS.forEach(function(k){_lastKnownCloudCounts[k]=(cd[k]||[]).length;});
     var cloudTs=res.data.updated_at||"",localTs=localUpdated();
     /* On auto-sync (silent), only overwrite local if the cloud copy is genuinely newer —
        this stops stale cloud data from wiping out your latest local changes/deletions.
@@ -3764,6 +3776,9 @@ function cloudAutoPush(){
 }
 async function cloudInit(){
   var c=sbConfig();
+  /* Build 373 — once per device: forget the old per-record flag and take the
+     cloud copy afresh on this load, whatever this device believes it holds. */
+  try{if(localStorage.getItem("ieo_b373")!=="1"){localStorage.removeItem("ieo_per_record");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_updated");_localDirty=false;localStorage.setItem("ieo_b373","1");}}catch(e){}
   if(c&&c.auto&&sbClient()){
     /* If a PREVIOUS session left an edit unpushed (see persistData's ieo_record_pending
        flag) — e.g. the tab/app closed or reloaded before the debounced push fired —
@@ -3786,6 +3801,8 @@ async function cloudInit(){
     _perRecordActive=await pullAllRecords();
     /* repairs that need the real data (the boot-time run only saw the local copy) */
     try{if(fixDocTourCapacity())_recordsChanged=true;}catch(e){}
+    /* a tour put back by the 30 Nov 2026 recovery gets its operation again */
+    try{var _madeOps=0;(tours||[]).forEach(function(t){if(t&&t.restoredBy&&t.start&&!(ops||[]).some(function(o){return o.fromTour===t.id;})){opFromTour(t);_madeOps++;}});if(_madeOps)refreshUI();}catch(e){}
     /* The tables are the precise source for the list collections: when they
        differ from the blob, repaint (sign-in hook) or refresh the open view. */
     if(_perRecordActive&&_recordsChanged){if(typeof window._onCloudLoaded==="function"){try{window._onCloudLoaded();}catch(e){}}else refreshUI();}
@@ -3872,6 +3889,7 @@ window.addEventListener("focus",cloudResync);
 var _perRecordActive=false;
 var _lastRecordSnapshot={};
 var RECORD_KEYFIELD={vehicles:"name",drivers:"name",operators:"name",externalGuides:"gid"};
+var PER_RECORD_ENABLED=false;
 var PER_RECORD_KEYS=["tours","bookings","customers","accommodations","accBookings","leads","vehicles","drivers","ops","externalGuides","reservations","operators","quotationLog","invoiceLog"];
 function recTable(key){return "ieo_"+key.replace(/([A-Z])/g,function(m){return "_"+m.toLowerCase();});}
 function recKeyField(key){return RECORD_KEYFIELD[key]||"id";}
@@ -3957,6 +3975,7 @@ function mergeRecords(key,remote,local,prev){
 var _recordsChanged=false;
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
+  if(!PER_RECORD_ENABLED)return false; /* build 373: switched off — see applyStore */
   try{
     /* All tables are read IN PARALLEL (one round trip instead of one per table);
        a single failure still rejects the whole pull, so nothing is applied partially. */
@@ -6324,7 +6343,7 @@ function tourCard(t){
       "<button class='tc-chip' onclick='event.stopPropagation();invoiceFromTour(\""+t.id+"\")' title='Generate the invoice for this tour in one press — title, dates, group size, client type and guest filled from the tour' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>🧾 Invoice</button>"+
       (when.label?"<span class='tc-when "+when.cls+"'>"+when.label+"</span>":"")+"</div>"+
     "<div class='tc-name' title='"+nm+"'>"+shortName(t)+"</div>"+
-    "<div class='tc-dates'>"+CAL+"<span>"+dateLine+"</span><span class='tc-nights'>"+(isSess?((t.sessionDates||[t.start]).length+" day"+((t.sessionDates||[t.start]).length===1?"":"s")):durNights(t)+"N")+"</span></div>"+
+    "<div class='tc-dates'>"+CAL+"<span>"+dateLine+"</span><span class='tc-nights'>"+(isSess?((t.sessionDates||[t.start]).length+" day"+((t.sessionDates||[t.start]).length===1?"":"s")):(t.start&&t.end?durNights(t)+"N":"dates to set"))+"</span></div>"+
     "<div class='tc-cap'><span><b>"+b+"</b> / "+cap+" booked</span><span class='"+(left===0&&cap>0?"tc-full":"")+"'>"+left+" seat"+(left===1?"":"s")+" left</span></div>"+
     "<div class='tc-bar "+(pct>=80?"warn":"")+"'><span style='width:"+pct+"%'></span></div>"+
     "<div class='tc-metarow'>"+
@@ -14058,7 +14077,7 @@ function loadOrgContext(){
        the previous company's Google Sheet. Same company re-login keeps them. */
     var _prevWs="";try{_prevWs=sbConfig().ws||"";}catch(e){}
     if(_prevWs!==org.workspace){try{localStorage.removeItem("ieo_sheethook");localStorage.removeItem("ieo_sheetview");}catch(e){}}
-    try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_sync_trips");}catch(e){}
+    try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_per_record");localStorage.removeItem("ieo_sync_trips");}catch(e){}
     try{STORE.forEach(function(s){if(s.arr)s.set([]);});}catch(e){}
     try{tripLogs=[];}catch(e){}
     try{_lastKnownCloudTotal=0;_localDirty=false;_perRecordActive=false;}catch(e){}
