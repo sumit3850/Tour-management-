@@ -687,7 +687,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .lg-ok.show{display:block}
 .lg-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin-top:12px;cursor:pointer}
 .lg-check input{width:auto}
-.lg-links{display:flex;justify-content:space-between;margin-top:14px;font-size:13px}
+.lg-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13px}
 .lg-links a{color:var(--sea);font-weight:600}
 .lg-foot{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:16px}
 
@@ -826,7 +826,7 @@ th.bk-quick,td.bk-quick{display:none}
 @media(max-width:600px){
   .tbl-wrap table.m-cards{min-width:0 !important;width:100%;border-collapse:separate;border-spacing:0}
   .m-cards thead{display:none}
-  .m-cards tbody tr{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;box-shadow:var(--shadow);overflow:hidden}
+  .m-cards tbody tr{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;box-shadow:none;overflow:hidden}
   .m-cards tbody tr:hover{background:var(--surface)}
   .m-cards td{display:flex;justify-content:flex-start;align-items:flex-start;gap:6px;padding:7px 12px !important;border-bottom:1px solid var(--line-soft);font-size:13px;text-align:left;white-space:normal !important;max-width:none !important;min-width:0 !important;width:auto !important;line-height:1.45}
   .m-cards td:last-child{border-bottom:none}
@@ -1933,17 +1933,23 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <label>Password</label>
         <input id="lg_pw" type="password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authPrimary()">
       </div>
+      <div id="lg_codewrap" style="display:none">
+        <label>Sign-in code <span style="font-weight:400;color:var(--ink-soft)">(from the email we just sent)</span></label>
+        <input id="lg_code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" onkeydown="if(event.key==='Enter')authVerifyCode()">
+        <button class="lg-btn" type="button" onclick="authVerifyCode()" style="margin-top:8px">Sign in with the code</button>
+      </div>
       <label class="lg-check" id="lg_rememberwrap"><input type="checkbox" id="lg_remember" checked> Remember me on this device</label>
       <button class="lg-btn" id="lgBtn" onclick="authPrimary()">Sign in</button>
       <div class="lg-links">
         <a href="#" id="lgForgot" onclick="authForgot();return false">Forgot password?</a>
+        <a href="#" id="lgCode" onclick="authSendCode();return false">Email me a sign-in code</a>
         <a href="signup.html" id="lgToggle">Create new account</a>
       </div>
       <button id="lgInstallBtn" style="display:flex;align-items:center;gap:7px;width:fit-content;margin:14px auto 0;padding:9px 15px;background:var(--surface);color:var(--forest);border:1.5px solid var(--forest);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer" onclick="installApp()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 373</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 374</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -1952,7 +1958,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 373</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 374</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2544,12 +2550,20 @@ var _syncBooting=true;
    snapshot so your pending push then thinks nothing changed and drops it. That race
    is exactly why deletions "came back" and additions "disappeared". */
 var _localDirty=false,_pushInFlight=false;
+var _storeWarned=false;
+function storageBanner(msg){var b=document.getElementById("storeBanner");if(!b){b=document.createElement("div");b.id="storeBanner";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b42318;color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:10px 16px;text-align:center";document.body.appendChild(b);}b.textContent=msg;}
 function persistData(){
   if(window.__DEMO__)return; /* demo sandbox: never write to disk or cloud — resets fresh each load */
   try{
-    localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));
+    var _json=JSON.stringify(collectStore());
+    localStorage.setItem(DATA_KEY,_json);
     if(!_syncBooting)localStorage.setItem("ieo_updated",new Date().toISOString());
-  }catch(e){}
+    if(_json.length>3500000&&!_storeWarned){_storeWarned=true;audit("storage","warning",Math.round(_json.length/1e5)/10+" MB kept in this browser");setTimeout(function(){alert("This browser now holds "+(Math.round(_json.length/1e5)/10)+" MB of console data, close to the limit browsers allow. Everything is also in the cloud, but to keep this device safe: archive old tours, and remove ID photos from old submissions.");},200);}
+  }catch(e){
+    window._storeFull=true;
+    try{audit("storage","full","the browser refused to save — "+(e&&e.name||""));}catch(x){}
+    storageBanner("This browser's storage is full — your latest changes are being sent to the cloud but are NOT kept on this device. Archive old tours or clear old submissions, then reload.");
+  }
   if(typeof enrichAllOps==="function")enrichAllOps();
   if(!_syncBooting&&!_sbApplying){
     _localDirty=true;
@@ -3791,6 +3805,7 @@ async function cloudInit(){
     _perRecordActive=await pullAllRecords();
     /* repairs that need the real data (the boot-time run only saw the local copy) */
     try{if(fixDocTourCapacity())_recordsChanged=true;}catch(e){}
+    try{deflateStoredDocs();}catch(e){}
     /* The tables are the precise source for the list collections: when they
        differ from the blob, repaint (sign-in hook) or refresh the open view. */
     if(_perRecordActive&&_recordsChanged){if(typeof window._onCloudLoaded==="function"){try{window._onCloudLoaded();}catch(e){}}else refreshUI();}
@@ -3877,7 +3892,9 @@ window.addEventListener("focus",cloudResync);
 var _perRecordActive=false;
 var _lastRecordSnapshot={};
 var RECORD_KEYFIELD={vehicles:"name",drivers:"name",operators:"name",externalGuides:"gid"};
-var PER_RECORD_KEYS=["tours","bookings","customers","accommodations","accBookings","leads","vehicles","drivers","ops","externalGuides","reservations","operators","quotationLog","invoiceLog"];
+var PER_RECORD_KEYS=["tours","bookings","customers","accommodations","accBookings","leads","vehicles","drivers","ops","externalGuides","reservations","operators","quotationLog","invoiceLog","profitLogs"];
+/* every record row carries the company's workspace id (supabase/saas/per-record-sync.sql) */
+function recWs(){try{return (sbConfig()&&sbConfig().ws)||"default";}catch(e){return "default";}}
 function recTable(key){return "ieo_"+key.replace(/([A-Z])/g,function(m){return "_"+m.toLowerCase();});}
 function recKeyField(key){return RECORD_KEYFIELD[key]||"id";}
 function recId(key,item){return String((item&&item[recKeyField(key)])||"");}
@@ -3899,13 +3916,13 @@ async function pushRecordsForKey(key){
     if(prev[id]!==json){
       /* record-level clock for cross-device merging (see mergeRecords) */
       if(item&&typeof item==="object"&&!Array.isArray(item)){item.updatedAt=new Date().toISOString();json=JSON.stringify(item);}
-      upserts.push({id:id,data:item,updated_at:new Date().toISOString()});
+      upserts.push({id:id,workspace:recWs(),data:item,updated_at:new Date().toISOString()});
     }
   });
   var deletedIds=Object.keys(prev).filter(function(id){return !seen[id];});
   try{
-    if(upserts.length){var r1=await cl.from(recTable(key)).upsert(upserts);if(r1.error)throw r1.error;}
-    if(deletedIds.length){var r2=await cl.from(recTable(key)).delete().in("id",deletedIds);if(r2.error)throw r2.error;}
+    if(upserts.length){var r1=await cl.from(recTable(key)).upsert(upserts,{onConflict:"workspace,id"});if(r1.error)throw r1.error;}
+    if(deletedIds.length){var r2=await cl.from(recTable(key)).delete().eq("workspace",recWs()).in("id",deletedIds);if(r2.error)throw r2.error;}
     var snap={};items.forEach(function(item){var id=recId(key,item);if(id)snap[id]=JSON.stringify(item);});
     _lastRecordSnapshot[key]=snap;
     return true;
@@ -3919,7 +3936,7 @@ function pushAllRecords(){return Promise.all(_recordKeys.map(pushRecordsForKey))
 var _recPushTimer=null;
 function scheduleRecordPush(){if(!_perRecordActive||_sbApplying)return;clearTimeout(_recPushTimer);_recPushTimer=setTimeout(pushAllRecords,1500);}
 async function fetchRecordsForKey(key){
-  var res=await sbClient().from(recTable(key)).select("id,data");
+  var res=await sbClient().from(recTable(key)).select("id,data").eq("workspace",recWs());
   if(res.error)throw res.error;
   return (res.data||[]).map(function(r){return r.data;});
 }
@@ -7481,7 +7498,13 @@ function docSyncFigures(){
    formatted), and the editing buttons (delete-row crosses, "+ Add line item")
    are removed. Applied on save, on reopening a saved invoice and at boot, so a
    document saved while in edit mode never prints with form controls. */
+/* The UPI QR image is kept once in Billing; a saved document stores the marker
+   "ieo:qr" in its place and gets the current image back when it is opened. */
+function docDeflateQr(html){var q=String((payCfg&&payCfg.upiQr)||"");return (q.length>200&&html)?String(html).split(q).join("ieo:qr"):html;}
+function docInflateQr(html){var q=String((payCfg&&payCfg.upiQr)||"");return html?String(html).split("ieo:qr").join(q):html;}
+function deflateStoredDocs(){var n=0;[invoiceLog,quotationLog].forEach(function(L){(L||[]).forEach(function(r){if(r&&r.html&&String(r.html).indexOf("data:image")>-1){var h=docDeflateQr(r.html);if(h!==r.html){r.html=h;n++;}}});});if(n){audit("documents","compacted",n+" saved document(s) now reference the QR image instead of carrying a copy");if(typeof persistData==="function")persistData();}return n;}
 function docFinalizeHtml(html){
+  html=docInflateQr(html);
   if(!html||!/<(input|button)/i.test(html))return html;
   var box=document.createElement("div");box.innerHTML=html;
   Array.prototype.forEach.call(box.querySelectorAll("input"),function(inp){
@@ -9183,7 +9206,7 @@ function saveCurrentQuote(){
   try{docSyncFigures();}catch(e){}
   var body=document.getElementById("quotationBody");
   var _cn=docClientFromHtml(body?body.innerHTML:"");if(_cn){_curQuote.client=_curQuote.client||{};_curQuote.client.name=_cn;}
-  var docHtml=body?body.innerHTML:"";
+  var docHtml=docDeflateQr(body?body.innerHTML:"");
   var editedNo=docNoFrom(docHtml,"q");
   if(editedNo)_curQuote.qid=editedNo;
   setDocHeaderNo(editedNo);
@@ -10045,7 +10068,7 @@ function saveCurrentInvoice(){
   var body=document.getElementById("quotationBody");
   var _cn=docClientFromHtml(body?body.innerHTML:"");if(_cn){_curInvoice.client=_curInvoice.client||{};_curInvoice.client.name=_cn;}
   var _link=invEnsureTourBooking(_curInvoice);
-  var docHtml=docFinalizeHtml(body?body.innerHTML:"");
+  var docHtml=docDeflateQr(docFinalizeHtml(body?body.innerHTML:""));
   var editedNo=docNoFrom(docHtml,"inv");
   if(editedNo)_curInvoice.invid=editedNo;
   setDocHeaderNo(editedNo);
@@ -12768,7 +12791,7 @@ function viewSettings(){
   "</div>")+
   "<div class='card card-pad' style='margin-top:16px'>"+
     "<div class='eyebrow'>Cloud</div><div class='h-sec' style='margin-bottom:6px'>Per-record database <span class='pill "+(_perRecordActive?"completed":"plain")+"' style='margin-left:6px'>"+(_perRecordActive?"Active":"Not set up yet")+"</span></div>"+
-    "<p style='font-size:13px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Every tour, booking, customer, vehicle, driver, guide, operation, reservation, quotation and trip log gets its <b>own row in its own table</b>, instead of one shared file being overwritten wholesale. A sync can only ever touch the specific record that changed — never wipe your whole dataset. Run the SQL below <b>once</b> in the Supabase SQL editor; the app detects the tables automatically on its next load — no further setup.</p>"+
+    "<p style='font-size:13px;color:var(--ink-soft);margin-bottom:12px;max-width:680px'>Every tour, booking, customer, vehicle, driver, guide, operation, reservation, quotation and trip log gets its <b>own row in its own table</b>, instead of one shared file being overwritten wholesale. A sync can only ever touch the specific record that changed — never wipe your whole dataset, and two devices merge instead of overwriting each other. Run <b>supabase/saas/per-record-sync.sql</b> once in the Supabase SQL editor (see docs/HARDENING.md); the app detects the tables automatically on its next load — no further setup.</p>"+
     "<div style='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px'>"+
       "<button class='btn btn-sea btn-sm' onclick='pushAllRecords();alert(\"Pushed every record to its own table.\")'>Push all records ↑</button>"+
       "<button class='btn btn-ghost btn-sm' onclick='pullAllRecords().then(function(ok){_perRecordActive=ok;if(ok){boot(true);alert(\"Pulled — per-record sync is active.\");}else{alert(\"Tables not found yet — run the SQL below in Supabase first.\");}})'>Pull all records ↓</button>"+
@@ -12785,6 +12808,9 @@ function viewSettings(){
       "<button class='btn btn-ghost btn-sm' onclick=\"document.getElementById('bk_file').click()\">Restore from file…</button>"+
       "<input type='file' id='bk_file' accept='.json,application/json' style='display:none' onchange='restoreBackupFile(this)'>"+
     "</div>"+
+    "<div style='margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)'><div style='font-weight:700;font-size:13px;margin-bottom:4px'>Cloud snapshots <span style='font-weight:400;color:var(--ink-soft)'>(taken every night on the server, kept 45 days — setup: supabase/saas/snapshots.sql)</span></div>"+
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px'><button class='btn btn-ghost btn-sm' onclick='loadSnapshots()'>Show snapshots</button><button class='btn btn-ghost btn-sm' onclick='takeSnapshot()'>Take a snapshot now</button></div>"+
+      "<div id='snapList' style='font-size:12.5px'></div></div>"+
   "</div>"+
   "<div class='card card-pad' style='margin-top:16px'>"+
     "<div class='eyebrow'>Safety</div><div class='h-sec' style='margin-bottom:6px'>Activity log <span style='font-weight:400;font-size:12px;color:var(--ink-soft)'>(last "+Math.min((auditLog||[]).length,60)+" of "+(auditLog||[]).length+")</span></div>"+
@@ -12962,6 +12988,33 @@ function downloadBackup(){
   a.download="island-explorer-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
   audit("backup","downloaded","full workspace snapshot");
+}
+/* Cloud snapshots (supabase/saas/snapshots.sql): list, take, restore. */
+async function loadSnapshots(){
+  var box=document.getElementById("snapList");if(!box)return;var cl=sbClient();
+  if(!cl){box.innerHTML="<span style='color:var(--ink-soft)'>Sign in to see the cloud snapshots.</span>";return;}
+  box.innerHTML="<span style='color:var(--ink-soft)'>Loading…</span>";
+  try{var r=await cl.rpc("list_snapshots");if(r.error)throw r.error;var list=Array.isArray(r.data)?r.data:[];
+    if(!list.length){box.innerHTML="<span style='color:var(--ink-soft)'>No snapshots yet. Run supabase/saas/snapshots.sql (and enable pg_cron) — the first one is taken tonight, or press Take a snapshot now.</span>";return;}
+    box.innerHTML=list.slice(0,60).map(function(sn){var d=new Date(sn.taken_at);return "<div style='display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-soft)'><span class='mono' style='white-space:nowrap'>"+d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"</span><span style='flex:1;color:var(--ink-soft)'>"+String(sn.note||"").replace(/</g,"&lt;")+" · "+Math.round((+sn.bytes||0)/1024)+" KB</span><button class='btn btn-ghost btn-sm' style='flex:none;min-width:0' onclick=\"restoreSnapshot('"+sn.id+"','"+d.toLocaleString("en-GB")+"')\">Restore</button></div>";}).join("");
+  }catch(e){box.innerHTML="<span style='color:var(--coral)'>Snapshots are not set up yet — run supabase/saas/snapshots.sql in the Supabase SQL editor.</span>";}
+}
+async function takeSnapshot(){
+  var cl=sbClient();if(!cl){alert("Sign in first.");return;}
+  try{if(typeof cloudPush==="function")await cloudPush(true);var r=await cl.rpc("take_snapshot",{p_note:"manual"});if(r.error)throw r.error;audit("backup","snapshot","manual cloud snapshot");alert("Snapshot taken ✓");loadSnapshots();}
+  catch(e){alert("Could not take a snapshot — run supabase/saas/snapshots.sql first.");}
+}
+async function restoreSnapshot(id,when){
+  var cl=sbClient();if(!cl)return;
+  if(!confirm("Restore the snapshot of "+when+"?\n\nThis REPLACES the current data of your company with that copy (a snapshot of the current state is taken first, so you can go back)."))return;
+  try{await cl.rpc("take_snapshot",{p_note:"before restore"});
+    var r=await cl.rpc("get_snapshot",{p_id:id});if(r.error)throw r.error;var d=r.data;if(!d||typeof d!=="object"){alert("That snapshot is empty.");return;}
+    if(typeof sbApply==="function")sbApply(d);else applyStore(d);
+    persistData();audit("backup","restored","cloud snapshot of "+when);
+    if(typeof cloudPush==="function")await cloudPush(true);
+    if(typeof pushAllRecords==="function")try{await pushAllRecords();}catch(e){}
+    alert("Restored the snapshot of "+when+". Reloading…");location.reload();
+  }catch(e){alert("Restore failed: "+(e.message||e));}
 }
 function restoreBackupFile(input){
   var f=input.files&&input.files[0];input.value="";if(!f)return;
@@ -14265,6 +14318,27 @@ function handlePasswordRecovery(cl){
     if(r.error){alert("Couldn't save the new password: "+r.error.message+"\n\nTry again from the reset email link.");return;}
     alert("Password updated ✓\n\nYou're signed in — use the new password from now on.");
   }).catch(function(){alert("Network error saving the password — try the reset email link again.");});
+}
+/* One-time code by email: no password typed on a shared or borrowed device.
+   The Supabase "Magic Link" email template must contain {{ .Token }}. */
+function authSendCode(){
+  var cl=authClient();if(!cl){lgMsg("err","Auth service unavailable.");return;}
+  var email=lgEl("lg_email").value.trim();
+  if(!email){lgMsg("err","Enter your email above first, then tap Email me a sign-in code.");return;}
+  cl.auth.signInWithOtp({email:email,options:{shouldCreateUser:false}}).then(function(res){
+    if(res.error){lgMsg("err",res.error.message);return;}
+    var w=lgEl("lg_codewrap");if(w)w.style.display="block";var c=lgEl("lg_code");if(c)c.focus();
+    lgMsg("ok","A 6-digit code has been emailed to "+email+". Type it below.");
+  }).catch(function(e){authNetErr(e);});
+}
+function authVerifyCode(){
+  var cl=authClient();if(!cl){lgMsg("err","Auth service unavailable.");return;}
+  var email=lgEl("lg_email").value.trim(),code=String((lgEl("lg_code")||{}).value||"").replace(/\D/g,"");
+  if(!email||code.length<6){lgMsg("err","Enter the 6-digit code from the email.");return;}
+  cl.auth.verifyOtp({email:email,token:code,type:"email"}).then(function(res){
+    if(res.error){lgMsg("err",res.error.message);return;}
+    lgClearMsg();applyUser(res.data.user);hideLogin();
+  }).catch(function(e){authNetErr(e);});
 }
 function authForgot(){
   var cl=authClient();if(!cl){lgMsg("err","Auth service unavailable.");return;}

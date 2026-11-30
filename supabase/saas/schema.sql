@@ -178,8 +178,10 @@ declare t text;
 begin
   foreach t in array array['ieo_tours','ieo_bookings','ieo_customers','ieo_accommodations',
     'ieo_acc_bookings','ieo_leads','ieo_vehicles','ieo_drivers','ieo_ops','ieo_external_guides',
-    'ieo_reservations','ieo_operators','ieo_quotation_log','ieo_trip_logs'] loop
-    if to_regclass('public.'||t) is not null then
+    'ieo_reservations','ieo_operators','ieo_quotation_log','ieo_invoice_log','ieo_profit_logs','ieo_trip_logs'] loop
+    -- once per-record-sync.sql has scoped a table to workspaces, leave its grants alone
+    if to_regclass('public.'||t) is not null
+       and not exists (select 1 from information_schema.columns where table_schema='public' and table_name=t and column_name='workspace') then
       execute format('alter table %I enable row level security', t);
       execute format('drop policy if exists "team full access" on %I', t);
       execute format('revoke all on table %I from anon, authenticated', t);
