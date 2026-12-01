@@ -2243,6 +2243,47 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 385: tour cards, Tours toolbar, booking card, Operations values ===== */
+.tour-card .tc-top{flex-wrap:nowrap;overflow:hidden}
+.tour-card .tc-whenrow{margin:-2px 0 8px}
+:where(body) .tour-card .tc-when{display:inline-flex;align-items:center;gap:6px;margin-left:0;padding:4px 12px;border-radius:999px;font-size:var(--fs-sm)!important;font-weight:500!important;text-transform:none;letter-spacing:0!important;border:1px solid transparent}
+.tour-card .tc-when i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;flex:none}
+.tour-card .tc-when.soon{color:#3b55b0;background:#eef1fc;border-color:#d6def7}
+.tour-card .tc-when.live{color:#2f7d55;background:#eef8f2;border-color:#cfe9da}
+.tour-card .tc-when.done{color:#5d6b7a;background:#f6f7f9;border-color:#e3e7ec}
+.tour-card .tc-foot .pills{align-items:center}
+.tc-inv{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid #e3e7ec;background:#fafbfc;color:var(--ink-soft);cursor:pointer;line-height:1.4}
+:where(body) .tc-inv{font-size:var(--fs-xs)!important;font-weight:500!important}
+.tc-inv svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tc-inv:hover{border-color:#d6def7;color:#3b55b0;background:#eef1fc}
+.tour-card .tc-foot>span:last-child{margin-left:auto}
+.tour-card .tc-foot .btn{height:auto!important;min-height:0!important;padding:3px 10px!important;border-radius:999px!important;background:#fafbfc!important;border:1px solid #e3e7ec!important;color:var(--ink-soft)!important;flex:none!important;width:auto!important;box-shadow:none!important}
+:where(body) .tour-card .tc-foot .btn{font-size:var(--fs-xs)!important}
+:where(body) .tc-chk summary,:where(body) .tc-chk summary *{font-size:var(--fs-sm)!important}
+:where(body) .tc-chk .chk-title{text-transform:none!important;letter-spacing:0!important;white-space:nowrap;color:var(--ink-soft)}
+:where(body) .tc-chk .chk-sum{white-space:nowrap}
+.tc-chk summary{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color:#9fb3f7}html.dark .tc-inv{background:#26272e;border-color:#33343c}
+/* key-value rows (Operations, tour details, properties) read at body size, not headline size */
+:where(body) .op-rows .v,:where(body) .kv-list .v,:where(body) .acc-meta .v{font-size:var(--fs-md)!important;line-height:1.45}
+:where(body) .op-rows .k,:where(body) .kv-list .k{font-size:var(--fs-sm)!important}
+@media(max-width:760px){
+  .tours-acts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .tours-acts>.btn{width:100%!important;min-width:0!important;max-width:none!important;justify-content:center;padding:9px 6px!important;white-space:nowrap}
+  :where(body) .tours-acts>.btn{font-size:var(--fs-sm)!important}
+  .tours-acts>.btn svg{width:14px!important;height:14px!important}
+  .tour-card .tc-foot{flex-wrap:wrap;row-gap:8px}
+  .tour-card .tc-foot .pills{flex-wrap:wrap;row-gap:6px}
+  .m-cards .bk-stack{flex-direction:row!important;flex-wrap:wrap;gap:6px!important;align-items:center!important}
+  .m-cards td.bk-quick>.bk-quick-row{width:100%;flex-wrap:nowrap!important;gap:8px!important}
+  .m-cards td.bk-quick>.bk-quick-row>.btn{flex:1 1 0!important;min-width:0!important;max-width:none!important;justify-content:center;padding:9px 6px!important;white-space:nowrap}
+  .m-cards .btn-soft.grey{border:1px solid #e3e7ec}
+  :where(body) .op-rows .v{font-size:var(--fs-sm)!important}
+  #v-operations #opSearch{max-width:none!important;width:100%}
+  .ops-acts{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+  .ops-acts>.btn{width:100%!important;min-width:0!important;max-width:none!important;justify-content:center;white-space:nowrap;padding:9px 6px!important}
+  :where(body) .ops-acts>.btn{font-size:var(--fs-sm)!important}
+}
 /* ===== Compact folders (build 384): quotations, accepted quotations, invoices, analyses ===== */
 .fd-row{border-left:3px solid #dfe3e9}
 .fd-row.state-ok{border-left-color:#a9dcc0}.fd-row.state-due{border-left-color:#f0d29a}.fd-row.state-bad{border-left-color:#f0bcbc}
@@ -2356,7 +2397,7 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 384</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 385</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2365,7 +2406,7 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 384</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 385</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -6809,9 +6850,12 @@ function viewTours(){
   return "<section class='view' id='v-tours'>"+
     "<div class='section-head'>"+
       "<div class='tabs' id='tourTabs'>"+["All","Upcoming","Ongoing","Completed","Archived","Trash"].map((t,i)=>"<button class='tab "+(t===curTab?"active":"")+"' data-action='filterTours' data-arg='"+t+"'>"+t+"</button>").join("")+"</div>"+
-      "<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'>"+dlBtn('exportToursCSV')+"<button class='btn btn-ghost btn-sm' onclick='restoreTourFromLink()' title='Rebuild a missing tour from its registration link'>Restore from link</button><button class='btn btn-ghost btn-sm' onclick='openPublicDepartures()' title='Shareable departures board for customers'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:15px;height:15px'><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3'/></svg>Public page</button>"+
+      "<div class='tours-acts' style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'>"+
+      "<button class='btn btn-primary' onclick='openCreateTour()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Create Tour</button>"+
+      "<button class='btn btn-ghost btn-sm' onclick='openPublicDepartures()' title='Shareable departures board for customers'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:15px;height:15px'><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3'/></svg>Public page</button>"+
+      dlBtn('exportToursCSV')+
       "<span class='tz-ctl' style='display:inline-flex;gap:4px;align-items:center'><button class='btn btn-ghost btn-sm' onclick='tourZoom(-1)' title='Zoom out' style='min-width:34px;font-weight:800'>−</button><span class='mono' id='tzPct' style='font-size:11px;color:var(--ink-soft);min-width:36px;text-align:center'>100%</span><button class='btn btn-ghost btn-sm' onclick='tourZoom(1)' title='Zoom in' style='min-width:34px;font-weight:800'>+</button></span>"+
-      "<button class='btn btn-primary' onclick='openCreateTour()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Create Tour</button></div>"+
+      "</div>"+
     "</div>"+
     "<div class='tour-cols' id='tourGrid'></div>"+
   "</section>";
@@ -6836,8 +6880,8 @@ function tourCard(t){
       "<button class='tc-chip' onclick='event.stopPropagation();togglePubTour(\""+t.id+"\")' title='"+(t.pub?"Shown on the public departures page — click to unlist":"Not on the public page — click to show it")+"' style='cursor:pointer;border:1px solid "+(t.pub?"var(--sea)":"var(--line)")+";"+(t.pub?"background:var(--sea-soft);color:var(--sea);font-weight:700":"color:var(--ink-soft)")+"'>"+(t.pub?"🌐 Public":"🌐 Private")+"</button>"+
       "<button class='tc-chip' onclick='event.stopPropagation();ebirdReport(\""+t.id+"\")' title='Build a branded species-list trip report from eBird checklists' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>🐦 eBird</button>"+
       "<button class='tc-chip' onclick='event.stopPropagation();pullGuestsDlg(\""+t.id+"\")' title='Pull participants from another tour card into this one' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>👥 Pull</button>"+
-      "<button class='tc-chip' onclick='event.stopPropagation();invoiceFromTour(\""+t.id+"\")' title='Generate the invoice for this tour in one press — title, dates, group size, client type and guest filled from the tour' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>🧾 Invoice</button>"+
-      (when.label?"<span class='tc-when "+when.cls+"'>"+when.label+"</span>":"")+"</div>"+
+      "</div>"+
+    (when.label?"<div class='tc-whenrow'><span class='tc-when "+when.cls+"'><i></i>"+when.label+"</span></div>":"")+
     "<div class='tc-name' title='"+nm+"'>"+shortName(t)+"</div>"+
     "<div class='tc-dates'>"+CAL+"<span>"+dateLine+"</span><span class='tc-nights'>"+(isSess?((t.sessionDates||[t.start]).length+" day"+((t.sessionDates||[t.start]).length===1?"":"s")):(t.start&&t.end?durNights(t)+"N":"dates to set"))+"</span></div>"+
     "<div class='tc-cap'><span><b>"+b+"</b> / "+cap+" booked</span><span class='"+(left===0&&cap>0?"tc-full":"")+"'>"+left+" seat"+(left===1?"":"s")+" left</span></div>"+
@@ -6849,7 +6893,7 @@ function tourCard(t){
     "</div>"+
     (gArr.length?"<div class='tc-guests'><span>Guests</span>"+gArr.join(", ")+"</div>":"")+
     ((parseInt(t.expectedPax,10)>0&&b<parseInt(t.expectedPax,10))?"<div class='tc-guests tc-expected'><span>Expected</span>"+t.expectedPax+" participant"+(t.expectedPax===1?"":"s")+(t.expectedGuest?" · "+String(t.expectedGuest).replace(/</g,"&lt;"):"")+(t.fromInvoice?" · invoice "+String(t.fromInvoice).replace(/</g,"&lt;"):"")+" · <b style='color:#b45309'>"+(parseInt(t.expectedPax,10)-b)+" awaiting registration</b></div>":"")+
-    "<div class='tc-foot'><span class='pills'>"+pill(seatStatus(t))+payPill(tourPayStatus(t))+"</span><span style='display:flex;gap:8px;align-items:center'>"+
+    "<div class='tc-foot'><span class='pills'>"+pill(seatStatus(t))+payPill(tourPayStatus(t))+"<button class='tc-inv' onclick='event.stopPropagation();invoiceFromTour(\""+t.id+"\")' title='Generate the invoice for this tour in one press — title, dates, group size, client type and guest filled from the tour'><svg viewBox='0 0 24 24'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'/></svg>Invoice</button></span><span style='display:flex;gap:8px;align-items:center'>"+
       (status(t)==="completed"?"<button class='btn btn-ghost btn-sm' style='padding:3px 10px;font-size:11px' onclick='event.stopPropagation();archiveTour(\""+t.id+"\")' title='Move to the Archived tab'>📦 Archive</button>":"")+
       "<span class='tc-pct'>"+pct+"% full</span></span></div>"+
     ((!isSess&&status(t)!=="completed")?"<div class='chk-host tc-chk' data-chk='"+t.id+"' onclick='event.stopPropagation()'>"+checklistMarkup(t)+"</div>":"")+
@@ -11211,7 +11255,7 @@ function viewOperations(){
     "<div class='section-head'>"+
       "<div class='tabs' id='opTabs'>"+["All","Upcoming","Ongoing","Completed"].map((t,i)=>"<button class='tab "+(t===_opFilter?"active":"")+"' data-action='opFilter' data-arg='"+t+"'>"+t+"</button>").join("")+"</div>"+
       "<input class='input bk-search' id='opSearch' placeholder='Search tour, code, guest, guide, driver, vehicle…' oninput='opSearch(this.value)' style='max-width:320px'>"+
-      "<div style='display:flex;gap:8px'><button class='btn btn-ghost btn-sm' onclick='syncOpsFromTours()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:14px;height:14px'><path d='M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.8-3.4L23 10M1 14l4.7 4.4A9 9 0 0 0 20.5 15'/></svg>Sync from Tours</button><button class='btn btn-primary btn-sm' onclick='openAddOp()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Operation</button></div>"+
+      "<div class='ops-acts' style='display:flex;gap:8px'><button class='btn btn-ghost btn-sm' onclick='syncOpsFromTours()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:14px;height:14px'><path d='M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.8-3.4L23 10M1 14l4.7 4.4A9 9 0 0 0 20.5 15'/></svg>Sync from Tours</button><button class='btn btn-primary btn-sm' onclick='openAddOp()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Operation</button></div>"+
     "</div>"+
     "<div class='ops-grid' id='opGrid'></div>"+
   "</section>";
@@ -13525,6 +13569,8 @@ function stgPageData(){
   var files=stgCard("Files you keep","Copies outside the cloud, on your own computer.","",
     stgRow("Download full backup","Everything as one .json file."+(lastBackupAt()?" Last downloaded "+dShort(new Date(lastBackupAt()).toISOString())+".":""),
       "<button class='btn btn-sea btn-sm' onclick='backupNow(false)'>Download (.json)</button><button class='btn btn-ghost btn-sm' id='wbDlBtn' onclick='downloadWorkbookXlsx()'>Excel workbook</button>")+
+    stgRow("Rebuild a tour from its link","If a tour is missing, paste its registration link and the tour is created again from it. Nothing else changes.",
+      "<button class='btn btn-ghost btn-sm' onclick='restoreTourFromLink()'>Restore from link</button>")+
     stgRow("Restore from a file","Replaces this device's data with the file, then syncs. The cloud guard keeps the current copy first.",
       "<button class='btn btn-ghost btn-sm' onclick=\"document.getElementById('bk_file').click()\">Choose file…</button><input type='file' id='bk_file' accept='.json,application/json' style='display:none' onchange='restoreBackupFile(this)'>")+
     stgRow("Weekly automatic download","A .json copy every week into your Downloads folder.",
