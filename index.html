@@ -2032,7 +2032,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 379</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 380</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2041,7 +2041,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 379</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 380</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7653,6 +7653,14 @@ function migrateDocNumbers(){
   try{changed+=syncDocFigures();}catch(e){console.warn("syncDocFigures",e);}
   return changed;
 }
+/* Owner-run tidy of saved quotations and invoices (build 380 — it used to run by
+   itself whenever a folder was drawn). Uploaded invoices are never touched. */
+function tidyDocuments(){
+  if(!confirm("Tidy the saved quotations and invoices?\n\n• Old-style numbers such as IEBT/2026/Q-3 become IEBT-2026-Q03 (tax invoice and proforma numbers like IEBT/26-27/TI-01 are not changed)\n• Missing guest names are filled in from the documents\n• Totals, deposits and pending amounts are re-read from the document text\n\nThe documents in your folders are updated. The cloud guard keeps the current copy first. Run it?"))return;
+  var n=0;try{n=migrateDocNumbers();}catch(e){alert("Tidy stopped: "+(e.message||e));return;}
+  if(typeof renderSavedInvoices==="function")renderSavedInvoices();if(typeof renderSavedQuotes==="function")renderSavedQuotes();
+  alert(n?"Done: "+n+" change"+(n===1?"":"s")+" made (listed in Settings → Data & backups → Activity log).":"Nothing needed tidying.");
+}
 function peekQuoteNo(){
   var yr=(new Date()).getFullYear();
   return quotePrefix()+"-"+yr+"-Q"+pad2(nextQuoteNum()); /* IEBT-2026-Q14 */
@@ -9406,7 +9414,6 @@ function pfTab(k){_pfTab=k;renderProfitCalc();}
 function fdEmpty(){return "<div class='empty' style='padding:22px'>Nothing in this category.</div>";}
 function renderSavedQuotes(){
   var el=document.getElementById("savedQuotes");if(!el)return;
-  if(typeof migrateDocNumbers==="function")migrateDocNumbers(); /* records pulled from the cloud in the old spelling */
   var list=(quotationLog||[]).filter(function(x){return x&&x.html;});
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved quotations yet. Generate a quotation and press <b>Save quotation</b>.</div>";return;}
   var cv=quoteConversion();
@@ -10581,7 +10588,6 @@ function openUploadedInvoice(id){
 }
 
 function renderSavedInvoices(){
-  if(typeof migrateDocNumbers==="function")migrateDocNumbers();
   var el=document.getElementById("savedInvoices");if(!el)return;
   var list=(invoiceLog||[]).filter(function(x){return x&&x.html;});
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved invoices yet. Open the Cost Calculator, press <b>Invoice</b>, then <b>Save invoice</b>.</div>";return;}
@@ -13223,6 +13229,7 @@ function stgPagePreferences(){
       "</div><div class='btn-row' style='margin-top:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div></div>")+
     stgCard("Housekeeping","","",
       stgRow("Archive finished tours","Lists the tours that ended more than 90 days ago, are costed and fully paid, and archives them when you confirm."+(function(){var n=archiveCandidates().length;return n?" "+n+" ready now.":" None ready now.";})(),"<button class='btn btn-ghost btn-sm' onclick='archiveFinishedTours()'>Archive finished tours…</button>")+
+      stgRow("Tidy saved quotations and invoices","Brings old-style document numbers to the current style, fills missing guest names and re-reads totals from the document text. Runs only when you press it.","<button class='btn btn-ghost btn-sm' onclick='tidyDocuments()'>Tidy documents…</button>")+
       stgRow("Re-sync tours to their operations and bookings","Copies dates, names, guide and pickup from each tour to its linked records. Asks first; vehicles and drivers are kept.","<button class='btn btn-sea btn-sm' onclick='resyncAllTours()'>Re-sync all tours</button>"));
 }
 /* ---- Appearance ------------------------------------------------------------ */
@@ -14222,7 +14229,7 @@ function boot(keepView){
   if(typeof ensureTourPocs==="function")ensureTourPocs();
   tours.forEach(syncTourPaymentToBookings);
   if(typeof migratePayAccounts==="function")migratePayAccounts();
-  if(typeof migrateDocNumbers==="function")migrateDocNumbers();
+  /* build 380: document numbers, names and figures are tidied only from Settings → Preferences → Tidy documents */
   buildNav();
   document.getElementById("content").innerHTML=[viewDashboard(),viewAnalytics(),viewCatalog(),viewTours(),viewCalendar(),viewBookings(),viewAccommodation(),viewOperations(),viewCalc(),viewInvoices(),viewProfitCalc(),viewGroupQuote(),viewCostSheet(),viewBilling(),viewLogistics(),viewCRM(),viewRequests(),viewReminders(),viewReservations(),viewCustomers(),viewReviews(),viewSettings()].join("");
   renderTours();renderCalendar();renderBookings();renderAccommodation();renderOperations();calc();renderProfitCalc();renderGroupQuote();renderCostSheet();renderLog();renderCRM();renderCustomers();renderReviews();renderOperators();renderReservations();
