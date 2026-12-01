@@ -2032,7 +2032,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 378</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 379</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2041,7 +2041,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 378</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 379</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -6568,6 +6568,26 @@ function autoArchiveTours(){
   });
   if(n){persistData();if(typeof renderTours==="function")renderTours();}
   return n;
+}
+/* The owner archives finished tours by pressing a button that lists them first
+   (build 379 — nothing is archived automatically any more). Same rule as before:
+   ended more than 90 days ago, cost based analysis saved, nothing owed. */
+function archiveCandidates(){
+  var cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
+  return (tours||[]).filter(function(t){
+    if(!t||t.archived)return false;var ds=tourDates(t);if(!ds.end||ds.end>=cut)return false;
+    if(typeof pcLatestLog==="function"&&!pcLatestLog(t.id))return false;
+    return !(bookings||[]).some(function(b){return b.tour===t.id&&b.status!=="Cancelled"&&bookingPending(b)>0;});
+  });
+}
+function archiveFinishedTours(){
+  var list=archiveCandidates();
+  if(!list.length){alert("No tour is ready to archive.\n\nA tour is offered here 90 days after it ends, once its cost based analysis is saved and nothing is owed on it.");return;}
+  var names=list.slice(0,25).map(function(t){return "• "+tourCode(t)+" · "+(t.name||"")+" (ended "+dShort(tourDates(t).end)+")";}).join("\n")+(list.length>25?"\n… and "+(list.length-25)+" more":"");
+  if(!confirm("Archive "+(list.length===1?"this finished tour":"these "+list.length+" finished tours")+"?\n\n"+names+"\n\nArchived tours move to Tours → Archived and can be restored from there."))return;
+  var now=new Date().toISOString();
+  list.forEach(function(t){t.archived=true;t.updatedAt=now;audit("tour","archived",tourCode(t)+" · "+(t.name||""));});
+  persistData();if(typeof renderTours==="function")renderTours();if(typeof refreshSettings==="function")refreshSettings();
 }
 function restoreTour(id){var t=tours.find(function(x){return x.id===id;});if(!t)return;t.archived=false;audit("tour","restored",tourCode(t)+" · "+(t.name||""));renderTours();renderCalendar();}
 function togglePubTour(id){var t=tours.find(function(x){return x.id===id;});if(!t)return;t.pub=!t.pub;audit("tour",t.pub?"published":"unlisted",tourCode(t));persistData();renderTours();}
@@ -13199,10 +13219,10 @@ function stgPagePreferences(){
       "<div class='field'><label>Minimum profit margin (%)</label><input class='input mono' type='number' id='pf_margin' min='0' max='100' value='"+(+prefs.marginMin||20)+"'></div>"+
       "<div class='field'><label>Payment reminder (days before due date)</label><input class='input mono' type='number' id='pf_remind' min='1' max='60' value='"+remindDays()+"'></div>"+
       "<div class='field'><label>Reminder digest goes to (email)</label><input class='input' type='email' id='pf_digest' value='"+String(prefs.digestEmail||"").replace(/'/g,"&#39;")+"' placeholder='"+((window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.email)||"info@islandexplorer.in")+"'></div>"+
-      "<div class='field'><label>Auto-archive finished tours</label><select class='input' id='pf_archive'><option value='on' "+(prefs.autoArchive!==false?"selected":"")+">On — 90 days after the end, once costed and fully paid</option><option value='off' "+(prefs.autoArchive===false?"selected":"")+">Off</option></select></div>"+
       "<div class='field'><label>Weekly automatic backup download</label><select class='input' id='pf_backup'><option value='on' "+(prefs.autoBackup!==false?"selected":"")+">On — a .json copy every week</option><option value='off' "+(prefs.autoBackup===false?"selected":"")+">Off</option></select></div>"+
       "</div><div class='btn-row' style='margin-top:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div></div>")+
     stgCard("Housekeeping","","",
+      stgRow("Archive finished tours","Lists the tours that ended more than 90 days ago, are costed and fully paid, and archives them when you confirm."+(function(){var n=archiveCandidates().length;return n?" "+n+" ready now.":" None ready now.";})(),"<button class='btn btn-ghost btn-sm' onclick='archiveFinishedTours()'>Archive finished tours…</button>")+
       stgRow("Re-sync tours to their operations and bookings","Copies dates, names, guide and pickup from each tour to its linked records. Asks first; vehicles and drivers are kept.","<button class='btn btn-sea btn-sm' onclick='resyncAllTours()'>Re-sync all tours</button>"));
 }
 /* ---- Appearance ------------------------------------------------------------ */
@@ -14219,7 +14239,7 @@ function boot(keepView){
     go("dashboard");
     navStack=[];document.getElementById("backBtn").classList.remove("show");
     if(typeof autoBackupCheck==="function")autoBackupCheck();
-    try{if(typeof autoArchiveTours==="function")autoArchiveTours();}catch(e){}
+    /* build 379: tours are archived only from Settings → Preferences → Archive finished tours */
     try{fixDocTourCapacity();}catch(e){}
   }
 }
