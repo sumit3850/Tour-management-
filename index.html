@@ -565,7 +565,25 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .set-row .si{width:40px;height:40px;border-radius:11px;background:var(--sea-soft);display:grid;place-items:center}
 .set-row .si svg{width:19px;height:19px;stroke:var(--sea)}
 .set-row .sm{flex:1}.set-row .sm b{font-size:14px;display:block}.set-row .sm span{font-size:12px;color:var(--ink-soft)}
-/* ===== Settings (build 375) ===== */
+/* ===== Uploaded invoices (build 376) ===== */
+.fd-headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.fd-tag.up{background:transparent;border:1px dashed var(--line);color:var(--ink-soft);margin-left:4px}
+.up-inv-form .hint{color:var(--ink-soft);font-weight:400;font-size:11.5px}
+.up-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 14px;border:1.5px dashed var(--line);border-radius:10px;background:var(--surface-2);cursor:pointer;text-align:center;margin-bottom:14px}
+.up-drop.over{border-color:var(--sea);background:var(--sea-soft)}
+.up-drop input{display:none}
+.field .up-drop,.up-drop{display:flex}.up-drop-t,.up-drop-s{display:block}.up-drop-t{font-weight:600;font-size:13.5px;word-break:break-all;color:var(--ink);text-transform:none;letter-spacing:0}.up-drop-s{font-size:12px;color:var(--ink-soft);font-weight:400;text-transform:none;letter-spacing:0}
+.up-status{font-size:12.5px;color:var(--ink-soft);margin-top:10px;min-height:16px}.up-status.ok{color:var(--forest)}.up-status.warn{color:var(--coral)}
+.up-view{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.up-view-doc{border:1px solid var(--line-soft);border-radius:10px;overflow:hidden;background:#f5f6f8;min-height:240px;display:flex;flex-direction:column}
+.up-view-doc iframe{width:100%;height:68vh;border:0;background:#fff}
+.up-view-doc img{width:100%;height:auto;display:block;background:#fff}
+.up-open{display:block;padding:8px 12px;font-size:12.5px;font-weight:600;color:var(--sea);border-top:1px solid var(--line-soft);background:var(--card,#fff)}
+.up-note{padding:22px 16px;font-size:13px;color:var(--ink-soft)}.up-note.warn{color:var(--coral)}
+.up-view-side .up-inv-sum td{border-bottom:1px solid var(--line-soft)}
+.up-open-btn{display:none}
+@media(max-width:760px){.up-view{grid-template-columns:1fr}.up-view-doc{min-height:0}.up-view-doc iframe{display:none}.up-view-doc .up-open{display:none}.up-open-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px;text-align:center}.up-open-btn b{font-size:13.5px;word-break:break-all}}
+/* ===== Settings (build 376) ===== */
 .stg{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
 .stg-nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
 .stg-nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink-soft);font-weight:500;font-size:13.5px;cursor:pointer;text-decoration:none}
@@ -2013,7 +2031,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 375</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 376</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2022,7 +2040,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 375</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 376</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4046,7 +4064,7 @@ function mergeRecords(key,remote,local,prev){
 var _recordsChanged=false;
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
-  if(!PER_RECORD_ENABLED)return false; /* build 375: switched off — see applyStore */
+  if(!PER_RECORD_ENABLED)return false; /* build 376: switched off — see applyStore */
   try{
     /* All tables are read IN PARALLEL (one round trip instead of one per table);
        a single failure still rejects the whole pull, so nothing is applied partially. */
@@ -6710,6 +6728,11 @@ function restoreTrash(tid){
   }else if(e.kind==="booking"){
     if(bookings.some(function(b){return b.id===e.data.id;})){alert("This booking already exists — restore skipped.");return;}
     bookings.push(e.data);
+  }else if(e.kind==="invoice"){
+    if((invoiceLog||[]).some(function(x){return x.id===e.data.id;})){alert("This invoice is already in the folder — restore skipped.");return;}
+    if((invoiceLog||[]).some(function(x){return String(x.invid||"").toUpperCase()===String(e.data.invid||"").toUpperCase();})){alert(e.data.invid+" is already used by another invoice in the folder — restore skipped.");return;}
+    invoiceLog.unshift(e.data);
+    if(typeof renderSavedInvoices==="function")renderSavedInvoices();
   }
   trash.splice(i,1);
   audit(e.kind,"restored",e.label);
@@ -6743,7 +6766,7 @@ function renderTrash(grid){
     "<div class='tbl-wrap'><table><thead><tr><th>Type</th><th>Item</th><th>Details</th><th>Deleted</th><th>Expires</th><th></th></tr></thead><tbody>"+
     (rows.map(function(e){
       var at=Date.parse(e.at||"")||Date.now();var left=Math.max(0,Math.ceil((at+TRASH_DAYS*864e5-Date.now())/864e5));
-      return "<tr><td><span class='pill "+(e.kind==="tour"?"open":"plain")+"'>"+(e.kind==="tour"?"Tour":"Booking")+"</span></td><td class='strong'>"+esc(e.label)+"</td><td style='color:var(--ink-soft)'>"+esc(e.sub||"")+"</td><td class='nowrap'>"+dShort(String(e.at||"").slice(0,10))+"</td><td class='nowrap "+(left<=5?"strong":"")+"' style='"+(left<=5?"color:var(--coral)":"")+"'>in "+left+" day"+(left===1?"":"s")+"</td>"+
+      return "<tr><td><span class='pill "+(e.kind==="tour"?"open":"plain")+"'>"+(e.kind==="tour"?"Tour":(e.kind==="invoice"?"Invoice":"Booking"))+"</span></td><td class='strong'>"+esc(e.label)+"</td><td style='color:var(--ink-soft)'>"+esc(e.sub||"")+"</td><td class='nowrap'>"+dShort(String(e.at||"").slice(0,10))+"</td><td class='nowrap "+(left<=5?"strong":"")+"' style='"+(left<=5?"color:var(--coral)":"")+"'>in "+left+" day"+(left===1?"":"s")+"</td>"+
         "<td><div class='tbl-actions'><button class='btn btn-primary btn-sm' onclick=\"restoreTrash('"+e.id+"')\">Restore</button><button class='btn btn-ghost btn-sm' style='color:var(--coral)' title='Delete permanently' onclick=\"purgeTrash('"+e.id+"')\">Delete</button></div></td></tr>";
     }).join("")||"<tr><td colspan='6' class='empty'>The trash is empty. Deleted tours and bookings will appear here for "+TRASH_DAYS+" days.</td></tr>")+
     "</tbody></table></div></div>";
@@ -7129,7 +7152,7 @@ function viewInvoices(){
       "<div id='acceptedQuotes'></div>"+
     "</div>"+
     "<div class='card'>"+
-      "<div class='card-pad' style='padding-bottom:0'><div class='eyebrow'>Folder</div><div class='h-sec' style='margin-bottom:6px'>Saved invoices</div></div>"+
+      "<div class='card-pad fd-headrow' style='padding-bottom:0'><div><div class='eyebrow'>Folder</div><div class='h-sec' style='margin-bottom:6px'>Saved invoices</div></div><button class='btn btn-primary btn-sm' onclick='openUploadInvoice()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='width:15px;height:15px'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/></svg>Upload invoice</button></div>"+
       "<div id='savedInvoices'></div>"+
     "</div>"+
   "</section>";
@@ -7577,7 +7600,7 @@ function docFinalizeHtml(html){
 function syncDocFigures(){
   var changed=0;
   var box=document.createElement("div");
-  (invoiceLog||[]).forEach(function(r){if(r&&r.html&&/<(input|button)/i.test(r.html)){r.html=docFinalizeHtml(r.html);changed++;}});
+  (invoiceLog||[]).forEach(function(r){if(r&&!r.uploaded&&r.html&&/<(input|button)/i.test(r.html)){r.html=docFinalizeHtml(r.html);changed++;}});
   (quotationLog||[]).forEach(function(r){
     if(!r||!r.html)return;
     box.innerHTML=r.html;
@@ -7588,7 +7611,7 @@ function syncDocFigures(){
     if(q.changed){r.html=box.innerHTML;changed++;}
   });
   (invoiceLog||[]).forEach(function(r){
-    if(!r||!r.html)return;
+    if(!r||!r.html||r.uploaded)return;
     box.innerHTML=r.html;
     var v=docRecalcInvoice(box,null,false);if(!v)return;
     var upd=function(k,val){if(val!=null&&r[k]!==val){r[k]=val;changed++;}};
@@ -7602,10 +7625,10 @@ function migrateDocNumbers(){
   var changed=0;
   /* records saved without a client name pick it up from the document itself */
   [quotationLog,invoiceLog].forEach(function(list){(list||[]).forEach(function(r){if(r&&!r.guest){var g=docClientFromHtml(r.html);if(g){r.guest=g;changed++;}}});});
-  var fix=function(list,field,kind){(list||[]).forEach(function(r){if(!r||!r[field])return;var nn=normalizeDocNo(r[field],kind);if(nn&&nn!==r[field]){var old=r[field];r[field]=nn;if(r.html)r.html=String(r.html).split(old).join(nn);r.updatedAt=new Date().toISOString();changed++;}});};
+  var fix=function(list,field,kind){(list||[]).forEach(function(r){if(!r||!r[field]||r.uploaded)return;var nn=normalizeDocNo(r[field],kind);if(nn&&nn!==r[field]){var old=r[field];r[field]=nn;if(r.html)r.html=String(r.html).split(old).join(nn);r.updatedAt=new Date().toISOString();changed++;}});};
   fix(quotationLog,"qid","q");fix(invoiceLog,"invid","inv");
   (quotationLog||[]).forEach(function(r){if(r&&r.html&&hasOldDocMeta(r.html)){var nh=refreshDocMeta(r.html,quoteMetaRow(r.qid,r.date,r.validUntil,r.departure,{name:r.guest,address:r.address,gst:r.gst}),true);if(nh!==r.html){r.html=nh;changed++;}}});
-  (invoiceLog||[]).forEach(function(r){if(r&&r.html&&hasOldDocMeta(r.html)){var nh=refreshDocMeta(r.html,invoiceMetaRow(r.invid,r.date,{name:r.guest,address:r.address,gst:r.gst},r.startDate,r.endDate),true);if(nh!==r.html){r.html=nh;changed++;}}});
+  (invoiceLog||[]).forEach(function(r){if(r&&!r.uploaded&&r.html&&hasOldDocMeta(r.html)){var nh=refreshDocMeta(r.html,invoiceMetaRow(r.invid,r.date,{name:r.guest,address:r.address,gst:r.gst},r.startDate,r.endDate),true);if(nh!==r.html){r.html=nh;changed++;}}});
   if(changed){audit("documents","renumbered",changed+" document number(s) → PREFIX-YEAR-Qnn / INnn");if(typeof persistData==="function")persistData();}
   try{changed+=syncDocFigures();}catch(e){console.warn("syncDocFigures",e);}
   return changed;
@@ -9347,8 +9370,8 @@ function quoteConversion(){
 }
 /* The saved-quotations folder rendered inside the Group Quotation module. */
 /* Icon buttons for folder rows: open / edit / delete. */
-var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>",cancel:"<circle cx='12' cy='12' r='9'/><path d='M5.6 5.6l12.8 12.8'/>",tour:"<path d='M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z'/><path d='M3.3 7l8.7 5 8.7-5M12 22V12'/>",redo:"<path d='M21 12a9 9 0 1 1-2.6-6.4'/><path d='M21 3v6h-6'/>",num:"<path d='M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'/>"};
-var FD_LABELS={open:"Open",edit:"Edit",del:"Delete",cancel:"Cancel",redo:"Re-issue",num:"Number",tour:"Tour"};
+var FD_ICONS={open:"<circle cx='12' cy='12' r='3'/><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/>",edit:"<path d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/>",del:"<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>",cancel:"<circle cx='12' cy='12' r='9'/><path d='M5.6 5.6l12.8 12.8'/>",tour:"<path d='M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z'/><path d='M3.3 7l8.7 5 8.7-5M12 22V12'/>",redo:"<path d='M21 12a9 9 0 1 1-2.6-6.4'/><path d='M21 3v6h-6'/>",num:"<path d='M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'/>",dl:"<path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/>"};
+var FD_LABELS={open:"Open",edit:"Edit",del:"Delete",cancel:"Cancel",redo:"Re-issue",num:"Number",tour:"Tour",dl:"Download"};
 function fdIcon(kind,fn,title,label){return "<button class='fd-ic"+(kind==="del"?" del":"")+(kind==="tour"?" pri":"")+"' data-l='"+(label||FD_LABELS[kind]||"")+"' title='"+title+"' aria-label='"+title+"' onclick=\"event.stopPropagation();"+fn+"\"><svg viewBox='0 0 24 24'>"+FD_ICONS[kind]+"</svg></button>";}
 /* Phone-only figure tiles under a folder row (Total / Due / Status …). */
 function fdFigs(arr){return "<div class='fd-figs'>"+(arr||[]).filter(Boolean).map(function(f){return "<div class='fd-fig "+(f.cls||"")+"'><small>"+f.l+"</small><b>"+f.v+"</b></div>";}).join("")+"</div>";}
@@ -10165,6 +10188,7 @@ function saveCurrentInvoice(){
 }
 function openSavedInvoice(id){
   var rec=invoiceLog.find(function(x){return x.id===id;});if(!rec)return;
+  if(rec.uploaded){openUploadedInvoice(id);return;}
   _invModalInv=_curInvoice={invid:rec.invid,title:rec.title,clientType:rec.clientType,client:{name:rec.guest,address:rec.address,gst:rec.gst},date:rec.date,savedId:rec.id,
     total:rec.total,grandTotal:rec.grandTotal,gstRate:rec.gstRate,gstAmount:rec.gstAmount,deposit:rec.deposit,pending:rec.pending,quotedTotal:rec.quotedTotal,isSess:!!rec.isSess,stage:rec.stage||"tax",tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",startDate:rec.startDate||"",endDate:rec.endDate||"",startISO:rec.startISO||"",endISO:rec.endISO||"",participants:rec.participants,
     gstMode:rec.gstMode||undefined,cgstPct:rec.cgstPct,sgstPct:rec.sgstPct,igstPct:rec.igstPct,payAcc:rec.payAcc||"",dueDate:rec.dueDate||"",fromQuote:rec.fromQuote||"",tourRef:rec.tourRef||"",depositReceived:!!rec.depositReceived,paidInFull:!!rec.paidInFull,paid:+rec.paid||0};
@@ -10194,12 +10218,11 @@ function invNumOf(r){var m=String((r&&r.invid)||"").match(/(?:INV-?|IN)(\d+)\s*$
 function invIsLatest(rec){var n=invNumOf(rec);if(!n)return true;return !(invoiceLog||[]).some(function(x){return x&&x.id!==rec.id&&invNumOf(x)>n;});}
 function deleteSavedInvoice(id){
   var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
-  var msg=invIsLatest(rec)
-    ?"Delete "+rec.invid+"? It is the latest invoice, so its number will be reused by the next one."
-    :"Delete "+rec.invid+"?\n\nLater invoices already carry the next numbers, so this leaves a gap in the series. Cancel (the ⊘ button) keeps the number in the folder with a CANCELLED stamp instead.\n\nDelete anyway?";
+  var msg="Move "+rec.invid+" to the Trash?\n\nIt can be restored from Tours → Trash."+(rec.uploaded?" The stored file is kept.":(invIsLatest(rec)?" It is the latest invoice, so its number will be reused by the next one.":"\n\nLater invoices already carry the next numbers, so this leaves a gap in the series. Cancel (the ⊘ button) keeps the number in the folder with a CANCELLED stamp instead."));
   if(!confirm(msg))return;
+  trash.unshift({id:"TR"+Date.now(),kind:"invoice",at:new Date().toISOString(),label:rec.invid+" · "+(rec.title||""),sub:[rec.guest,(rec.grandTotal!=null?fmt(rec.grandTotal):""),rec.date].filter(Boolean).join(" · "),data:JSON.parse(JSON.stringify(rec))});
   invoiceLog=invoiceLog.filter(function(x){return x.id!==id;});
-  audit("invoice","deleted",rec.invid+" · "+(rec.title||""));
+  audit("invoice","trashed",rec.invid+" · "+(rec.title||""));
   persistData();renderSavedInvoices();
 }
 /* Change the number of a saved invoice: the record, its document and the folder follow. */
@@ -10256,6 +10279,226 @@ function cancelSavedInvoice(id){
   rec.updatedAt=new Date().toISOString();
   persistData();renderSavedInvoices();
 }
+/* ===== UPLOADED INVOICES (build 376) ========================================
+   Invoices → Saved invoices → Upload invoice. The file (PDF / JPG / PNG) goes to
+   the private `documents` storage bucket under <workspace>/invoices/ (only
+   members of the company can read it — supabase/saas/invoice-files.sql); the
+   details (number, type, date, guest, tour, amounts) are saved as an invoice
+   record in the folder, synced with the rest of the data. A PDF is read in the
+   browser to fill the details in; everything stays editable before saving.
+   Files are never overwritten or deleted from the console. */
+var DOC_BUCKET="documents";
+var _upInv={file:null,parsed:null};
+function upEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/"/g,"&quot;");}
+function upNum(v){var n=parseFloat(String(v==null?"":v).replace(/[,\s₹]/g,""));return isFinite(n)?n:null;}
+function upTypeLabel(r){return r.status==="Cancelled"?"Cancelled":(r.nonGst?"Non-GST":(r.stage==="proforma"?"Proforma":"Tax invoice"));}
+/* pdf.js is loaded only when a PDF is chosen (cdnjs, jsdelivr as fallback). */
+function loadPdfJs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  var srcs=[["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"],
+            ["https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"]];
+  var tryOne=function(i){return new Promise(function(res,rej){
+    if(i>=srcs.length){rej(new Error("PDF reader could not be loaded"));return;}
+    var s=document.createElement("script");s.src=srcs[i][0];
+    s.onload=function(){if(window.pdfjsLib){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=srcs[i][1];}catch(e){}res(window.pdfjsLib);}else tryOne(i+1).then(res,rej);};
+    s.onerror=function(){tryOne(i+1).then(res,rej);};
+    document.head.appendChild(s);
+  });};
+  return tryOne(0);
+}
+async function pdfText(file){
+  var lib=await loadPdfJs();
+  var buf=await file.arrayBuffer();
+  var doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+  var out=[];
+  for(var p=1;p<=Math.min(doc.numPages,3);p++){
+    var pg=await doc.getPage(p);var tc=await pg.getTextContent();
+    out.push(tc.items.map(function(it){return it.str+(it.hasEOL?"\n":" ");}).join(""));
+  }
+  return out.join("\n");
+}
+/* Best-effort reading of an invoice's text. Nothing here is trusted blindly:
+   the form shows every value for checking before Save. */
+function parseInvoiceText(t){
+  var s=String(t||"").replace(/[ \t ]+/g," ");
+  var flat=s.replace(/\s+/g," ");
+  var money="(?:₹|Rs\\.?|INR)?\\s*([\\d,]+(?:\\.\\d{1,2})?)";
+  var out={};
+  var m=flat.match(/(?:Invoice\s*(?:No\.?|Number|#)|Inv\.?\s*No\.?|Bill\s*No\.?)\s*[:\-]?\s*([A-Za-z0-9][A-Za-z0-9\/\-]{1,24})/i);
+  if(m)out.no=m[1].replace(/[\/\-]+$/,"");
+  m=flat.match(/(?:Date\s*of\s*invoice|Invoice\s*Date|Bill\s*Date|Dated)\s*[:\-]?\s*(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/i)||flat.match(/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](20\d{2})\b/);
+  if(m){var y=m[3].length===2?"20"+m[3]:m[3];var dd=+m[1],mm=+m[2];if(dd>=1&&dd<=31&&mm>=1&&mm<=12)out.dateISO=y+"-"+pad2(mm)+"-"+pad2(dd);}
+  m=flat.match(/(?:Invoice\s*To|Bill(?:ed)?\s*To|Customer\s*Name|Client\s*Name)\s*[:\-]?\s*([A-Za-z][A-Za-z.'& ]{1,60}?)(?=\s+(?:Address|GST|GSTIN|Invoice|Date|Phone|Mob|Email|Place|State|PAN|Contact)\b|\s*$)/i);
+  if(m)out.guest=m[1].trim();
+  var best=function(re){var x,v=null;re.lastIndex=0;while((x=re.exec(flat))){var n=upNum(x[1]);if(n!=null&&(v==null||n>v))v=n;}return v;};
+  var tot=best(new RegExp("(?:Grand\\s*Total(?:\\s*\\(incl\\.?\\s*GST\\))?|Total\\s*Amount(?:\\s*Payable)?|Invoice\\s*Total|Amount\\s*Payable|Net\\s*Payable|Total\\s*Payable)\\s*[:\\-]?\\s*"+money,"gi"));
+  if(tot==null)tot=best(new RegExp("\\bTotal\\b\\s*[:\\-]?\\s*"+money,"gi"));
+  if(tot!=null)out.total=tot;
+  var tg=flat.match(new RegExp("Total\\s*(?:GST|Tax)(?:\\s*Amount)?\\s*[:\\-]?\\s*"+money,"i"));
+  if(tg)out.gst=upNum(tg[1]);
+  else{
+    var per={},x,re=/\b(CGST|SGST|UTGST|IGST)\b[^%₹\d]{0,14}(?:[\d.]+\s*%)?[^₹\d]{0,12}(?:₹|Rs\.?|INR)?\s*([\d,]+(?:\.\d{1,2})?)/gi;
+    while((x=re.exec(flat))){var k=x[1].toUpperCase();if(k==="UTGST")k="SGST";var n=upNum(x[2]);if(n!=null&&(per[k]==null||n>per[k]))per[k]=n;}
+    var g=(per.IGST||0)+(per.CGST||0)+(per.SGST||0);if(g>0)out.gst=Math.round(g*100)/100;
+  }
+  var tx=flat.match(new RegExp("(?:Taxable\\s*(?:Value|Amount)|Sub[\\s\\-]*total)\\s*[:\\-]?\\s*"+money,"i"));
+  if(tx)out.taxable=upNum(tx[1]);
+  var rc=flat.match(new RegExp("(?:Deposit(?:\\s*amount)?\\s*\\(received\\)|Amount\\s*Received|Advance\\s*Received|Amount\\s*Paid)\\s*[:\\-]?\\s*"+money,"i"));
+  if(rc)out.received=upNum(rc[1]);
+  if(/pro[\s\-]?forma/i.test(flat))out.type="proforma";
+  else if(/tax\s*invoice/i.test(flat)&&(out.gst>0||/GSTIN/i.test(flat)))out.type="tax";
+  else out.type="nongst";
+  return out;
+}
+function openUploadInvoice(id){
+  var rec=id?(invoiceLog||[]).find(function(x){return x.id===id;}):null;
+  _upInv={file:null,parsed:null,editId:rec?rec.id:null};
+  var v=function(k,d){return rec&&rec[k]!=null?rec[k]:(d==null?"":d);};
+  var type=rec?(rec.nonGst?"nongst":(rec.stage==="proforma"?"proforma":"tax")):"tax";
+  var names={};(customers||[]).forEach(function(c){if(c&&c.name)names[c.name]=1;});(bookings||[]).forEach(function(b){if(b&&b.guest)names[b.guest]=1;});
+  var tourOpts="<option value=''>— Not linked to a tour —</option>"+(tours||[]).slice().sort(function(a,b){return (typeof tourCodeNum==="function"?tourCodeNum(a)-tourCodeNum(b):0);}).map(function(t){return "<option value='"+upEsc(t.id)+"' "+(rec&&rec.tourRef===t.id?"selected":"")+">"+upEsc(tourCode(t)+" · "+(t.name||shortName(t)))+"</option>";}).join("");
+  var body="<div class='up-inv-form'>"+
+    "<div class='field full'><label>Invoice file <span class='hint'>(PDF, JPG or PNG, up to 10 MB"+(rec&&rec.file?"; leave empty to keep "+upEsc(rec.file.name):"")+")</span></label>"+
+      "<label class='up-drop' id='upDrop'><input type='file' id='up_file' accept='application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp' onchange='upFileChosen(this)'>"+
+      "<span class='up-drop-t' id='upDropT'>Choose a file or drop it here</span><span class='up-drop-s' id='upDropS'>A PDF is read automatically to fill in the details below.</span></label></div>"+
+    "<div class='form-grid'>"+
+      "<div class='field'><label>Invoice number *</label><input class='input mono' id='up_no' value='"+upEsc(v("invid"))+"' placeholder='e.g. IEBT/26-27/TI01'></div>"+
+      "<div class='field'><label>Type</label><select class='input' id='up_type'><option value='tax' "+(type==="tax"?"selected":"")+">Tax invoice (GST)</option><option value='proforma' "+(type==="proforma"?"selected":"")+">Proforma invoice</option><option value='nongst' "+(type==="nongst"?"selected":"")+">Non-GST invoice</option></select></div>"+
+      "<div class='field'><label>Invoice date *</label><input class='input' type='date' id='up_date' value='"+upEsc(v("dateISO")||(rec&&rec.date?dmyToISO(rec.date):""))+"'></div>"+
+      "<div class='field'><label>Guest</label><input class='input' id='up_guest' list='up_guests' value='"+upEsc(v("guest"))+"' placeholder='Name on the invoice'><datalist id='up_guests'>"+Object.keys(names).sort().map(function(n){return "<option value='"+upEsc(n)+"'>";}).join("")+"</datalist></div>"+
+      "<div class='field full'><label>Tour</label><select class='input' id='up_tour'>"+tourOpts+"</select></div>"+
+      "<div class='field'><label>Taxable value (₹)</label><input class='input mono' id='up_taxable' inputmode='decimal' value='"+upEsc(v("taxable"))+"'></div>"+
+      "<div class='field'><label>GST amount (₹)</label><input class='input mono' id='up_gst' inputmode='decimal' value='"+upEsc(v("gstAmount"))+"'></div>"+
+      "<div class='field'><label>Invoice total (₹) *</label><input class='input mono' id='up_total' inputmode='decimal' value='"+upEsc(rec?(rec.grandTotal!=null?rec.grandTotal:rec.total):"")+"'></div>"+
+      "<div class='field'><label>Amount received (₹)</label><input class='input mono' id='up_recv' inputmode='decimal' value='"+upEsc(rec?(rec.paid!=null?rec.paid:rec.deposit):"")+"'></div>"+
+      "<div class='field'><label>Balance due by</label><input class='input' type='date' id='up_due' value='"+upEsc(v("dueDate"))+"'></div>"+
+      "<div class='field'><label>Title <span class='hint'>(shown in the folder)</span></label><input class='input' id='up_title' value='"+upEsc(rec&&rec.uploadedTitle?rec.uploadedTitle:"")+"' placeholder='Tour name or what the invoice is for'></div>"+
+      "<div class='field full'><label>Notes</label><input class='input' id='up_notes' value='"+upEsc(v("notes"))+"' placeholder='Optional'></div>"+
+    "</div><div class='up-status' id='upStatus'></div></div>";
+  modalForm("Invoices",rec?"Edit uploaded invoice":"Upload an invoice",body,"saveUploadedInvoice",rec?"Save changes":"Save to folder");
+  var drop=document.getElementById("upDrop");
+  if(drop){["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
+    ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
+    drop.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)upHandleFile(f);});}
+}
+function upFileChosen(input){var f=input.files&&input.files[0];if(f)upHandleFile(f);}
+async function upHandleFile(f){
+  var st=document.getElementById("upStatus"),t=document.getElementById("upDropT"),s=document.getElementById("upDropS");
+  var okType=/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)||/\.(pdf|jpe?g|png|webp)$/i.test(f.name);
+  if(!okType){alert("Please choose a PDF, JPG or PNG file.");return;}
+  if(f.size>10*1048576){alert("This file is larger than 10 MB. Please choose a smaller file.");return;}
+  _upInv.file=f;
+  if(t)t.textContent=f.name;if(s)s.textContent=Math.max(1,Math.round(f.size/1024))+" KB";
+  var isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
+  if(!isPdf){if(st)st.textContent="Image chosen: please type the details in.";return;}
+  if(st){st.className="up-status";st.textContent="Reading the PDF…";}
+  try{
+    var txt=await pdfText(f);var p=parseInvoiceText(txt);_upInv.parsed=p;
+    var put=function(id,val){var el=document.getElementById(id);if(el&&val!=null&&val!==""&&!String(el.value||"").trim())el.value=val;};
+    put("up_no",p.no);put("up_date",p.dateISO);put("up_guest",p.guest);put("up_total",p.total);put("up_gst",p.gst);put("up_taxable",p.taxable);put("up_recv",p.received);
+    if(p.type){var ty=document.getElementById("up_type");if(ty&&!_upInv.editId)ty.value=p.type;}
+    var got=["no","dateISO","guest","total","gst"].filter(function(k){return p[k]!=null&&p[k]!=="";}).length;
+    if(st){st.className="up-status ok";st.textContent=got?"Filled "+got+" detail"+(got===1?"":"s")+" from the PDF. Please check them before saving.":"The PDF has no readable text (a scan?). Please type the details in.";}
+  }catch(e){if(st){st.className="up-status warn";st.textContent="The PDF could not be read here ("+(e.message||e)+"). Please type the details in.";}}
+}
+function upSummaryHtml(r){
+  var row=function(l,v){return v==null||v===""?"":"<tr><td style='padding:7px 10px;color:#6b7a73;width:42%'>"+l+"</td><td style='padding:7px 10px'>"+v+"</td></tr>";};
+  return "<div class='up-inv-sum' style='font-size:13px'><div style='font-weight:700;margin-bottom:6px'>Uploaded document · "+upEsc(upTypeLabel(r))+"</div><table style='width:100%;border-collapse:collapse'>"+
+    row("Number",upEsc(r.invid))+row("Date",upEsc(r.date))+row("Guest",upEsc(r.guest))+row("Tour",upEsc(r.title))+
+    row("Taxable value",r.taxable!=null?fmt(r.taxable):"")+row("GST",r.gstAmount!=null?fmt(r.gstAmount):"")+row("Grand total",r.grandTotal!=null?fmt(r.grandTotal):"")+
+    row("Received",r.paid!=null?fmt(r.paid):"")+row("Balance",r.pending!=null?fmt(r.pending):"")+row("File",r.file?upEsc(r.file.name):"not attached")+row("Notes",upEsc(r.notes))+
+    "</table></div>";
+}
+async function saveUploadedInvoice(){
+  var g=function(id){var el=document.getElementById(id);return el?String(el.value||"").trim():"";};
+  var no=g("up_no"),dateISO=g("up_date"),total=upNum(g("up_total"));
+  if(!no){alert("Please enter the invoice number.");return;}
+  if(!dateISO){alert("Please enter the invoice date.");return;}
+  if(total==null||total<0){alert("Please enter the invoice total.");return;}
+  var editId=_upInv.editId;
+  var clash=(invoiceLog||[]).find(function(x){return x.id!==editId&&String(x.invid||"").trim().toUpperCase()===no.toUpperCase();});
+  if(clash){alert(no+" is already in the folder ("+(clash.title||clash.guest||"another invoice")+"). Use a different number, or open that invoice instead.");return;}
+  if(!editId&&!_upInv.file&&!confirm("No file chosen. Save only the details, without the document?"))return;
+  var btn=document.querySelector("#modal .modal-foot .btn-primary");if(btn){btn.disabled=true;btn.textContent="Saving…";}
+  var done=function(){if(btn){btn.disabled=false;btn.textContent=editId?"Save changes":"Save to folder";}};
+  var rec=editId?(invoiceLog||[]).find(function(x){return x.id===editId;}):null;
+  var id=rec?rec.id:("UP"+Date.now().toString(36)+Math.floor(Math.random()*1000));
+  var fileInfo=rec?rec.file:null;
+  if(_upInv.file){
+    var cl=sbClient();
+    var ws=(typeof wsTag==="function"?wsTag():"")||"workspace";
+    var safe=String(_upInv.file.name||"invoice").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-80);
+    var path=ws+"/invoices/"+id+"-"+Date.now().toString(36)+"-"+safe;
+    var up=null,err="";
+    if(!cl||window.__DEMO__)err="not signed in";
+    else{try{up=await cl.storage.from(DOC_BUCKET).upload(path,_upInv.file,{upsert:false,contentType:_upInv.file.type||undefined});if(up&&up.error)err=up.error.message||String(up.error);}catch(e){err=e.message||String(e);}}
+    if(err){
+      var notSetUp=/bucket|not found|row-level|security|policy|permission|unauthori/i.test(err);
+      if(!confirm("The file could not be stored"+(notSetUp?" because invoice storage is not switched on yet (run supabase/saas/invoice-files.sql once in Supabase → SQL Editor)":" ("+err+")")+".\n\nSave the details now and attach the file later with Edit?")){done();return;}
+    }else{
+      if(rec&&rec.file){rec.fileHistory=(rec.fileHistory||[]).concat([rec.file]);}
+      fileInfo={bucket:DOC_BUCKET,path:path,name:_upInv.file.name,type:_upInv.file.type||"",size:_upInv.file.size,at:new Date().toISOString()};
+    }
+  }
+  var type=g("up_type")||"tax";
+  var tourId=g("up_tour");var t=tourId?(tours||[]).find(function(x){return x.id===tourId;}):null;
+  var recv=upNum(g("up_recv"));var gst=upNum(g("up_gst"));var taxable=upNum(g("up_taxable"));
+  var title=g("up_title")||(t?(t.name||shortName(t)):"")||"Uploaded invoice";
+  var now=new Date().toISOString();
+  var r=rec||{id:id,createdAt:now,uploaded:true,savedAt:now};
+  var oldNo=rec?rec.invid:"";
+  r.invid=no;r.title=title;r.tour=title;r.uploadedTitle=g("up_title");r.tourRef=t?t.id:"";r.tourCode=t?tourCode(t):"";
+  r.guest=g("up_guest");r.date=dShort(dateISO);r.dateISO=dateISO;
+  r.stage=type==="proforma"?"proforma":"tax";r.nonGst=(type==="nongst");
+  r.taxable=taxable;r.gstAmount=gst;r.grandTotal=total;r.total=(taxable!=null?taxable:(gst!=null?Math.max(0,total-gst):total));
+  r.paid=recv!=null?recv:0;r.deposit=r.paid;r.pending=Math.max(0,Math.round((total-r.paid)*100)/100);r.paidInFull=total>0&&r.pending<=0;r.depositReceived=r.paid>0;
+  r.dueDate=g("up_due");r.notes=g("up_notes");r.file=fileInfo;r.updatedAt=now;r.uploaded=true;
+  if(t){r.startDate=t.start||"";r.endDate=t.end||"";}
+  r.html=upSummaryHtml(r);
+  if(!rec)invoiceLog.unshift(r);
+  audit("invoice",rec?"edited":"uploaded",no+(oldNo&&oldNo!==no?" (was "+oldNo+")":"")+" · "+(r.guest||title)+" · "+fmt(total)+(fileInfo?"":" · no file"));
+  persistData();
+  done();closeModal();
+  if(typeof renderSavedInvoices==="function")renderSavedInvoices();
+}
+async function upSignedUrl(rec,download){
+  var cl=sbClient();if(!cl||!rec||!rec.file)return null;
+  var r=await cl.storage.from(rec.file.bucket||DOC_BUCKET).createSignedUrl(rec.file.path,3600,download?{download:rec.file.name||true}:undefined);
+  if(r&&r.error)throw r.error;
+  return r&&r.data&&r.data.signedUrl;
+}
+async function downloadUploadedInvoice(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  if(!rec.file){alert("No file is attached to "+rec.invid+". Use Edit to attach one.");return;}
+  try{var u=await upSignedUrl(rec,true);if(!u)throw new Error("not signed in");var a=document.createElement("a");a.href=u;a.rel="noopener";document.body.appendChild(a);a.click();document.body.removeChild(a);}
+  catch(e){alert("The file could not be fetched: "+(e.message||e));}
+}
+function openUploadedInvoice(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  var isImg=rec.file&&(/^image\//.test(rec.file.type||"")||/\.(jpe?g|png|webp)$/i.test(rec.file.name||""));
+  document.getElementById("modal").innerHTML=
+    "<div class='modal-head'><div><div class='eyebrow'>Uploaded · "+upEsc(upTypeLabel(rec))+"</div><div class='h-sec'>"+upEsc(rec.title)+"</div><div style='font-size:12px;color:var(--ink-soft);margin-top:2px'><span class='mono'>"+upEsc(rec.invid)+"</span> · "+upEsc(rec.date||"")+"</div></div>"+XBTN+"</div>"+
+    "<div class='modal-body'><div class='up-view'>"+
+      "<div class='up-view-doc' id='upViewDoc'>"+(rec.file?"<div class='up-note'>Loading the document…</div>":"<div class='up-note'>No file attached. Press Edit to attach the PDF or photo.</div>")+"</div>"+
+      "<div class='up-view-side'>"+upSummaryHtml(rec)+"</div>"+
+    "</div></div>"+
+    "<div class='modal-foot' style='display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap'>"+
+      "<button class='btn btn-ghost' onclick='closeModal()'>Close</button>"+
+      "<button class='btn btn-ghost' onclick=\"openUploadInvoice('"+rec.id+"')\">Edit details</button>"+
+      (rec.file?"<button class='btn btn-primary' onclick=\"downloadUploadedInvoice('"+rec.id+"')\">Download</button>":"")+
+    "</div>";
+  var m=document.getElementById("modal");if(m)m.style.maxWidth="980px";
+  openScrim();
+  if(rec.file){
+    upSignedUrl(rec,false).then(function(u){
+      var box=document.getElementById("upViewDoc");if(!box)return;
+      if(!u){box.innerHTML="<div class='up-note'>Sign in to view the document.</div>";return;}
+      box.innerHTML=(isImg?"<img src='"+upEsc(u)+"' alt='"+upEsc(rec.file.name)+"'>":"<iframe src='"+upEsc(u)+"' title='"+upEsc(rec.file.name)+"'></iframe><div class='up-open-btn'><b>"+upEsc(rec.file.name)+"</b><a class='btn btn-primary btn-sm' href='"+upEsc(u)+"' target='_blank' rel='noopener'>Open document</a></div>")+
+        "<a class='up-open' href='"+upEsc(u)+"' target='_blank' rel='noopener'>Open in a new tab</a>";
+    }).catch(function(e){var box=document.getElementById("upViewDoc");if(box)box.innerHTML="<div class='up-note warn'>The document could not be loaded: "+upEsc(e.message||e)+"</div>";});
+  }
+}
+
 function renderSavedInvoices(){
   if(typeof migrateDocNumbers==="function")migrateDocNumbers();
   var el=document.getElementById("savedInvoices");if(!el)return;
@@ -10263,10 +10506,10 @@ function renderSavedInvoices(){
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved invoices yet. Open the Cost Calculator, press <b>Invoice</b>, then <b>Save invoice</b>.</div>";return;}
   var esc=function(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   var catOf=function(r){if(r.status==="Cancelled")return "cancelled";return (+r.pending||0)>0?"pending":"paid";};
-  var kindOf=function(r){return r.stage==="proforma"?"proforma":"tax";};
+  var kindOf=function(r){return r.nonGst?"nongst":(r.stage==="proforma"?"proforma":"tax");};
   var iCount=function(k){return list.filter(function(r){return k==="all"||catOf(r)===k||(k!=="cancelled"&&kindOf(r)===k&&catOf(r)!=="cancelled");}).length;};
-  var tabs=fdTabs([{k:"all",l:"All",n:list.length},{k:"pending",l:"Balance due",n:iCount("pending")},{k:"paid",l:"Paid",n:iCount("paid")},{k:"proforma",l:"Proforma",n:iCount("proforma")},{k:"tax",l:"Tax invoice",n:iCount("tax")},{k:"cancelled",l:"Cancelled",n:iCount("cancelled")}],_ifTab,"ifTab");
-  var shown=list.filter(function(r){return _ifTab==="all"||catOf(r)===_ifTab||(_ifTab!=="cancelled"&&kindOf(r)===_ifTab&&catOf(r)!=="cancelled");});
+  var tabs=fdTabs([{k:"all",l:"All",n:list.length},{k:"pending",l:"Balance due",n:iCount("pending")},{k:"paid",l:"Paid",n:iCount("paid")},{k:"proforma",l:"Proforma",n:iCount("proforma")},{k:"tax",l:"Tax invoice",n:iCount("tax")}].concat(iCount("nongst")?[{k:"nongst",l:"Non-GST",n:iCount("nongst")}]:[]).concat([{k:"uploaded",l:"Uploaded",n:list.filter(function(r){return r.uploaded;}).length},{k:"cancelled",l:"Cancelled",n:iCount("cancelled")}]),_ifTab,"ifTab");
+  var shown=list.filter(function(r){return _ifTab==="all"||(_ifTab==="uploaded"&&r.uploaded)||catOf(r)===_ifTab||(_ifTab!=="cancelled"&&kindOf(r)===_ifTab&&catOf(r)!=="cancelled");});
   el.innerHTML=tabs+(shown.length?"":fdEmpty())+shown.map(function(r){
     var pro=r.stage==="proforma",can=r.status==="Cancelled";
     var due=(!can&&(+r.pending||0)>0),gt=(r.grandTotal!=null?r.grandTotal:r.total);
@@ -10274,8 +10517,8 @@ function renderSavedInvoices(){
       "<div class='fd-main' onclick=\"openSavedInvoice('"+r.id+"')\">"+fdL1(esc(r.invid))+"<div class='fd-t'><span class='id'>"+esc(r.invid)+"</span>"+esc(r.title)+"</div>"+
         "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):"",can?"cancelled "+dDash(String(r.cancelledAt||"").slice(0,10))+" · number retained":""].filter(Boolean).join(" · ")+(due?"<span class='fd-inl' style='color:#c43c3c;font-weight:600'> · "+fmt(+r.pending)+" due"+(r.dueDate?" by "+dDash(r.dueDate):"")+"</span>":(!can?"<span class='fd-inl'> · paid in full</span>":""))+"</div>"+
         fdFigs([(gt!=null)?{l:"Total",v:fmt(gt)}:null,due?{l:"Due"+(r.dueDate?" by "+dDash(r.dueDate):""),v:fmt(+r.pending),cls:"bad"}:{l:"Status",v:(can?"Cancelled":"Paid in full"),cls:(can?"muted":"ok")}])+"</div>"+
-      "<div class='fd-side'><span class='fd-tag "+(can?"bad":(pro?"warn":"info"))+"'>"+(can?"Cancelled":(pro?"Proforma":"Tax invoice"))+"</span>"+((gt!=null)?"<span class='fd-amt'>"+fmt(gt)+"</span>":"")+"</div>"+
-      "<div class='fd-acts'>"+((!can&&!invLinkedTour(r))?fdIcon("tour","tourFromSavedInvoice('"+r.id+"')","Create tour — opens the tour dialog filled in from this invoice","Tour"):"")+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+(can?"":fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit"))+fdIcon("redo","reissueInvoice('"+r.id+"')","Re-issue in the current layout — same number, replaces this one")+fdIcon("num","renumberSavedInvoice('"+r.id+"')","Change the invoice number")+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+fdIcon("del","deleteSavedInvoice('"+r.id+"')",invIsLatest(r)?"Delete (latest invoice — its number is reused)":"Delete (leaves a gap in the series)")+"</div>"+
+      "<div class='fd-side'><span class='fd-tag "+(can?"bad":(r.nonGst?"":(pro?"warn":"info")))+"'>"+upTypeLabel(r)+"</span>"+(r.uploaded?"<span class='fd-tag up'>Uploaded</span>":"")+((gt!=null)?"<span class='fd-amt'>"+fmt(gt)+"</span>":"")+"</div>"+
+      "<div class='fd-acts'>"+(r.uploaded?(fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+fdIcon("edit","openUploadInvoice('"+r.id+"')","Edit details")+(r.file?fdIcon("dl","downloadUploadedInvoice('"+r.id+"')","Download the file"):"")+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+fdIcon("del","deleteSavedInvoice('"+r.id+"')","Move to Trash")):"")+(r.uploaded?"":((!can&&!invLinkedTour(r))?fdIcon("tour","tourFromSavedInvoice('"+r.id+"')","Create tour — opens the tour dialog filled in from this invoice","Tour"):"")+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+(can?"":fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit"))+fdIcon("redo","reissueInvoice('"+r.id+"')","Re-issue in the current layout — same number, replaces this one")+fdIcon("num","renumberSavedInvoice('"+r.id+"')","Change the invoice number")+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+fdIcon("del","deleteSavedInvoice('"+r.id+"')",invIsLatest(r)?"Move to Trash (latest invoice — its number is reused)":"Move to Trash (leaves a gap in the series)"))+"</div>"+
     "</div>";
   }).join("");
 }
@@ -12720,7 +12963,7 @@ Hashtags: #AndamanBirding #NicobarMegapode #IslandExplorer #BirdsOfIndia #Endemi
   else addMsg("bot","I can help with that. Try a quick action below, or ask me to draft a quote, summarise your pipeline, or check occupancy. (Demo UI — wiring the model to your real records happens at build time.)");}
 
 /* ===== SETTINGS ===== */
-/* ===== SETTINGS (build 375) — six pages, one at a time ===================== */
+/* ===== SETTINGS (build 376) — six pages, one at a time ===================== */
 var _stgPage="data";
 var STG_PAGES=[["data","Data & backups"],["team","Team"],["integrations","Integrations"],["automation","Automation"],["preferences","Preferences"],["appearance","Appearance"]];
 function stgGo(p){_stgPage=p;try{localStorage.setItem("ieo_stg_page",p);}catch(e){}refreshSettings();var s=document.getElementById("v-settings");if(s)s.scrollIntoView({block:"start"});}
