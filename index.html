@@ -2033,7 +2033,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 381</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 382</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2042,7 +2042,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 381</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 382</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3774,12 +3774,13 @@ async function cloudPush(silent){
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
   if(silent&&_lastKnownCloudTotal>=30&&totalRecordCount()<_lastKnownCloudTotal*0.2){
     console.warn("Auto-push skipped: local data ("+totalRecordCount()+" records) looks drastically smaller than the last known cloud copy ("+_lastKnownCloudTotal+"). Re-pulling instead.");
+    try{localStorage.removeItem("ieo_updated");}catch(e){} /* build 382: take the cloud copy back, even if this device's clock says it is newer */
     cloudPull(true);
     return;
   }
   var wiped=wipedCollections();
   if(wiped.length){
-    if(silent){console.warn("Auto-push skipped: no "+wiped.join(", ")+" on this device while the cloud copy has some. Re-pulling instead.");cloudPull(true);return;}
+    if(silent){console.warn("Auto-push skipped: no "+wiped.join(", ")+" on this device while the cloud copy has some. Re-pulling instead.");try{localStorage.removeItem("ieo_updated");}catch(e){}cloudPull(true);return;}
     if(!confirm("This device has no "+wiped.join(", ")+" but the cloud copy has some. Pushing would erase them on every device. Push anyway?"))return;
   }
   if(!silent)sbStatus("Pushing to cloud…","");
@@ -3814,7 +3815,10 @@ async function cloudPull(silent){
       if(head.error)throw head.error;
       if(!head.data)return "empty";
       var hTs=head.data.updated_at||"",lTs=localUpdated();
-      if(lTs&&!(hTs&&hTs>lTs))return "kept-local";
+      var hN=Date.parse(hTs)||0,lN=Date.parse(lTs)||0;
+      /* build 382: the same moment in a different spelling (…19.95+00:00 / …19.950Z) is "nothing changed" — no download, no upload */
+      if(lTs&&(hTs===lTs||(hN&&lN&&hN===lN)))return "same";
+      if(lTs&&!(hN&&hN>lN))return "kept-local";
     }
     var _tb=performance.now();
     var res=await cl.from("workspaces").select("data,updated_at").eq("id",c.ws||"default").maybeSingle();
@@ -3824,11 +3828,12 @@ async function cloudPull(silent){
     var cd=res.data.data||{};
     _lastKnownCloudTotal=countDataset(cd);
     _lastKnownCloudCounts={};GUARDED_KEYS.forEach(function(k){_lastKnownCloudCounts[k]=(cd[k]||[]).length;});
+    try{localStorage.setItem("ieo_cloud_counts",JSON.stringify({ws:c.ws||"default",counts:_lastKnownCloudCounts,total:_lastKnownCloudTotal}));}catch(e){}
     var cloudTs=res.data.updated_at||"",localTs=localUpdated();
     /* On auto-sync (silent), only overwrite local if the cloud copy is genuinely newer —
        this stops stale cloud data from wiping out your latest local changes/deletions.
        A manual "Pull from cloud" always applies. */
-    var shouldApply=!silent||!localTs||(cloudTs&&cloudTs>localTs);
+    var shouldApply=!silent||!localTs||(cloudTs&&(Date.parse(cloudTs)||0)>(Date.parse(localTs)||0));
     if(!shouldApply){if(!silent)sbStatus("Your local copy is newer — kept your changes.","ok");return "kept-local";}
     _sbApplying=true;
     sbApply(res.data.data,cloudTs);
@@ -14569,6 +14574,20 @@ function loadOrgContext(){
        workspace — otherwise a render side-effect could stamp "just updated" or
        push this transitional (empty) state into the company's cloud row. */
     _sbReady=false;_syncBooting=true;_localDirty=false;
+    var _prevWs="";try{_prevWs=sbConfig().ws||"";}catch(e){}
+    /* Build 382: a reload by the SAME person of the SAME company keeps the copy
+       saved on this device on screen — the cloud is then asked only whether it
+       changed (a few bytes) and downloaded only when it did. Anything else (another
+       person, another company, nothing saved here, or the first sign-in after this
+       build) gets the clean start below, exactly as before. */
+    var _uid=String((window.__authUser&&window.__authUser.id)||window.__orgUserId||"");
+    var _lastUid="";try{_lastUid=localStorage.getItem("ieo_last_uid")||"";}catch(e){}
+    var _hasLocal=false;try{_hasLocal=!!localStorage.getItem(DATA_KEY);}catch(e){}
+    var _sameSession=!!(_uid&&_lastUid===_uid&&_prevWs===org.workspace&&_hasLocal);
+    if(_sameSession){
+      try{var _cc=JSON.parse(localStorage.getItem("ieo_cloud_counts")||"null");if(_cc&&_cc.ws===org.workspace){_lastKnownCloudCounts=_cc.counts||{};_lastKnownCloudTotal=+_cc.total||0;}}catch(e){}
+      _perRecordActive=false;
+    }else{
     /* Wipe any data cached locally from a previous session or company, so this
        company only ever sees its OWN cloud data — and stale data is never pushed
        up into their (empty) workspace. Stash a backup first: this wipe must never
@@ -14580,19 +14599,20 @@ function loadOrgContext(){
        Sheet webhook + view URL — they're stored per-device (not in the synced
        blob), so without this a new company would keep pushing its bookings into
        the previous company's Google Sheet. Same company re-login keeps them. */
-    var _prevWs="";try{_prevWs=sbConfig().ws||"";}catch(e){}
     if(_prevWs!==org.workspace){try{localStorage.removeItem("ieo_sheethook");localStorage.removeItem("ieo_sheetview");}catch(e){}}
-    try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_per_record");localStorage.removeItem("ieo_sync_trips");}catch(e){}
+    try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_per_record");localStorage.removeItem("ieo_sync_trips");localStorage.removeItem("ieo_cloud_counts");}catch(e){}
     try{STORE.forEach(function(s){if(s.arr)s.set([]);});}catch(e){}
     try{tripLogs=[];}catch(e){}
-    try{_lastKnownCloudTotal=0;_localDirty=false;_perRecordActive=false;}catch(e){}
+    try{_lastKnownCloudTotal=0;_lastKnownCloudCounts={};_localDirty=false;_perRecordActive=false;}catch(e){}
+    }
+    try{if(_uid)localStorage.setItem("ieo_last_uid",_uid);}catch(e){}
     try{var cfg=sbConfig();cfg.ws=org.workspace;localStorage.setItem(SB_CFG_KEY,JSON.stringify(cfg));}catch(e){}
     if(org.brand){window.APP_CONFIG.brand=Object.assign({},window.APP_CONFIG.brand||{},org.brand);if(typeof applyBrand==="function")applyBrand();}
     /* Re-apply the user name now that the org's contact person is loaded, so the
        sidebar shows the real name even when the auth account has no name metadata. */
     if(window.__authUser)applyUser(window.__authUser);
     _orgLoaded=true;hideLogin();
-    try{if(typeof boot==="function")boot(true);}catch(e){}         /* render empty immediately */
+    try{if(typeof boot==="function")boot(true);}catch(e){}         /* render now: the saved copy (same person) or empty (clean start) */
     /* First time this owner opens their APPROVED console, welcome + onboard them. */
     try{maybeWelcome(org);}catch(e){}
     _sbReady=false;
@@ -14783,7 +14803,7 @@ function logout(){
      start from a clean slate, never from the previous company's cache. Stash a
      backup first so a logout can never destroy the last copy of the data. */
   stashLocalData("logout");
-  try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_sync_trips");}catch(e){}
+  try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_sync_trips");localStorage.removeItem("ieo_last_uid");localStorage.removeItem("ieo_cloud_counts");}catch(e){}
   var cl=authClient();
   var done=function(){location.reload();};
   if(cl)cl.auth.signOut().then(done).catch(done);
