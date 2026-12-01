@@ -565,7 +565,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .set-row .si{width:40px;height:40px;border-radius:11px;background:var(--sea-soft);display:grid;place-items:center}
 .set-row .si svg{width:19px;height:19px;stroke:var(--sea)}
 .set-row .sm{flex:1}.set-row .sm b{font-size:14px;display:block}.set-row .sm span{font-size:12px;color:var(--ink-soft)}
-/* ===== Uploaded invoices (build 377) ===== */
+/* ===== Uploaded invoices (build 376) ===== */
 .gst-warn{margin:8px 0 2px;padding:9px 12px;border:1px solid #f1d9b5;background:#fdf5e8;color:#8a4b0b;border-radius:8px;font-size:12.5px}
 .fd-headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .fd-tag.up{background:transparent;border:1px dashed var(--line);color:var(--ink-soft);margin-left:4px}
@@ -584,7 +584,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .up-view-side .up-inv-sum td{border-bottom:1px solid var(--line-soft)}
 .up-open-btn{display:none}
 @media(max-width:760px){.up-view{grid-template-columns:1fr}.up-view-doc{min-height:0}.up-view-doc iframe{display:none}.up-view-doc .up-open{display:none}.up-open-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px;text-align:center}.up-open-btn b{font-size:13.5px;word-break:break-all}}
-/* ===== Settings (build 377) ===== */
+/* ===== Settings (build 374) ===== */
 .stg{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
 .stg-nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
 .stg-nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink-soft);font-weight:500;font-size:13.5px;cursor:pointer;text-decoration:none}
@@ -2032,7 +2032,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 377</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 378</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2041,7 +2041,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 377</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 378</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4065,7 +4065,7 @@ function mergeRecords(key,remote,local,prev){
 var _recordsChanged=false;
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
-  if(!PER_RECORD_ENABLED)return false; /* build 377: switched off — see applyStore */
+  if(!PER_RECORD_ENABLED)return false; /* build 373: switched off — see applyStore */
   try{
     /* All tables are read IN PARALLEL (one round trip instead of one per table);
        a single failure still rejects the whole pull, so nothing is applied partially. */
@@ -6710,7 +6710,7 @@ function renderTours(filter=curTab){
    days from Tours → Trash) instead of vanishing on one tap. */
 function deleteTour(id){
   var _t=tours.find(function(t){return t.id===id;});if(!_t)return;
-  if(!confirm("Move this tour to the trash?\n\nIt (and its bookings) can be restored from Tours → Trash for "+TRASH_DAYS+" days."))return;
+  if(!confirm("Move this tour to the trash?\n\nIt (and its bookings) can be restored from Tours → Trash."))return;
   var bs=bookings.filter(function(b){return b.tour===id;});
   trash.unshift({id:"TR"+Date.now(),kind:"tour",at:new Date().toISOString(),label:tourCode(_t)+" · "+(_t.name||shortName(_t)),sub:dRangeNice(_t.start,_t.end)+" · "+bs.length+" booking"+(bs.length===1?"":"s"),data:JSON.parse(JSON.stringify(_t)),bookings:JSON.parse(JSON.stringify(bs))});
   audit("tour","trashed",tourCode(_t)+" · "+(_t.name||""));
@@ -6751,7 +6751,7 @@ function emptyTrash(){
   if(!confirm("Permanently delete all "+trash.length+" item"+(trash.length===1?"":"s")+" in the trash?"))return;
   audit("trash","emptied",trash.length+" items");trash=[];persistData();renderTours();
 }
-/* Auto-purge anything older than TRASH_DAYS (runs at boot). */
+/* Removes items older than TRASH_DAYS. No longer called automatically (build 378: the Trash empties only when the owner presses Delete or Empty trash). */
 function purgeOldTrash(){
   var cut=Date.now()-TRASH_DAYS*864e5;var n=trash.length;
   trash=trash.filter(function(x){var t=Date.parse(x.at||"");return !(t&&t<cut);});
@@ -6763,13 +6763,12 @@ function renderTrash(grid){
   grid.innerHTML="<div class='card' style='grid-column:1/-1'>"+
     "<div class='card-pad' style='padding-bottom:8px'><div class='section-head' style='margin-bottom:6px'><div><div class='eyebrow'>Recently deleted</div><div class='h-sec' style='font-size:15px'>"+rows.length+" item"+(rows.length===1?"":"s")+" in the trash</div></div>"+
       (rows.length?"<button class='btn btn-ghost btn-sm' style='color:var(--coral)' onclick='emptyTrash()'>Empty trash</button>":"")+"</div>"+
-      "<p style='font-size:12px;color:var(--ink-soft);margin:0'>Deleted tours (with their bookings) and bookings stay here for "+TRASH_DAYS+" days, then are removed automatically. Restore puts them back exactly as they were.</p></div>"+
-    "<div class='tbl-wrap'><table><thead><tr><th>Type</th><th>Item</th><th>Details</th><th>Deleted</th><th>Expires</th><th></th></tr></thead><tbody>"+
+      "<p style='font-size:12px;color:var(--ink-soft);margin:0'>Deleted tours (with their bookings), bookings and invoices stay here until you delete them. Restore puts them back exactly as they were.</p></div>"+
+    "<div class='tbl-wrap'><table><thead><tr><th>Type</th><th>Item</th><th>Details</th><th>Deleted</th><th></th></tr></thead><tbody>"+
     (rows.map(function(e){
-      var at=Date.parse(e.at||"")||Date.now();var left=Math.max(0,Math.ceil((at+TRASH_DAYS*864e5-Date.now())/864e5));
-      return "<tr><td><span class='pill "+(e.kind==="tour"?"open":"plain")+"'>"+(e.kind==="tour"?"Tour":(e.kind==="invoice"?"Invoice":"Booking"))+"</span></td><td class='strong'>"+esc(e.label)+"</td><td style='color:var(--ink-soft)'>"+esc(e.sub||"")+"</td><td class='nowrap'>"+dShort(String(e.at||"").slice(0,10))+"</td><td class='nowrap "+(left<=5?"strong":"")+"' style='"+(left<=5?"color:var(--coral)":"")+"'>in "+left+" day"+(left===1?"":"s")+"</td>"+
+      return "<tr><td><span class='pill "+(e.kind==="tour"?"open":"plain")+"'>"+(e.kind==="tour"?"Tour":(e.kind==="invoice"?"Invoice":"Booking"))+"</span></td><td class='strong'>"+esc(e.label)+"</td><td style='color:var(--ink-soft)'>"+esc(e.sub||"")+"</td><td class='nowrap'>"+dShort(String(e.at||"").slice(0,10))+"</td>"+
         "<td><div class='tbl-actions'><button class='btn btn-primary btn-sm' onclick=\"restoreTrash('"+e.id+"')\">Restore</button><button class='btn btn-ghost btn-sm' style='color:var(--coral)' title='Delete permanently' onclick=\"purgeTrash('"+e.id+"')\">Delete</button></div></td></tr>";
-    }).join("")||"<tr><td colspan='6' class='empty'>The trash is empty. Deleted tours and bookings will appear here for "+TRASH_DAYS+" days.</td></tr>")+
+    }).join("")||"<tr><td colspan='5' class='empty'>The trash is empty. Deleted tours, bookings and invoices appear here until you delete them.</td></tr>")+
     "</tbody></table></div></div>";
 }
 function filterTours(f,el){curTab=f;document.querySelectorAll("#tourTabs .tab").forEach(t=>t.classList.remove("active"));el.classList.add("active");renderTours(f);}
@@ -7067,7 +7066,7 @@ function ebRecalc(){
 }
 function deleteBooking(id){
   var b=bookings.find(function(x){return x.id===id;});if(!b)return;
-  if(!confirm("Move this booking to the trash?\n\nIt can be restored from Tours → Trash for "+TRASH_DAYS+" days."))return;
+  if(!confirm("Move this booking to the trash?\n\nIt can be restored from Tours → Trash."))return;
   /* If this booking was auto-created from a guest submission, retire that
      submission too — otherwise auto-processing regenerates the booking on the
      next sync. The guest's details remain in the Customer record. */
@@ -10341,7 +10340,7 @@ function cancelSavedInvoice(id){
   rec.updatedAt=new Date().toISOString();
   persistData();renderSavedInvoices();
 }
-/* ===== UPLOADED INVOICES (build 377) ========================================
+/* ===== UPLOADED INVOICES (build 376) ========================================
    Invoices → Saved invoices → Upload invoice. The file (PDF / JPG / PNG) goes to
    the private `documents` storage bucket under <workspace>/invoices/ (only
    members of the company can read it — supabase/saas/invoice-files.sql); the
@@ -13025,7 +13024,7 @@ Hashtags: #AndamanBirding #NicobarMegapode #IslandExplorer #BirdsOfIndia #Endemi
   else addMsg("bot","I can help with that. Try a quick action below, or ask me to draft a quote, summarise your pipeline, or check occupancy. (Demo UI — wiring the model to your real records happens at build time.)");}
 
 /* ===== SETTINGS ===== */
-/* ===== SETTINGS (build 377) — six pages, one at a time ===================== */
+/* ===== SETTINGS (build 374) — six pages, one at a time ===================== */
 var _stgPage="data";
 var STG_PAGES=[["data","Data & backups"],["team","Team"],["integrations","Integrations"],["automation","Automation"],["preferences","Preferences"],["appearance","Appearance"]];
 function stgGo(p){_stgPage=p;try{localStorage.setItem("ieo_stg_page",p);}catch(e){}refreshSettings();var s=document.getElementById("v-settings");if(s)s.scrollIntoView({block:"start"});}
@@ -14199,7 +14198,7 @@ function boot(keepView){
   dedupeBookings();
   ensureTourCodes();
   if(typeof enrichAllOps==="function")try{enrichAllOps();}catch(e){}
-  if(typeof purgeOldTrash==="function")purgeOldTrash();
+  /* build 378: the Trash is never emptied automatically — only Delete / Empty trash do that */
   if(typeof ensureTourPocs==="function")ensureTourPocs();
   tours.forEach(syncTourPaymentToBookings);
   if(typeof migratePayAccounts==="function")migratePayAccounts();
