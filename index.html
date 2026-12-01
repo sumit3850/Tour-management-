@@ -565,7 +565,8 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .set-row .si{width:40px;height:40px;border-radius:11px;background:var(--sea-soft);display:grid;place-items:center}
 .set-row .si svg{width:19px;height:19px;stroke:var(--sea)}
 .set-row .sm{flex:1}.set-row .sm b{font-size:14px;display:block}.set-row .sm span{font-size:12px;color:var(--ink-soft)}
-/* ===== Uploaded invoices (build 376) ===== */
+/* ===== Uploaded invoices (build 377) ===== */
+.gst-warn{margin:8px 0 2px;padding:9px 12px;border:1px solid #f1d9b5;background:#fdf5e8;color:#8a4b0b;border-radius:8px;font-size:12.5px}
 .fd-headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .fd-tag.up{background:transparent;border:1px dashed var(--line);color:var(--ink-soft);margin-left:4px}
 .up-inv-form .hint{color:var(--ink-soft);font-weight:400;font-size:11.5px}
@@ -583,7 +584,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .up-view-side .up-inv-sum td{border-bottom:1px solid var(--line-soft)}
 .up-open-btn{display:none}
 @media(max-width:760px){.up-view{grid-template-columns:1fr}.up-view-doc{min-height:0}.up-view-doc iframe{display:none}.up-view-doc .up-open{display:none}.up-open-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px;text-align:center}.up-open-btn b{font-size:13.5px;word-break:break-all}}
-/* ===== Settings (build 376) ===== */
+/* ===== Settings (build 377) ===== */
 .stg{display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
 .stg-nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
 .stg-nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink-soft);font-weight:500;font-size:13.5px;cursor:pointer;text-decoration:none}
@@ -2031,7 +2032,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 376</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 377</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2040,7 +2041,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 376</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 377</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4064,7 +4065,7 @@ function mergeRecords(key,remote,local,prev){
 var _recordsChanged=false;
 async function pullAllRecords(){
   var cl=sbClient();if(!cl)return false;
-  if(!PER_RECORD_ENABLED)return false; /* build 376: switched off — see applyStore */
+  if(!PER_RECORD_ENABLED)return false; /* build 377: switched off — see applyStore */
   try{
     /* All tables are read IN PARALLEL (one round trip instead of one per table);
        a single failure still rejects the whole pull, so nothing is applied partially. */
@@ -7109,7 +7110,7 @@ function viewInvoices(){
   return "<section class='view' id='v-invoices'>"+calcTabsBar('invoices')+
     "<div class='card card-pad' style='margin-bottom:16px'>"+
       "<div class='eyebrow'>New invoice</div><div class='h-sec' style='margin-bottom:4px'>Generate an invoice</div>"+
-      "<div class='bl-sub'>Pick the tour, pick the guest, then press Generate — the amounts are filled in on the invoice itself. Next number: <b class='mono'>"+peekInvoiceNo()+"</b></div>"+
+      "<div class='bl-sub'>Pick the tour, pick the guest, then press Generate — the amounts are filled in on the invoice itself. Next number: <b class='mono'>"+peekInvoiceNo()+"</b>"+(gstSeriesOn()?" · proforma <b class='mono'>"+peekInvoiceNo("proforma")+"</b>":"")+"</div>"+gstSetupWarning()+
       "<div class='gq-step first'><span>1</span>Tour</div>"+
       "<div class='cost-grid'>"+
         "<div class='field full'><label>Tour ID &amp; name"+hint("(from your Tours list — fills the title, dates, group size, client type and guest)")+"</label>"+tourSearchBox("invFromTour")+"<select class='input' id='invFromTour' onchange='invPickTour(this.value)'>"+docTourListOptions("")+"</select></div>"+
@@ -9436,13 +9437,47 @@ function nextInvoiceNum(){
   var mx=maxDocNum(invoiceLog,"invid",/(?:INV-?|IN)(\d+)\s*$/i);
   return mx>0?mx+1:((parseInt(invoiceSeq,10)||0)+1);
 }
-function peekInvoiceNo(){var yr=(new Date()).getFullYear();return invoicePrefix()+"-"+yr+"-IN"+pad2(nextInvoiceNum());} /* IEBT-2026-IN02 */
-function invoiceMetaRow(vid,today,client,startD,endD,tourCode,clientType,dueTxt){
+/* ===== GST invoice series (build 377) ======================================
+   From the GST registration date (Billing → Tax & charges → "GST registered
+   from") tax invoices and proformas get their own series per financial year
+   (April–March): IEBT/26-27/TI-01, TI-02 … and IEBT/26-27/PI-01, PI-02 …
+   (from 100 the hyphen is dropped — TI100 — to stay within GST's 16
+   characters). Invoices issued before that date keep their numbers and are
+   shown as Non-GST. Numbers are never reused: cancelled ones stay in the
+   folder and ones in the Trash still count. */
+function gstFromISO(){var v=String((typeof payCfg!=="undefined"&&payCfg&&payCfg.gstFrom)||"").trim();return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";}
+function gstSeriesOn(dateISO){var f=gstFromISO();return !!f&&String(dateISO||todayISO)>=f;}
+function fyToken(dateISO){var d=new Date(String(dateISO||todayISO)+"T00:00:00");if(isNaN(d))d=new Date();var y=d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;return String(y).slice(2)+"-"+String(y+1).slice(2);}
+function isGstNo(no){return /^[A-Za-z0-9]+\/\d{2}-\d{2}\/(?:TI|PI)-?\d+$/i.test(String(no||"").trim());}
+function gstDocNo(kind,n,fy){return invoicePrefix()+"/"+fy+"/"+kind+(n<100?"-"+pad2(n):String(n));}
+function nextGstNum(kind,fy){
+  var pre=String(invoicePrefix()).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  var re=new RegExp("^"+pre+"\\/"+fy.replace("-","\\-")+"\\/"+kind+"-?(\\d+)$","i"),mx=0;
+  var scan=function(no){var m=String(no||"").trim().match(re);if(m){var n=parseInt(m[1],10);if(n>mx)mx=n;}};
+  (invoiceLog||[]).forEach(function(r){if(r)scan(r.invid);});
+  (typeof trash!=="undefined"?trash:[]).forEach(function(t){if(t&&t.kind==="invoice"&&t.data)scan(t.data.invid);});
+  return mx+1;
+}
+function nextGstDocNo(kind,dateISO){var fy=fyToken(dateISO);return gstDocNo(kind,nextGstNum(kind,fy),fy);}
+function peekInvoiceNo(stage){
+  if(gstSeriesOn())return nextGstDocNo(stage==="proforma"?"PI":"TI",todayISO);
+  var yr=(new Date()).getFullYear();return invoicePrefix()+"-"+yr+"-IN"+pad2(nextInvoiceNum()); /* IEBT-2026-IN02 — before GST */
+}
+/* An invoice dated before the GST registration date is a non-GST invoice
+   (shown so in the folder; the stored document is left exactly as issued). */
+function invIsNonGst(r){if(!r)return false;if(r.nonGst)return true;var f=gstFromISO();if(!f||r.uploaded)return false;var iso=r.dateISO||dmyToISO(r.date);return !!iso&&iso<f;}
+function gstSetupWarning(){
+  if(!gstSeriesOn())return "";
+  var miss=[];if(!String(payCfg.gstin||"").trim())miss.push("GSTIN");if(!(parseFloat(payCfg.gstRate)>0))miss.push("GST rate");
+  return miss.length?"<div class='gst-warn'>Tax invoices need your "+miss.join(" and ")+": add "+(miss.length>1?"them":"it")+" in Tour costing → Billing &amp; instructions → Tax &amp; charges.</div>":"";
+}
+function invoiceMetaRow(vid,today,client,startD,endD,tourCode,clientType,dueTxt,proformaNo){
   client=client||{};
   var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
   var right=[["Invoice #",vid],["Date of invoice",today]];
   if(dueTxt)right.push(["Due date","<span class='doc-due' style='color:#c0392b;font-weight:700'>"+esc(dueTxt)+"</span>"]);
   if(clientType)right.push(["Client type",esc(clientType)]);
+  if(proformaNo)right.push(["Against proforma",esc(proformaNo)]);
   var left=[["Invoice To","<span class='doc-client'>"+(esc(client.name)||"Guest Name")+"</span>"],["Address",esc(client.address)]];
   if(payCfg.gstin)left.push(["Place of supply",esc(placeOfSupply())]);
   left.push(["GST No.",esc(client.gst)]);
@@ -9721,7 +9756,7 @@ function bookingFromQuote(r){
   return existing;
 }
 /* DD-MM-YYYY (or DD/MM/YYYY) → YYYY-MM-DD; ISO passes through. */
-function dmyToISO(s){s=String(s||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;var m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);return m?m[3]+"-"+pad2(+m[1])+"-"+pad2(+m[2]):"";}
+function dmyToISO(s){s=String(s||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;var m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(!m)return "";var d=+m[1],mo=+m[2];if(mo<1||mo>12||d<1||d>31)return "";return m[3]+"-"+pad2(mo)+"-"+pad2(d);} /* DD-MM-YYYY → YYYY-MM-DD (build 377: day and month were swapped) */
 /* Builds 356–361 created tours from invoices with the capacity set to the party
    size, so they showed as Full at once. Raise those to the usual 8 seats once. */
 function fixDocTourCapacity(){
@@ -9913,7 +9948,16 @@ function invStageBtnPaint(){
 }
 function invToggleStage(){
   if(!_curInvoice)return;
-  _curInvoice.stage=invStage(_curInvoice)==="proforma"?"tax":"proforma";
+  var _to=invStage(_curInvoice)==="proforma"?"tax":"proforma";
+  if(isGstNo(_curInvoice.invid)){
+    if(_curInvoice.savedId){
+      if(_to==="tax"){invConvertProforma(_curInvoice.savedId);return;}
+      alert("A tax invoice cannot be turned into a proforma. Cancel it (the ⊘ button keeps its number) and make a new proforma if one is needed.");return;
+    }
+    /* not saved yet: the number follows the kind of document */
+    _curInvoice.invid=nextGstDocNo(_to==="proforma"?"PI":"TI",todayISO);setDocHeaderNo(_curInvoice.invid);
+  }
+  _curInvoice.stage=_to;
   /* a freshly generated invoice re-renders from its data; a saved one (opened from the folder) is patched in place */
   if(_curInvoice.rendered){invFinalizeView();renderInvoiceDoc();}else invApplyStageToDom(invStage(_curInvoice));
   invStageBtnPaint();
@@ -10038,7 +10082,7 @@ function renderInvoiceDoc(){
     _css+
     quoteHeaderHTML()+
     invStageHTML(stage)+
-    invoiceMetaRow(inv.invid,inv.date,inv.client,inv.startDate,inv.endDate,inv.tourCode,inv.clientType,(pending>0&&inv.dueDate)?dDash(inv.dueDate):"")+
+    invoiceMetaRow(inv.invid,inv.date,inv.client,inv.startDate,inv.endDate,inv.tourCode,inv.clientType,(pending>0&&inv.dueDate)?dDash(inv.dueDate):"",inv.fromProforma||"")+
 
     taxBar+
     _tbl+
@@ -10149,8 +10193,8 @@ function saveCurrentInvoice(){
     }
   }else{
     /* folder-driven number; keep the legacy counter aligned */
-    var _in=parseInt((String(_curInvoice.invid||"").match(/(?:INV-?|IN)(\d+)\s*$/i)||[])[1],10)||((parseInt(invoiceSeq,10)||0)+1);
-    invoiceSeq=Math.max(parseInt(invoiceSeq,10)||0,_in);
+    var _in=isGstNo(_curInvoice.invid)?0:(parseInt((String(_curInvoice.invid||"").match(/(?:INV-?|IN)(\d+)\s*$/i)||[])[1],10)||((parseInt(invoiceSeq,10)||0)+1));
+    if(_in)invoiceSeq=Math.max(parseInt(invoiceSeq,10)||0,_in);else _in=String(_curInvoice.invid||"").replace(/[^A-Za-z0-9]+/g,"");
     var _old=_curInvoice.replacesId?(invoiceLog||[]).findIndex(function(x){return x.id===_curInvoice.replacesId;}):-1;
     var id=(_old>=0)?_curInvoice.replacesId:"INV"+_in+"-"+Date.now().toString(36);
     var cl=_curInvoice.client||{};
@@ -10164,13 +10208,14 @@ function saveCurrentInvoice(){
       fee:_curInvoice.fee||0, feePct:_curInvoice.feePct||0, feeCarrier:(_curInvoice.feeCarrier!=null?_curInvoice.feeCarrier:-1), taxable:(_curInvoice.taxable!=null?_curInvoice.taxable:_curInvoice.total),
       deposit:_curInvoice.deposit||0, pending:(_curInvoice.pending!=null?_curInvoice.pending:Math.max(0,(_curInvoice.grandTotal||_curInvoice.total||0)-(_curInvoice.deposit||0))), quotedTotal:_curInvoice.quotedTotal||0,
       gstRate:_curInvoice.gstRate||0, gstAmount:_curInvoice.gstAmount||0, grandTotal:_curInvoice.grandTotal||_curInvoice.total,
-      fromQuote:_curInvoice.fromQuote||"", isSess:!!_curInvoice.isSess, stage:invStage(_curInvoice),
+      fromQuote:_curInvoice.fromQuote||"", fromProforma:_curInvoice.fromProforma||"", isSess:!!_curInvoice.isSess, stage:invStage(_curInvoice),
       tourCode:_curInvoice.tourCode||"", tourRef:_curInvoice.tourRef||"",
       gstMode:_curInvoice.gstMode||"", cgstPct:_curInvoice.cgstPct, sgstPct:_curInvoice.sgstPct, igstPct:_curInvoice.igstPct, payAcc:_curInvoice.payAcc||"", dueDate:_curInvoice.dueDate||"", depositReceived:!!_curInvoice.depositReceived, paidInFull:!!_curInvoice.paidInFull, paid:+_curInvoice.paid||0,
       html:docHtml, savedAt:new Date().toISOString()
     });
     if(_old>=0){_rec.reissuedAt=new Date().toISOString();invoiceLog.splice(_old,1,_rec);audit("invoice","re-issued",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));}
-    else{invoiceLog.unshift(_rec);audit("invoice","saved",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));}
+    else{invoiceLog.unshift(_rec);audit("invoice","saved",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));
+      if(_curInvoice.fromProformaId){var _pf=(invoiceLog||[]).find(function(x){return x.id===_curInvoice.fromProformaId;});if(_pf){_pf.convertedTo=_curInvoice.invid;_pf.updatedAt=new Date().toISOString();audit("invoice","converted",_pf.invid+" → "+_curInvoice.invid);}delete _curInvoice.fromProformaId;}}
     delete _curInvoice.replacesId;
     if(typeof renderAcceptedQuotes==="function")renderAcceptedQuotes();
     _curInvoice.savedId=id;
@@ -10218,7 +10263,7 @@ function invNumOf(r){var m=String((r&&r.invid)||"").match(/(?:INV-?|IN)(\d+)\s*$
 function invIsLatest(rec){var n=invNumOf(rec);if(!n)return true;return !(invoiceLog||[]).some(function(x){return x&&x.id!==rec.id&&invNumOf(x)>n;});}
 function deleteSavedInvoice(id){
   var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
-  var msg="Move "+rec.invid+" to the Trash?\n\nIt can be restored from Tours → Trash."+(rec.uploaded?" The stored file is kept.":(invIsLatest(rec)?" It is the latest invoice, so its number will be reused by the next one.":"\n\nLater invoices already carry the next numbers, so this leaves a gap in the series. Cancel (the ⊘ button) keeps the number in the folder with a CANCELLED stamp instead."));
+  var msg="Move "+rec.invid+" to the Trash?\n\nIt can be restored from Tours → Trash."+(rec.uploaded?" The stored file is kept.":isGstNo(rec.invid)?" Its number is not reused.":(invIsLatest(rec)?" It is the latest invoice, so its number will be reused by the next one.":"\n\nLater invoices already carry the next numbers, so this leaves a gap in the series. Cancel (the ⊘ button) keeps the number in the folder with a CANCELLED stamp instead."));
   if(!confirm(msg))return;
   trash.unshift({id:"TR"+Date.now(),kind:"invoice",at:new Date().toISOString(),label:rec.invid+" · "+(rec.title||""),sub:[rec.guest,(rec.grandTotal!=null?fmt(rec.grandTotal):""),rec.date].filter(Boolean).join(" · "),data:JSON.parse(JSON.stringify(rec))});
   invoiceLog=invoiceLog.filter(function(x){return x.id!==id;});
@@ -10243,8 +10288,7 @@ function renumberSavedInvoice(id){
    form's document opens filled from the record (guest, tour, dates, group size,
    amounts, GST, deposit, due date) in Edit amounts; saving replaces the old record. */
 function tourFromSavedInvoice(id){openSavedInvoice(id);tourFromInvoice();}
-function reissueInvoice(id){
-  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+function invDraftFromRecord(rec){
   var pax=parseInt(rec.participants,10)||1;
   var stISO=dmyToISO(rec.startISO||rec.startDate),enISO=dmyToISO(rec.endISO||rec.endDate)||stISO;
   var startD=stISO?dmy(new Date(stISO+"T00:00:00")):(rec.startDate||""),endD=enISO?dmy(new Date(enISO+"T00:00:00")):(rec.endDate||"");
@@ -10260,11 +10304,29 @@ function reissueInvoice(id){
     gstMode:rec.gstMode||undefined,cgstPct:rec.cgstPct!=null?rec.cgstPct:null,sgstPct:rec.sgstPct!=null?rec.sgstPct:null,igstPct:rec.igstPct!=null?rec.igstPct:null,
     payAcc:rec.payAcc||(/foreign/i.test(ctype)?"x":"in"),dueDate:rec.dueDate||autoDueFor(isSess,stISO)||"",
     stage:rec.stage||"tax",depositReceived:!!rec.depositReceived,paidInFull:!!rec.paidInFull,paid:+rec.paid||0,
-    tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",fromQuote:rec.fromQuote||"",replacesId:rec.id,savedId:null};
+    tourCode:rec.tourCode||"",tourRef:rec.tourRef||"",fromQuote:rec.fromQuote||"",fromProforma:rec.fromProforma||"",replacesId:rec.id,savedId:null};
   invGstCfg(inv);
+  return inv;
+}
+function reissueInvoice(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  var inv=invDraftFromRecord(rec);
   _curInvoice=inv;_invModalInv=inv;
   showInvoiceModal(true);
   var h=document.getElementById("invKindEyebrow");if(h)h.textContent=invStageLabel(invStage(inv))+" · re-issue of "+(rec.invid||"")+" (same number)";
+}
+/* A proforma is not a GST document: when the guest pays, a NEW tax invoice is
+   made from it with the next TI number. The proforma stays in the folder. */
+function invConvertProforma(id){
+  var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
+  var no=nextGstDocNo("TI",todayISO);
+  if(!confirm((rec.convertedTo?rec.invid+" was already made into "+rec.convertedTo+".\n\n":"")+"Make tax invoice "+no+" from proforma "+rec.invid+"?\n\nThe proforma stays in the folder as it is. Check the new tax invoice, then press Save."))return;
+  var inv=invDraftFromRecord(rec);
+  delete inv.replacesId;inv.invid=no;inv.stage="tax";inv.date=dmy(new Date());inv.fromProforma=rec.invid;inv.fromProformaId=rec.id;
+  inv.depositReceived=false;inv.paidInFull=false;inv.paid=0;
+  _curInvoice=inv;_invModalInv=inv;
+  showInvoiceModal(true);
+  var h=document.getElementById("invKindEyebrow");if(h)h.textContent="Tax Invoice · from proforma "+rec.invid;
 }
 function cancelSavedInvoice(id){
   var rec=(invoiceLog||[]).find(function(x){return x.id===id;});if(!rec)return;
@@ -10279,7 +10341,7 @@ function cancelSavedInvoice(id){
   rec.updatedAt=new Date().toISOString();
   persistData();renderSavedInvoices();
 }
-/* ===== UPLOADED INVOICES (build 376) ========================================
+/* ===== UPLOADED INVOICES (build 377) ========================================
    Invoices → Saved invoices → Upload invoice. The file (PDF / JPG / PNG) goes to
    the private `documents` storage bucket under <workspace>/invoices/ (only
    members of the company can read it — supabase/saas/invoice-files.sql); the
@@ -10291,7 +10353,7 @@ var DOC_BUCKET="documents";
 var _upInv={file:null,parsed:null};
 function upEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/"/g,"&quot;");}
 function upNum(v){var n=parseFloat(String(v==null?"":v).replace(/[,\s₹]/g,""));return isFinite(n)?n:null;}
-function upTypeLabel(r){return r.status==="Cancelled"?"Cancelled":(r.nonGst?"Non-GST":(r.stage==="proforma"?"Proforma":"Tax invoice"));}
+function upTypeLabel(r){return r.status==="Cancelled"?"Cancelled":(invIsNonGst(r)?"Non-GST":(r.stage==="proforma"?"Proforma":"Tax invoice"));}
 /* pdf.js is loaded only when a PDF is chosen (cdnjs, jsdelivr as fallback). */
 function loadPdfJs(){
   if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
@@ -10362,7 +10424,7 @@ function openUploadInvoice(id){
       "<label class='up-drop' id='upDrop'><input type='file' id='up_file' accept='application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp' onchange='upFileChosen(this)'>"+
       "<span class='up-drop-t' id='upDropT'>Choose a file or drop it here</span><span class='up-drop-s' id='upDropS'>A PDF is read automatically to fill in the details below.</span></label></div>"+
     "<div class='form-grid'>"+
-      "<div class='field'><label>Invoice number *</label><input class='input mono' id='up_no' value='"+upEsc(v("invid"))+"' placeholder='e.g. IEBT/26-27/TI01'></div>"+
+      "<div class='field'><label>Invoice number *</label><input class='input mono' id='up_no' value='"+upEsc(v("invid"))+"' placeholder='e.g. IEBT/26-27/TI-01'></div>"+
       "<div class='field'><label>Type</label><select class='input' id='up_type'><option value='tax' "+(type==="tax"?"selected":"")+">Tax invoice (GST)</option><option value='proforma' "+(type==="proforma"?"selected":"")+">Proforma invoice</option><option value='nongst' "+(type==="nongst"?"selected":"")+">Non-GST invoice</option></select></div>"+
       "<div class='field'><label>Invoice date *</label><input class='input' type='date' id='up_date' value='"+upEsc(v("dateISO")||(rec&&rec.date?dmyToISO(rec.date):""))+"'></div>"+
       "<div class='field'><label>Guest</label><input class='input' id='up_guest' list='up_guests' value='"+upEsc(v("guest"))+"' placeholder='Name on the invoice'><datalist id='up_guests'>"+Object.keys(names).sort().map(function(n){return "<option value='"+upEsc(n)+"'>";}).join("")+"</datalist></div>"+
@@ -10506,7 +10568,7 @@ function renderSavedInvoices(){
   if(!list.length){el.innerHTML="<div style='padding:18px;text-align:center;color:var(--ink-soft);font-size:13px'>No saved invoices yet. Open the Cost Calculator, press <b>Invoice</b>, then <b>Save invoice</b>.</div>";return;}
   var esc=function(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   var catOf=function(r){if(r.status==="Cancelled")return "cancelled";return (+r.pending||0)>0?"pending":"paid";};
-  var kindOf=function(r){return r.nonGst?"nongst":(r.stage==="proforma"?"proforma":"tax");};
+  var kindOf=function(r){return invIsNonGst(r)?"nongst":(r.stage==="proforma"?"proforma":"tax");};
   var iCount=function(k){return list.filter(function(r){return k==="all"||catOf(r)===k||(k!=="cancelled"&&kindOf(r)===k&&catOf(r)!=="cancelled");}).length;};
   var tabs=fdTabs([{k:"all",l:"All",n:list.length},{k:"pending",l:"Balance due",n:iCount("pending")},{k:"paid",l:"Paid",n:iCount("paid")},{k:"proforma",l:"Proforma",n:iCount("proforma")},{k:"tax",l:"Tax invoice",n:iCount("tax")}].concat(iCount("nongst")?[{k:"nongst",l:"Non-GST",n:iCount("nongst")}]:[]).concat([{k:"uploaded",l:"Uploaded",n:list.filter(function(r){return r.uploaded;}).length},{k:"cancelled",l:"Cancelled",n:iCount("cancelled")}]),_ifTab,"ifTab");
   var shown=list.filter(function(r){return _ifTab==="all"||(_ifTab==="uploaded"&&r.uploaded)||catOf(r)===_ifTab||(_ifTab!=="cancelled"&&kindOf(r)===_ifTab&&catOf(r)!=="cancelled");});
@@ -10515,9 +10577,9 @@ function renderSavedInvoices(){
     var due=(!can&&(+r.pending||0)>0),gt=(r.grandTotal!=null?r.grandTotal:r.total);
     return "<div class='fd-row "+(can?"done state-can":(due?"state-due":"state-ok"))+"'>"+
       "<div class='fd-main' onclick=\"openSavedInvoice('"+r.id+"')\">"+fdL1(esc(r.invid))+"<div class='fd-t'><span class='id'>"+esc(r.invid)+"</span>"+esc(r.title)+"</div>"+
-        "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):"",can?"cancelled "+dDash(String(r.cancelledAt||"").slice(0,10))+" · number retained":""].filter(Boolean).join(" · ")+(due?"<span class='fd-inl' style='color:#c43c3c;font-weight:600'> · "+fmt(+r.pending)+" due"+(r.dueDate?" by "+dDash(r.dueDate):"")+"</span>":(!can?"<span class='fd-inl'> · paid in full</span>":""))+"</div>"+
+        "<div class='fd-s'>"+[r.guest?esc(r.guest):"",r.date?fdDate(r.date):"",can?"cancelled "+dDash(String(r.cancelledAt||"").slice(0,10))+" · number retained":"",r.convertedTo?"tax invoice "+esc(r.convertedTo):"",r.fromProforma?"from "+esc(r.fromProforma):""].filter(Boolean).join(" · ")+(due?"<span class='fd-inl' style='color:#c43c3c;font-weight:600'> · "+fmt(+r.pending)+" due"+(r.dueDate?" by "+dDash(r.dueDate):"")+"</span>":(!can?"<span class='fd-inl'> · paid in full</span>":""))+"</div>"+
         fdFigs([(gt!=null)?{l:"Total",v:fmt(gt)}:null,due?{l:"Due"+(r.dueDate?" by "+dDash(r.dueDate):""),v:fmt(+r.pending),cls:"bad"}:{l:"Status",v:(can?"Cancelled":"Paid in full"),cls:(can?"muted":"ok")}])+"</div>"+
-      "<div class='fd-side'><span class='fd-tag "+(can?"bad":(r.nonGst?"":(pro?"warn":"info")))+"'>"+upTypeLabel(r)+"</span>"+(r.uploaded?"<span class='fd-tag up'>Uploaded</span>":"")+((gt!=null)?"<span class='fd-amt'>"+fmt(gt)+"</span>":"")+"</div>"+
+      "<div class='fd-side'><span class='fd-tag "+(can?"bad":(invIsNonGst(r)?"":(pro?"warn":"info")))+"'>"+upTypeLabel(r)+"</span>"+(r.uploaded?"<span class='fd-tag up'>Uploaded</span>":"")+((gt!=null)?"<span class='fd-amt'>"+fmt(gt)+"</span>":"")+"</div>"+
       "<div class='fd-acts'>"+(r.uploaded?(fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+fdIcon("edit","openUploadInvoice('"+r.id+"')","Edit details")+(r.file?fdIcon("dl","downloadUploadedInvoice('"+r.id+"')","Download the file"):"")+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+fdIcon("del","deleteSavedInvoice('"+r.id+"')","Move to Trash")):"")+(r.uploaded?"":((!can&&!invLinkedTour(r))?fdIcon("tour","tourFromSavedInvoice('"+r.id+"')","Create tour — opens the tour dialog filled in from this invoice","Tour"):"")+fdIcon("open","openSavedInvoice('"+r.id+"')","Open")+(can?"":fdIcon("edit","editSavedInvoice('"+r.id+"')","Edit"))+fdIcon("redo","reissueInvoice('"+r.id+"')","Re-issue in the current layout — same number, replaces this one")+fdIcon("num","renumberSavedInvoice('"+r.id+"')","Change the invoice number")+fdIcon("cancel","cancelSavedInvoice('"+r.id+"')",can?"Restore (remove the Cancelled stamp)":"Cancel — keeps the number")+fdIcon("del","deleteSavedInvoice('"+r.id+"')",invIsLatest(r)?"Move to Trash (latest invoice — its number is reused)":"Move to Trash (leaves a gap in the series)"))+"</div>"+
     "</div>";
   }).join("");
@@ -12963,7 +13025,7 @@ Hashtags: #AndamanBirding #NicobarMegapode #IslandExplorer #BirdsOfIndia #Endemi
   else addMsg("bot","I can help with that. Try a quick action below, or ask me to draft a quote, summarise your pipeline, or check occupancy. (Demo UI — wiring the model to your real records happens at build time.)");}
 
 /* ===== SETTINGS ===== */
-/* ===== SETTINGS (build 376) — six pages, one at a time ===================== */
+/* ===== SETTINGS (build 377) — six pages, one at a time ===================== */
 var _stgPage="data";
 var STG_PAGES=[["data","Data & backups"],["team","Team"],["integrations","Integrations"],["automation","Automation"],["preferences","Preferences"],["appearance","Appearance"]];
 function stgGo(p){_stgPage=p;try{localStorage.setItem("ieo_stg_page",p);}catch(e){}refreshSettings();var s=document.getElementById("v-settings");if(s)s.scrollIntoView({block:"start"});}
@@ -13162,6 +13224,8 @@ function paymentSettingsCard(){
       "<div class='field'><label>State code</label><input class='input mono' id='pg_state' value='"+esc(payCfg.stateCode||"35")+"'></div>"+
       "<div class='field'><label>GST rate %</label><input class='input mono' type='number' step='0.01' id='pg_rate' value='"+(payCfg.gstRate||0)+"'></div>"+
       "<div class='field'><label>SAC / HSN code</label><input class='input mono' id='pg_hsn' value='"+esc(payCfg.hsn||"9985")+"'></div>"+
+      "<div class='field'><label>GST registered from</label><input class='input' type='date' id='pg_gstfrom' value='"+esc(payCfg.gstFrom||"")+"'></div>"+
+      "<div class='field full'><div class='bl-sub' style='margin:0'>"+(gstFromISO()?"Invoices from "+dShort(gstFromISO())+" are numbered <b class='mono'>"+esc(nextGstDocNo("TI",todayISO))+"</b> (tax invoice) and <b class='mono'>"+esc(nextGstDocNo("PI",todayISO))+"</b> (proforma), restarting at 01 every 1 April. Earlier invoices keep their numbers and show as Non-GST.":"Enter the date your GST registration starts: from then tax invoices are numbered "+esc(invoicePrefix())+"/"+fyToken()+"/TI-01 and proformas "+esc(invoicePrefix())+"/"+fyToken()+"/PI-01.")+"</div></div>"+
       "<div class='field full'><label class='pa-def' style='margin:4px 0 0'><input type='checkbox' id='pg_feeon' "+(payCfg.feeOn===false?"":"checked")+"> Add a platform fee line on new quotations and invoices</label></div>"+
       "<div class='field'><label>Platform fee · Indian clients %</label><input class='input mono' type='number' step='0.01' id='pg_feein' value='"+(payCfg.feeIndian!=null?payCfg.feeIndian:3)+"'></div>"+
       "<div class='field'><label>Platform fee · Foreign nationals %</label><input class='input mono' type='number' step='0.01' id='pg_feex' value='"+(payCfg.feeForeign!=null?payCfg.feeForeign:1.18)+"'></div>"+
@@ -13273,10 +13337,10 @@ function savePayCfg(){
   var g=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
   /* review/feedback links live in their own settings card (saveReviewLinks) — keep them */
   var feeOnEl=document.getElementById("pg_feeon");
-  var upd={gstin:g("pg_gstin"),stateCode:g("pg_state")||"35",gstRate:parseFloat(g("pg_rate"))||0,hsn:g("pg_hsn")||"9985",feeOn:feeOnEl?!!feeOnEl.checked:(payCfg.feeOn!==false),feeIndian:Math.max(0,parseFloat(g("pg_feein"))||0),feeForeign:Math.max(0,parseFloat(g("pg_feex"))||0)};
+  var upd={gstFrom:(/^\d{4}-\d{2}-\d{2}$/.test(g("pg_gstfrom"))?g("pg_gstfrom"):""),gstin:g("pg_gstin"),stateCode:g("pg_state")||"35",gstRate:parseFloat(g("pg_rate"))||0,hsn:g("pg_hsn")||"9985",feeOn:feeOnEl?!!feeOnEl.checked:(payCfg.feeOn!==false),feeIndian:Math.max(0,parseFloat(g("pg_feein"))||0),feeForeign:Math.max(0,parseFloat(g("pg_feex"))||0)};
   if(document.getElementById("pg_upi"))upd.upi=g("pg_upi");if(document.getElementById("pg_page"))upd.payPage=g("pg_page");
   payCfg=Object.assign({},payCfg,upd); /* keeps bank accounts, QR, print choices and review links */
-  audit("settings","payments-updated",(payCfg.gstin?("GSTIN "+payCfg.gstin+" · "):"")+(payCfg.gstRate?("GST "+payCfg.gstRate+"% · "):"")+(payCfg.feeOn!==false?("fee "+payCfg.feeIndian+"% / "+payCfg.feeForeign+"%"):"no fee"));
+  audit("settings","payments-updated",(payCfg.gstFrom?("GST from "+dShort(payCfg.gstFrom)+" · "):"")+(payCfg.gstin?("GSTIN "+payCfg.gstin+" · "):"")+(payCfg.gstRate?("GST "+payCfg.gstRate+"% · "):"")+(payCfg.feeOn!==false?("fee "+payCfg.feeIndian+"% / "+payCfg.feeForeign+"%"):"no fee"));
   persistData();
   var btn=event&&event.target;if(btn&&btn.tagName==="BUTTON"){var old=btn.textContent;btn.textContent="Saved ✓";setTimeout(function(){btn.textContent=old;},1300);}
 }
