@@ -566,6 +566,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .set-row .si svg{width:19px;height:19px;stroke:var(--sea)}
 .set-row .sm{flex:1}.set-row .sm b{font-size:14px;display:block}.set-row .sm span{font-size:12px;color:var(--ink-soft)}
 /* ===== Uploaded invoices (build 376) ===== */
+.nc-sum{margin:12px 0 4px;padding:11px 14px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-2);font-size:13.5px}.nc-sum b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px}.nc-sum span{display:block;color:var(--ink-soft);font-size:12px;margin-top:3px}
 .gst-warn{margin:8px 0 2px;padding:9px 12px;border:1px solid #f1d9b5;background:#fdf5e8;color:#8a4b0b;border-radius:8px;font-size:12.5px}
 .fd-headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .fd-tag.up{background:transparent;border:1px dashed var(--line);color:var(--ink-soft);margin-left:4px}
@@ -2032,7 +2033,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 380</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 381</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2041,7 +2042,7 @@ tbody tr:hover td{background:rgba(52,84,209,.025)}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 380</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 381</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4854,11 +4855,81 @@ setTimeout(alertNudge,60000);
                  missing guide / driver / vehicle / stay, checklist, margin, POC)
      reviews   : guests whose tour ended in the last 30 days and were never asked,
                  and asked-but-no-review follow-ups after a week                   */
-var NOTIF_CATS=[["unread","Unread"],["all","All"],["overdue","Overdue"],["payments","Payments"],["tax","Tax & GST"],["tours","Tours & ops"],["reviews","Reviews"]];
+var NOTIF_CATS=[["unread","Unread"],["all","All"],["overdue","Overdue"],["payments","Payments"],["invoices","Invoices"],["tax","Tax & GST"],["tours","Tours & ops"],["reviews","Reviews"]];
 var _ncTab="unread";
 var NC_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function notifState(){if(!prefs.notif||typeof prefs.notif!=="object")prefs.notif={read:{},done:{}};prefs.notif.read=prefs.notif.read||{};prefs.notif.done=prefs.notif.done||{};return prefs.notif;}
 function remindDays(){var n=parseInt(prefs.remindDays,10);return isFinite(n)&&n>0?n:5;}
+function proformaDays(){var n=parseInt(prefs.proformaDays,10);return isFinite(n)&&n>0?n:10;}
+/* ===== Invoices to issue (build 381) ======================================
+   One entry per outstanding balance (the group's point of contact, as in
+   Payments). Read-only: nothing is created until the owner presses a button.
+   • Proforma to send — the balance falls due within proformaDays() and no
+     proforma or tax invoice has been made for it since GST registration.
+   • Tax invoice to issue — the due date has come (or passed) and no tax
+     invoice exists for it; offers to convert the proforma when there is one.
+   • Proforma to convert — a proforma whose balance is now fully paid but
+     which has not been made into a tax invoice yet. */
+function invDocISO(r){return (r&&(r.dateISO||dmyToISO(r.date)))||"";}
+function invDocsFor(b,t,sinceISO){
+  var g=String((b&&b.guest)||"").trim().toLowerCase();
+  return (invoiceLog||[]).filter(function(r){
+    if(!r||r.status==="Cancelled")return false;
+    var hit=(t&&r.tourRef===t.id)||(g&&String(r.guest||"").trim().toLowerCase()===g);
+    if(!hit)return false;var d=invDocISO(r);return !sinceISO||(d&&d>=sinceISO);
+  });
+}
+function invoiceTodo(){
+  var out=[],pd=proformaDays(),gstOn=!!gstFromISO(),tiWord=gstOn?"tax invoice":"invoice";
+  var seenPI={};
+  (typeof receivables==="function"?receivables():[]).forEach(function(r){
+    var b=r.b,t=r.t;if(!r.due)return;
+    var since=gstFromISO()||new Date(new Date(r.due+"T00:00:00").getTime()-60*864e5).toISOString().slice(0,10);
+    var docs=invDocsFor(b,t,since);
+    var ti=docs.filter(function(x){return x.stage!=="proforma"&&!invIsNonGst(x);});
+    var pis=docs.filter(function(x){return x.stage==="proforma";});
+    var openPI=pis.filter(function(x){return !x.convertedTo;}).sort(function(a,c){return invDocISO(c).localeCompare(invDocISO(a));})[0]||null;
+    pis.forEach(function(x){seenPI[x.id]=1;});
+    var who=b.guest||"Guest",tn=t?("["+tourCode(t)+"] "+shortName(t)):(b.customTour||"");
+    if(ti.length)return;
+    if(r.days<=0){
+      out.push({id:"inv-ti-"+b.id+"-"+r.due,cat:"invoices",level:r.days<0?"overdue":"due",tag:gstOn?"Tax invoice":"Invoice",date:r.due,
+        title:who+" — "+tiWord+" to issue for the balance"+(r.days<0?" (due "+ncDays(r.days)+" ago).":" (due today)."),
+        sub:fmt(r.pend)+" balance · due "+dDash(r.due)+(openPI?" · proforma "+openPI.invid+" sent "+dDash(invDocISO(openPI)):" · no proforma sent")+(tn?" · "+tn:""),
+        kind:t?"tour":"view",arg:t?t.id:"invoices",
+        act:[openPI?{l:"Convert "+String(openPI.invid).split("/").pop(),f:"invConvertProforma('"+openPI.id+"')"}:(t?{l:"Make "+tiWord,f:"invoiceForTour('"+t.id+"','tax','"+r.due+"')"}:{l:"Open invoices",f:"go('invoices')"})]});
+    }else if(r.days<=pd&&!pis.length){
+      out.push({id:"inv-pi-"+b.id+"-"+r.due,cat:"invoices",level:"due",tag:"Proforma",date:r.due,
+        title:who+" — send a proforma for the balance (due in "+ncDays(r.days)+").",
+        sub:fmt(r.pend)+" balance · due "+dDash(r.due)+(tn?" · "+tn:""),
+        kind:t?"tour":"view",arg:t?t.id:"invoices",
+        act:[t?{l:"Make proforma",f:"invoiceForTour('"+t.id+"','proforma','"+r.due+"')"}:{l:"Open invoices",f:"go('invoices')"}]});
+    }
+  });
+  /* proformas whose balance is paid but no tax invoice was made from them */
+  if(gstOn)(invoiceLog||[]).forEach(function(x){
+    if(!x||x.status==="Cancelled"||x.stage!=="proforma"||x.convertedTo||seenPI[x.id]||!isGstNo(x.invid))return;
+    var t=x.tourRef?(tours||[]).find(function(y){return y.id===x.tourRef;}):null;
+    out.push({id:"inv-conv-"+x.id,cat:"invoices",level:"due",tag:"Tax invoice",date:invDocISO(x),
+      title:(x.guest||"Guest")+" — proforma "+x.invid+" not yet made into a tax invoice.",
+      sub:"Issue the tax invoice when the money is received"+(x.grandTotal!=null?" · "+fmt(x.grandTotal):"")+(t?" · ["+tourCode(t)+"] "+shortName(t):""),
+      kind:"view",arg:"invoices",act:[x.uploaded?{l:"Open",f:"openSavedInvoice('"+x.id+"')"}:{l:"Convert to tax invoice",f:"invConvertProforma('"+x.id+"')"}]});
+  });
+  return out;
+}
+/* Opens the invoice for a tour, filled in from it; as a proforma when asked. */
+function invoiceForTour(id,stage,due){
+  var before=_curInvoice;
+  invoiceFromTour(id);
+  var tries=0;(function wait(){tries++;
+    if(_curInvoice&&_curInvoice!==before&&_curInvoice.rendered&&!_curInvoice.savedId&&document.getElementById("invStageBtn")){
+      /* the balance's own due date, not the generic rule */
+      if(due&&/^\d{4}-\d{2}-\d{2}$/.test(due))_curInvoice.dueDate=due;
+      if(stage==="proforma"&&invStage(_curInvoice)!=="proforma")invToggleStage();
+      else{try{invFinalizeView();renderInvoiceDoc();}catch(e){}}
+      return;}
+    if(tries<40)setTimeout(wait,100);})();
+}
 function ncDate(s){if(!s)return "";var d=new Date(s+"T00:00:00");if(isNaN(d))return s;return pad2(d.getDate())+" "+NC_MON[d.getMonth()];}
 function ncDays(n,past){var a=Math.abs(n);return a+" day"+(a===1?"":"s");}
 function notifItems(){
@@ -4871,6 +4942,8 @@ function notifItems(){
     if(r.bucket==="overdue"){push({id:"pay-over-"+b.id+"-"+r.due,cat:"payments",level:"overdue",tag:"Overdue",date:r.due,title:name+" — Payment overdue by "+ncDays(r.days)+".",sub:fmt(r.pend)+" outstanding · was due "+dDash(r.due)+(tn?" · "+tn:""),kind:"booking",arg:b.id,act:acts});}
     else if(r.days!=null&&r.days<=rd){push({id:"pay-due-"+b.id+"-"+r.due,cat:"payments",level:"due",tag:"Payment",date:r.due,title:name+" — payment due "+(r.days===0?"today":"in "+ncDays(r.days))+".",sub:fmt(r.pend)+" pending · due "+dDash(r.due)+(tn?" · "+tn:""),kind:"booking",arg:b.id,act:acts});}
   });
+  /* invoices to issue */
+  invoiceTodo().forEach(push);
   /* tax & GST — only once a GSTIN is saved under Billing & instructions */
   if(payCfg&&payCfg.gstin){
     var d0=new Date(todayISO+"T00:00:00");
@@ -4956,11 +5029,12 @@ function renderReminders(){
   var list=notifFilter(items,_ncTab);
   var emptyTxt={unread:"You are all caught up — nothing unread.",all:"Nothing to show yet. Items appear here as due dates approach.",overdue:"Nothing overdue. ✓",payments:"No payments due within "+remindDays()+" days and nothing overdue.",tax:payCfg.gstin?"No GST deadlines open.":"Add your GSTIN under Tour costing → Billing & instructions to track GSTR-1, GSTR-3B and GST payment dates.",tours:"No departures in the next 7 days and no scheduling gaps.",reviews:"No review requests pending."}[_ncTab]||"Nothing here.";
   el.innerHTML="<div class='card card-pad nc-card'>"+
-    "<div class='section-head' style='margin-bottom:0'><div><div class='eyebrow'>Reminders</div><div class='h-sec' style='font-size:18px'>Nothing slips through.</div><div class='nc-lead'>Payment reminders fire "+remindDays()+" days before a due date, overdue alerts the day after. GST return dates, departures in the week ahead, scheduling gaps and review requests are tracked too.</div></div>"+
+    "<div class='section-head' style='margin-bottom:0'><div><div class='eyebrow'>Reminders</div><div class='h-sec' style='font-size:18px'>Nothing slips through.</div><div class='nc-lead'>Payment reminders fire "+remindDays()+" days before a due date, overdue alerts the day after. Proformas to send show "+proformaDays()+" days before a balance is due, and tax invoices to issue on the due date. GST return dates, departures in the week ahead, scheduling gaps and review requests are tracked too.</div></div>"+
     "<div class='nc-head-act'><button class='btn btn-ghost btn-sm' onclick='notifMarkAllRead()'>Mark all read</button><button class='btn btn-ghost btn-sm' onclick=\"notifDigest('copy')\">Copy digest</button><button class='btn btn-primary btn-sm' onclick=\"notifDigest('em')\">Email me the digest</button></div></div>"+
     "<div class='nc-bar'><span class='nc-title'><svg viewBox='0 0 24 24'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M8 20h8M12 16v4'/></svg>In-app notification centre</span><span class='nc-unread mono'>"+unread+" unread"+(over?" · "+over+" overdue":"")+"</span></div>"+
     "<div class='tabs nc-tabs'>"+NOTIF_CATS.map(function(c){return "<button class='tab "+(_ncTab===c[0]?"active":"")+"' onclick=\"ncTab('"+c[0]+"')\">"+c[1]+(counts[c[0]]?" <span class='nc-n'>"+counts[c[0]]+"</span>":"")+"</button>";}).join("")+"</div>"+
-    (list.length?list.map(notifRow).join(""):"<div class='empty'>"+emptyTxt+"</div>")+
+    (_ncTab==="invoices"?(function(){var open=items.filter(function(i){return i.cat==="invoices"&&!i.done;});var ti=open.filter(function(i){return i.tag!=="Proforma";}).length,pi=open.length-ti;return "<div class='nc-sum'><b>"+ti+"</b> "+(gstFromISO()?"tax invoice":"invoice")+(ti===1?"":"s")+" to issue · <b>"+pi+"</b> proforma"+(pi===1?"":"s")+" to send<span>Proformas are suggested "+proformaDays()+" days before a balance is due; the tax invoice on the due date or when the money arrives.</span></div>";})():"")+
+    (list.length?list.map(notifRow).join(""):"<div class='empty'>"+(_ncTab==="invoices"?"No invoices or proformas to make right now.":emptyTxt)+"</div>")+
   "</div>";
   revealActiveTab();
 }
@@ -5547,6 +5621,7 @@ function savePrefs(){
   prefs.fillWarnDays=Math.max(1,Math.min(365,g("pf_days",PREFS_DEFAULT.fillWarnDays)));
   prefs.fillWarnPct=Math.max(1,Math.min(100,g("pf_pct",PREFS_DEFAULT.fillWarnPct)));
   prefs.remindDays=Math.max(1,Math.min(60,g("pf_remind",PREFS_DEFAULT.remindDays)));
+  if(document.getElementById("pf_proforma"))prefs.proformaDays=Math.max(1,Math.min(90,g("pf_proforma",10)));
   var de=document.getElementById("pf_digest");if(de)prefs.digestEmail=String(de.value||"").trim();
   var bk=document.getElementById("pf_backup");prefs.autoBackup=bk?bk.value!=="off":prefs.autoBackup!==false;
   var ar=document.getElementById("pf_archive");prefs.autoArchive=ar?ar.value!=="off":prefs.autoArchive!==false;
@@ -13224,6 +13299,7 @@ function stgPagePreferences(){
       "<div class='field'><label>…within (days before departure)</label><input class='input mono' type='number' id='pf_days' min='1' max='365' value='"+(+prefs.fillWarnDays||45)+"'></div>"+
       "<div class='field'><label>Minimum profit margin (%)</label><input class='input mono' type='number' id='pf_margin' min='0' max='100' value='"+(+prefs.marginMin||20)+"'></div>"+
       "<div class='field'><label>Payment reminder (days before due date)</label><input class='input mono' type='number' id='pf_remind' min='1' max='60' value='"+remindDays()+"'></div>"+
+      "<div class='field'><label>Proforma reminder (days before due date)</label><input class='input mono' type='number' id='pf_proforma' min='1' max='90' value='"+proformaDays()+"'></div>"+
       "<div class='field'><label>Reminder digest goes to (email)</label><input class='input' type='email' id='pf_digest' value='"+String(prefs.digestEmail||"").replace(/'/g,"&#39;")+"' placeholder='"+((window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.email)||"info@islandexplorer.in")+"'></div>"+
       "<div class='field'><label>Weekly automatic backup download</label><select class='input' id='pf_backup'><option value='on' "+(prefs.autoBackup!==false?"selected":"")+">On — a .json copy every week</option><option value='off' "+(prefs.autoBackup===false?"selected":"")+">Off</option></select></div>"+
       "</div><div class='btn-row' style='margin-top:10px;align-items:center'><button class='btn btn-primary btn-sm' onclick='savePrefs()'>Save preferences</button><span id='pf_ok' style='display:none;font-size:12.5px;color:var(--forest);font-weight:600'>Saved ✓</span></div></div>")+
