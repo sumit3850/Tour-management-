@@ -2397,7 +2397,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 385</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 386</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2406,7 +2406,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 385</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 386</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4937,7 +4937,7 @@ function dispatchAction(e){
 }
 function go(v,isBack){
   if(v==="ratecards")v="catalog";   /* cost sheet categories moved to Overview → Categories */
-  if(!isBack&&v!==curView)navStack.push(curView);
+  if(!isBack&&v!==curView){navStack.push(curView);if(typeof hPush==="function")hPush({v:v});}
   setTimeout(attachClickHandlers,50);
   curView=v;
   document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.v===v));
@@ -4989,11 +4989,36 @@ function renderView(v){
   else if(v==="analytics")renderAnalytics();
   else if(v==="catalog")renderCatalog();
 }
-function goBack(){const v=navStack.pop();if(v!==undefined)go(v,true);}
-function toggleNav(open){document.getElementById("sidebar").classList.toggle("open",open);document.getElementById("scrimSide").classList.toggle("show",open);
+/* build 386: the phone's back button. Each page you open, and each window or menu
+   you open, adds one step to the browser's history; Back takes the last step off
+   (closes the window or menu, or returns to the previous page). The first step is
+   always the Dashboard, so Back reaches the Dashboard before the app closes. */
+var _hOK=!!(window.history&&history.pushState&&history.replaceState);
+function _hState(){return (history.state&&history.state.ieo)?history.state:null;}
+function hPush(o){if(!_hOK)return;try{var st={ieo:1,v:curView};for(var k in (o||{}))st[k]=o[k];history.pushState(st,"");}catch(e){}}
+function hSpend(k){if(!_hOK)return;var st=_hState();if(st&&st[k]){try{var n={};for(var x in st)n[x]=st[x];n[k]=0;n.spent=1;history.replaceState(n,"");}catch(e){}}}
+try{if(_hOK)history.replaceState({ieo:1,v:"dashboard",base:1},"");}catch(e){}
+window.addEventListener("popstate",function(e){
+  var st=(e.state&&e.state.ieo)?e.state:null;
+  var sc=document.getElementById("scrim"),sb=document.getElementById("sidebar");
+  if(sc&&sc.classList.contains("show")){closeModal();return;}
+  if(sb&&sb.classList.contains("open")){toggleNav(false);return;}
+  var v=(st&&st.v&&TITLES[st.v])?st.v:"dashboard";
+  if(!st||st.base)v="dashboard";
+  if(v!==curView){
+    if(navStack.length&&navStack[navStack.length-1]===v)navStack.pop();
+    if(!st||st.base)navStack=[];
+    go(v,true);return;
+  }
+  /* this step was a window or menu already closed by a tap: take one more step, never past the Dashboard */
+  if(st&&!st.base){try{history.back();}catch(e2){}}
+});
+function goBack(){var st=_hState();if(_hOK&&st&&!st.base){history.back();return;}const v=navStack.pop();if(v!==undefined)go(v,true);}
+function toggleNav(open){var _wasOpen=document.getElementById("sidebar").classList.contains("open");if(open&&!_wasOpen)hPush({d:1});else if(!open&&_wasOpen)hSpend("d");
+  document.getElementById("sidebar").classList.toggle("open",open);document.getElementById("scrimSide").classList.toggle("show",open);
   /* the menu's pop-in ran at load while the drawer was off-screen — replay it each time the drawer opens */
   if(open)document.querySelectorAll("#nav .nav-item").forEach(function(el){el.style.animation="none";void el.offsetWidth;el.style.animation="";});}
-function openScrim(){document.getElementById("scrim").classList.add("show")}
+function openScrim(){var _sc=document.getElementById("scrim");if(!_sc.classList.contains("show"))hPush({m:1});_sc.classList.add("show");}
 /* Phones: a footer with many buttons folds into one "Actions" bar so the document
    stays in view; tap it to list the buttons. Desktop is untouched (CSS). */
 function modalFootFold(){
@@ -5006,7 +5031,7 @@ function modalFootFold(){
   f.insertBefore(b,f.firstChild);
 }
 (function(){var m=document.getElementById("modal");if(m&&window.MutationObserver)new MutationObserver(function(){modalFootFold();}).observe(m,{childList:true});})();
-function closeModal(){document.getElementById("scrim").classList.remove("show");var _m=document.getElementById("modal");if(_m)_m.style.maxWidth="";if(_pendingRefresh){_pendingRefresh=false;refreshUI();}}
+function closeModal(){if(document.getElementById("scrim").classList.contains("show"))hSpend("m");document.getElementById("scrim").classList.remove("show");var _m=document.getElementById("modal");if(_m)_m.style.maxWidth="";if(_pendingRefresh){_pendingRefresh=false;refreshUI();}}
 
 /* ===== DASHBOARD ===== */
 /* ===== automation helpers ===== */
@@ -5028,9 +5053,24 @@ function billableBookings(){
   return out;
 }
 function pendingBookings(){return billableBookings().filter(function(b){return bookingPending(b)>0;});}
+/* build 386: WhatsApp links need the full international number. Most Indian numbers
+   are saved as 10 digits (no 91), which WhatsApp read as another country and answered
+   "phone number does not exist". Rules: "+" or "00" prefix → as written; 0 + 10 digits
+   or plain 10 digits → India (91). Too short or empty → WhatsApp opens with the message
+   and you choose the chat yourself. The saved number is never changed. */
+function waNumber(phone){
+  var raw=String(phone||"").trim(),n=raw.replace(/\D/g,"");
+  if(!n)return "";
+  if(/^00/.test(n))n=n.slice(2);
+  else if(raw.charAt(0)!=="+"){
+    if(n.length===11&&n.charAt(0)==="0")n="91"+n.slice(1);
+    else if(n.length===10)n="91"+n;
+  }
+  return n.length>=8?n:"";
+}
 function waShare(text,phone){
   if(typeof integCfg!=="undefined"&&integCfg.whatsapp===false){alert("WhatsApp is switched off — turn it on in Settings → Integrations.");return;}
-  var n=String(phone||"").replace(/\D/g,"");window.open("https://wa.me/"+n+"?text="+encodeURIComponent(text),"_blank");
+  var n=waNumber(phone);window.open("https://wa.me/"+n+"?text="+encodeURIComponent(text),"_blank");
 }
 function mailSend(to,subject,body){
   if(typeof integCfg!=="undefined"&&integCfg.email===false){alert("Email is switched off — turn it on in Settings → Integrations.");return;}
@@ -7434,11 +7474,11 @@ function waAllBooked(){
   var comp=(window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours";
   var def="Hello! Quick update from "+comp+" about your tour "+(t?shortName(t)+" ("+tourCode(t)+")":"")+":\n\n";
   var rows=list.map(function(b){
-    var n=String(b.phone).replace(/\D/g,"");
+    var n=waNumber(b.phone)||String(b.phone).replace(/\D/g,"");
     return "<div class='list-row'><div class='meta'><div class='t'>"+String(b.guest||"—").replace(/</g,"&lt;")+"</div><div class='s mono'>+"+n+"</div></div>"+
-      "<button class='btn btn-sea btn-sm' style='flex-shrink:0' onclick=\"waShare(document.getElementById('bulkWaMsg').value,'"+n+"');this.textContent='Sent ✓'\">Send · WA</button></div>";
+      "<button class='btn btn-sea btn-sm' style='flex-shrink:0' onclick=\"waShare(document.getElementById('bulkWaMsg').value,'+"+n+"');this.textContent='Sent ✓'\">Send · WA</button></div>";
   }).join("");
-  var nums=list.map(function(b){return "+"+String(b.phone).replace(/\D/g,"");}).join(", ");
+  var nums=list.map(function(b){return "+"+(waNumber(b.phone)||String(b.phone).replace(/\D/g,""));}).join(", ");
   document.getElementById("modal").innerHTML="<div class='modal-head'><div><span class='eyebrow'>"+(t?tourCode(t):"")+" · "+list.length+" guest(s)</span><h2 class='display' style='font-size:20px;margin-top:6px'>WhatsApp everyone on this tour</h2></div>"+XBTN+"</div>"+
     "<div class='modal-body'>"+
       "<div class='field full'><label>Message (sent prefilled to each guest)</label><textarea class='input' id='bulkWaMsg' rows='4'>"+def.replace(/</g,"&lt;")+"</textarea></div>"+
@@ -11868,7 +11908,7 @@ function ntMark(o,p,label,kind){o.notified=o.notified||{};o.notified[p.name]={vi
 /* Open the phone's own app with the message (manual path / gateway fallback). */
 function ntOpenApp(o,p,via,msg,kind){
   var num=String(p.phone||"").replace(/\D/g,"");
-  if(via==="wa")waShare(msg,num);
+  if(via==="wa")waShare(msg,p.phone);
   else if(via==="sms"){var sep=/iPhone|iPad|iPod/i.test(navigator.userAgent)?"&":"?";window.open("sms:"+(num?"+"+(num.length===10?"91"+num:num):"")+sep+"body="+encodeURIComponent(msg),"_blank");}
   else mailSend(p.email,ntSubject(o,kind),msg);
 }
@@ -13206,7 +13246,7 @@ function reviewPreview(id){
     "<div style='padding:18px 24px 22px'>"+
     "<p class='rv-note'>Written for "+party+" guest"+(party===1?"":"s")+(t&&t.tourType==="session"?" on a birding session":(t?" on "+esc(shortName(t)):""))+(b.reviewAsked?" · last asked "+dDash(b.reviewAsked):"")+". Edit anything before sending.</p>"+
     "<textarea class='input rv-text' id='rvText' rows='12'>"+esc(reviewMsg(b))+"</textarea>"+
-    "<div class='rv-act'>"+(b.phone?"<button class='btn btn-primary' onclick=\"reviewSend('"+b.id+"','wa')\">Send on WhatsApp</button>":"")+(b.email?"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','em')\">Send by email</button>":"")+"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','copy')\">Copy text</button></div>"+
+    "<div class='rv-act'>"+(waNumber(b.phone)?"<button class='btn btn-primary' onclick=\"reviewSend('"+b.id+"','wa')\" title='Opens the chat with +"+waNumber(b.phone)+"'>WhatsApp +"+waNumber(b.phone)+"</button>":"")+"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','wapick')\" title='Opens WhatsApp with the message; you choose the chat'>WhatsApp · choose chat</button>"+(b.email?"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','em')\">Send by email</button>":"")+"<button class='btn btn-ghost' onclick=\"reviewSend('"+b.id+"','copy')\">Copy text</button></div>"+
     "</div>";
   openScrim();
 }
@@ -13215,6 +13255,7 @@ function reviewSend(id,via){
   var ta=document.getElementById("rvText");var text=ta?ta.value:reviewMsg(b);
   if(via==="copy"){try{navigator.clipboard.writeText(text);}catch(e){}}
   else if(via==="em"){if(!b.email){alert("No email on this booking.");return;}mailSend(b.email,"Thank you for birding with us · "+msgCompany(),text);}
+  else if(via==="wapick")waShare(text,"");
   else waShare(text,b.phone);
   b.reviewAsked=new Date().toISOString().slice(0,10);
   audit("review","asked",b.guest);
