@@ -2243,6 +2243,15 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 390: tour card — nights and day count beside the dates ===== */
+.tour-card .tc-dates{flex-wrap:wrap;row-gap:6px;gap:6px}
+@media(max-width:400px){.tour-cols{grid-template-columns:minmax(0,1fr)!important}}
+.tour-card .tc-dchips{margin-left:auto;display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+:where(body) .tour-card .tc-dchips>span{font-family:var(--font-body)!important;font-size:var(--fs-xs)!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;line-height:1.5}
+.tour-card .tc-dchips .tc-nights{margin-left:0;padding:1px 8px;border-radius:999px;background:#eef1fc;color:#3b55b0;border:1px solid #d6def7}
+.tour-card .tc-dchips .tc-when{display:inline-block;margin-left:0;padding:1px 8px;border-radius:999px;gap:0}
+.tour-card .tc-dchips .tc-when.soon{background:#eef1fc;color:#3b55b0;border:1px solid #d6def7}
+html.dark .tour-card .tc-dchips .tc-nights,html.dark .tour-card .tc-dchips .tc-when.soon{background:#1e2a4d;color:#9fb3f7;border-color:#2b3a66}
 /* ===== build 388: departures chips, money due rows (phone) ===== */
 .md-tile,.md-chips,.md-lines{display:none}
 @media(max-width:600px){
@@ -2480,7 +2489,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 389</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 390</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2489,7 +2498,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 389</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 390</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7011,6 +7020,16 @@ function viewTours(){
     "<div class='tour-cols' id='tourGrid'></div>"+
   "</section>";
 }
+/* build 390: session dates written the short way, like a tour's date range */
+function tcSessDates(list){
+  var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var ds=(list||[]).filter(Boolean).slice().sort();if(!ds.length)return "dates to set";
+  var more=ds.length>4?ds.length-3:0;if(more)ds=ds.slice(0,3);
+  var oneYear=ds.every(function(d){return d.slice(0,4)===ds[0].slice(0,4);});
+  var groups=[];ds.forEach(function(d){var key=d.slice(0,7),g=groups[groups.length-1];if(g&&g.key===key)g.days.push(+d.slice(8,10));else groups.push({key:key,y:d.slice(0,4),m:+d.slice(5,7),days:[+d.slice(8,10)]});});
+  var txt=groups.map(function(g,i){return g.days.join(", ")+" "+M[g.m-1]+((!oneYear||i===groups.length-1)?" "+g.y:"");}).join(", ");
+  return txt+(more?" +"+more+" more":"");
+}
 function tourCard(t){
   const cap=t.cap||0,b=booked(t.id),pct=cap?Math.min(Math.round(b/cap*100),100):0;
   const left=Math.max(cap-b,0);
@@ -7021,7 +7040,7 @@ function tourCard(t){
   var CAL="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/></svg>";
   var isSess=t.tourType==="session";
   var dateLine=isSess
-    ?(t.sessionDates&&t.sessionDates.length?t.sessionDates:[t.start]).map(function(d){return dShort(d);}).join(" · ")
+    ?tcSessDates((t.sessionDates&&t.sessionDates.length?t.sessionDates:[t.start]))
     :dRangeNice(t.start,t.end);
   var risk=(typeof fillRisk==="function")?fillRisk(t):null;
   var riskChip=risk?"<span class='tc-chip tc-risk "+risk.level+"' title='Underbooked: "+risk.pct+"% full, departs in "+risk.days+" days"+(risk.breakEven!=null?" · needs "+risk.breakEven+" pax to break even":"")+"'>⚠ "+risk.pct+"% · "+risk.days+"d"+(risk.breakEven!=null?" · BE "+risk.breakEven:"")+"</span>":"";
@@ -7032,9 +7051,9 @@ function tourCard(t){
       "<button class='tc-chip' onclick='event.stopPropagation();ebirdReport(\""+t.id+"\")' title='Build a branded species-list trip report from eBird checklists' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>🐦 eBird</button>"+
       "<button class='tc-chip' onclick='event.stopPropagation();pullGuestsDlg(\""+t.id+"\")' title='Pull participants from another tour card into this one' style='cursor:pointer;border:1px solid var(--line);color:var(--ink-soft)'>👥 Pull</button>"+
       "</div>"+
-    (when.label?"<div class='tc-whenrow'><span class='tc-when "+when.cls+"'><i></i>"+when.label+"</span></div>":"")+
+
     "<div class='tc-name' title='"+nm+"'>"+shortName(t)+"</div>"+
-    "<div class='tc-dates'>"+CAL+"<span>"+dateLine+"</span><span class='tc-nights'>"+(isSess?((t.sessionDates||[t.start]).length+" day"+((t.sessionDates||[t.start]).length===1?"":"s")):(t.start&&t.end?durNights(t)+"N":"dates to set"))+"</span></div>"+
+    "<div class='tc-dates'>"+CAL+"<span>"+dateLine+"</span><span class='tc-dchips'><span class='tc-nights'>"+(isSess?((t.sessionDates||[t.start]).length+" day"+((t.sessionDates||[t.start]).length===1?"":"s")):(t.start&&t.end?durNights(t)+"N":"dates to set"))+"</span>"+(when.label?"<span class='tc-when "+when.cls+"'>"+when.label+"</span>":"")+"</span></div>"+
     "<div class='tc-cap'><span><b>"+b+"</b> / "+cap+" booked</span><span class='"+(left===0&&cap>0?"tc-full":"")+"'>"+left+" seat"+(left===1?"":"s")+" left</span></div>"+
     "<div class='tc-bar "+(pct>=80?"warn":"")+"'><span style='width:"+pct+"%'></span></div>"+
     "<div class='tc-metarow'>"+
