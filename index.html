@@ -2246,12 +2246,14 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 /* ===== build 388: departures chips, money due rows (phone) ===== */
 .md-tile,.md-chips,.md-lines{display:none}
 @media(max-width:600px){
-  .dep-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
-  .dep-chips>span{padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .dep-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;min-width:0}
+  .dep-chips>span{flex:none;padding:2px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
   :where(body) .dep-chips>span{font-size:var(--fs-xs)!important}
   .dep-chips .dep-nn{background:#eef1fc;color:#3b55b0;border-color:#d6def7}
-  .dep-chips .dep-kind{background:#f6f7f9;color:#5d6b7a;border-color:#e3e7ec;margin:0}
-  .dep-chips .dep-in{background:#f3f5fd;color:#3b55b0;border-color:#e3e8fb}
+  .dep-chips .dep-kind{background:#eef1fc;color:#3b55b0;border-color:#d6def7;margin:0}
+  .dep-chips .dep-in{background:#eef1fc;color:#3b55b0;border-color:#d6def7}
+  .dep-row{padding:10px!important;column-gap:10px!important;grid-template-columns:52px minmax(0,1fr)!important}
+  .dep-row>.dep-date{width:52px!important}
   .dep-chips .dep-in.live{background:#eef8f2;color:#2f7d55;border-color:#cfe9da}
   .dep-row .meta .dep-n{display:none}
   .dep-ppl{display:grid!important;grid-template-columns:62px minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:baseline}
@@ -2288,7 +2290,7 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
   :where(body) .md-kpis .md-k b{font-size:var(--fs-md)!important}
   :where(body) .md-kpis .md-k span{font-size:var(--fs-xs)!important;text-transform:none!important;letter-spacing:0!important}
 }
-html.dark .dep-chips .dep-nn,html.dark .dep-chips .dep-in{background:#1e2a4d;color:#9fb3f7;border-color:#2b3a66}html.dark .dep-chips .dep-kind,html.dark .md-tag{background:#26272e;color:#c4c7cf;border-color:#33343c}
+html.dark .dep-chips .dep-nn,html.dark .dep-chips .dep-in{background:#1e2a4d;color:#9fb3f7;border-color:#2b3a66}html.dark .dep-chips .dep-kind{background:#1e2a4d;color:#9fb3f7;border-color:#2b3a66}html.dark .md-tag{background:#26272e;color:#c4c7cf;border-color:#33343c}
 html.dark .dep-chips .dep-in.live{background:#15301f;color:#7fd3a0;border-color:#1f4430}
 html.dark .md-tile{background:#26272e;border-color:#33353d}html.dark .md-overdue .md-tile,html.dark .md-overdue .md-tag{background:#3b1a1a;border-color:#5a2a2a;color:#ff9aa0}html.dark .md-week .md-tile,html.dark .md-week .md-tag{background:#3b2f0e;border-color:#5a4718;color:#f0c96a}
 /* ===== build 387: dashboard departures (phone), analytics summary ===== */
@@ -2478,7 +2480,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 388</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 389</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2487,7 +2489,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 388</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 389</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -5712,7 +5714,7 @@ function departuresCard(){
     var _inTxt=going?(t.tourType==="session"?"Ongoing · next "+(n===0?"today":(n===1?"tomorrow":"in "+n+" days")):"On tour · ends "+dShort(ds.end)):(n===0?"Today":(n===1?"Tomorrow":"In "+n+" days"));
     return "<div class='list-row dep-row' data-action='openTour' data-arg='"+t.id+"' style='cursor:pointer'>"+
       "<div class='dep-date'><b>"+d.getDate()+"</b><span>"+MON[d.getMonth()]+"</span></div>"+
-      "<div class='dep-when'><div class='dep-chips'>"+(t.tourType==="session"?"":"<span class='dep-nn'>"+durNights(t)+"N</span>")+"<span class='dep-kind'>"+(t.tourType==="session"?"Session":"Group tour")+"</span><span class='dep-in "+(going?"live":"")+"'>"+_inTxt+"</span></div>"+_lines+"</div>"+
+      "<div class='dep-when'><div class='dep-chips'>"+(t.tourType==="session"?"":"<span class='dep-nn'>"+durNights(t)+"N</span>")+"<span class='dep-kind'>"+(t.tourType==="session"?"Session":"Group tour")+"</span><span class='dep-in "+(going?"live":"")+"'>"+(going?(t.tourType==="session"?"Next "+(n===0?"today":(n===1?"tomorrow":"in "+n+"d")):"Ends "+dShort(ds.end).slice(0,5)):_inTxt)+"</span></div>"+_lines+"</div>"+
       "<div class='meta'><div class='t'>"+esc(shortName(t))+" <span class='dep-code mono'>"+tourCode(t)+"</span>"+(t.tourType==="session"?"":"<span class='dep-n'>"+durNights(t)+"N</span>")+"</div>"+
         "<div class='s'>"+bits.join(" · ")+"</div>"+
         "<div class='dep-ppl'>"+
