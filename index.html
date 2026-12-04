@@ -2243,6 +2243,10 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 391: "No payment yet" pill ===== */
+.pill.nopay{background:#fdf6ea;color:#8a5a12;border:1px solid #f1dfbd}
+.pill.nopay::before{background:#d39b3a}
+html.dark .pill.nopay{background:#3b2f0e;color:#f0c96a;border-color:#5a4718}
 /* ===== build 390: tour card — nights and day count beside the dates ===== */
 .tour-card .tc-dates{flex-wrap:wrap;row-gap:6px;gap:6px}
 @media(max-width:400px){.tour-cols{grid-template-columns:minmax(0,1fr)!important}}
@@ -2489,7 +2493,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 390</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 391</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2498,7 +2502,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 390</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 391</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -5824,7 +5828,7 @@ function chkRemove(tid,key){
    when a balance is pending, otherwise a plain hello — and one-tap Mark paid. */
 function quickWA(id){
   var b=bookings.find(function(x){return x.id===id;});if(!b)return;
-  if(bookingPending(b)>0)paymentReminder(id);
+  if(!bkPayer(b)&&bookingPending(b)>0)paymentReminder(id);
   else waShare("Hello "+b.guest+", this is "+((window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours")+".",b.phone);
 }
 function markBookingPaid(id){
@@ -6880,7 +6884,7 @@ function renderAnalyticsInner(){
   /* ---- guests & markets ---- */
   var B=(bookings||[]).filter(function(x){if(x.status==="Cancelled")return false;var t=x.tour?tours.find(function(y){return y.id===x.tour;}):null;return a2In((t&&t.start)||x.start,b);});
   var byC={},paxTot=0,revByC={},seatTot=0,persons={};
-  B.forEach(function(x){var c=normCountry(x.country);seatTot+=parseInt(x.party,10)||1;revByC[c]=(revByC[c]||0)+bookingTotalCost(x);bookingPersons(x).forEach(function(k){if(persons[k])return;persons[k]=c;byC[c]=(byC[c]||0)+1;paxTot++;});});
+  B.forEach(function(x){var c=normCountry(x.country);seatTot+=parseInt(x.party,10)||1;revByC[c]=(revByC[c]||0)+(bkPayer(x)?0:bookingTotalCost(x));bookingPersons(x).forEach(function(k){if(persons[k])return;persons[k]=c;byC[c]=(byC[c]||0)+1;paxTot++;});});
   var cl=Object.keys(byC).map(function(k){return {k:k,n:byC[k],rev:revByC[k]};}).sort(function(a,c){return c.n-a.n;});
   var top6=cl.slice(0,5);if(cl.length>5)top6.push({k:"Other",n:cl.slice(5).reduce(function(s,x){return s+x.n;},0),rev:cl.slice(5).reduce(function(s,x){return s+x.rev;},0)});
   var cust=(customers||[]).filter(function(c){return (c.type||"Client")==="Client";});
@@ -7063,7 +7067,7 @@ function tourCard(t){
     "</div>"+
     (gArr.length?"<div class='tc-guests'><span>Guests</span>"+gArr.join(", ")+"</div>":"")+
     ((parseInt(t.expectedPax,10)>0&&b<parseInt(t.expectedPax,10))?"<div class='tc-guests tc-expected'><span>Expected</span>"+t.expectedPax+" participant"+(t.expectedPax===1?"":"s")+(t.expectedGuest?" · "+String(t.expectedGuest).replace(/</g,"&lt;"):"")+(t.fromInvoice?" · invoice "+String(t.fromInvoice).replace(/</g,"&lt;"):"")+" · <b style='color:#b45309'>"+(parseInt(t.expectedPax,10)-b)+" awaiting registration</b></div>":"")+
-    "<div class='tc-foot'><span class='pills'>"+pill(seatStatus(t))+payPill(tourPayStatus(t))+"<button class='tc-inv' onclick='event.stopPropagation();invoiceFromTour(\""+t.id+"\")' title='Generate the invoice for this tour in one press — title, dates, group size, client type and guest filled from the tour'><svg viewBox='0 0 24 24'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'/></svg>Invoice</button></span><span style='display:flex;gap:8px;align-items:center'>"+
+    "<div class='tc-foot'><span class='pills'>"+(tourDone(t)?"":pill(seatStatus(t)))+tourPayPillHtml(t)+"<button class='tc-inv' onclick='event.stopPropagation();invoiceFromTour(\""+t.id+"\")' title='Generate the invoice for this tour in one press — title, dates, group size, client type and guest filled from the tour'><svg viewBox='0 0 24 24'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'/></svg>Invoice</button></span><span style='display:flex;gap:8px;align-items:center'>"+
       (status(t)==="completed"?"<button class='btn btn-ghost btn-sm' style='padding:3px 10px;font-size:11px' onclick='event.stopPropagation();archiveTour(\""+t.id+"\")' title='Move to the Archived tab'>📦 Archive</button>":"")+
       "<span class='tc-pct'>"+pct+"% full</span></span></div>"+
     ((!isSess&&status(t)!=="completed")?"<div class='chk-host tc-chk' data-chk='"+t.id+"' onclick='event.stopPropagation()'>"+checklistMarkup(t)+"</div>":"")+
@@ -7527,7 +7531,7 @@ function renderBookings(){
   var fb=document.getElementById("bkFilters");if(fb)fb.innerHTML=FILT.map(function(f){var n=countOf(f[0]);if(!n&&f[0]!=="all")return "";return "<button class='bk-f "+(_bkFilter===f[0]?"on":"")+"' onclick=\"bkSetFilter('"+f[0]+"')\">"+f[1]+" <b>"+n+"</b></button>";}).join("");
   var rows=all.filter(function(x){return bkMatch(x,_bkFilter);});
   if(_bkQuery){rows=rows.filter(function(x){var t=tours.find(function(y){return y.id===x.tour;});return [x.guest,x.members,x.country,x.city,x.state,x.email,x.phone,t?shortName(t):x.customTour,t?tourCode(t):""].join(" ").toLowerCase().indexOf(_bkQuery)>-1;});}
-  var sm=document.getElementById("bkSummary");if(sm){var gu=rows.reduce(function(s,x){return s+(parseInt(x.party,10)||1);},0),pe=rows.reduce(function(s,x){return s+bookingPending(x);},0);sm.textContent=rows.length+" booking"+(rows.length===1?"":"s")+" · "+gu+" guest"+(gu===1?"":"s")+(pe>0?" · "+fmt(pe)+" pending":"");}
+  var sm=document.getElementById("bkSummary");if(sm){var gu=rows.reduce(function(s,x){return s+(parseInt(x.party,10)||1);},0),pe=rows.reduce(function(s,x){return s+(bkPayer(x)?0:bookingPending(x));},0);sm.textContent=rows.length+" booking"+(rows.length===1?"":"s")+" · "+gu+" guest"+(gu===1?"":"s")+(pe>0?" · "+fmt(pe)+" pending":"");}
   var ini=function(n){return String(n||"?").trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("")||"?";};
   var hue=function(n){var h=0;String(n||"").split("").forEach(function(c){h=(h*31+c.charCodeAt(0))%360;});return h;};
   if(!rows.length){b.innerHTML="<tr><td colspan='12'><div class='empty'>"+(all.length?"No bookings match this filter.":"No bookings yet — tap Add booking or share the registration form.")+"</div></td></tr>";renderBulkTourSelect();if(typeof renderMsgPanel==="function")renderMsgPanel();return;}
@@ -7540,7 +7544,8 @@ function renderBookings(){
     var dateCell;
     if(t&&t.tourType==="session"){var sd=(t.sessionDates&&t.sessionDates.length?t.sessionDates:[x.start||t.start]).filter(Boolean);dateCell=sd.length?dShort(sd[0])+sd.slice(1).map(function(d){return "<span class='bk-sess'>"+dShort(d)+"</span>";}).join(""):"—";}
     else dateCell=x.start?"<span class='bk-d'>"+dShort(x.start)+"</span> → <span class='bk-d'>"+dShort(x.end)+"</span>":"—";
-    var pend=bookingPending(x);
+    var _payer=bkPayer(x);
+    var pend=_payer?0:bookingPending(x);
     var st=String(x.status||"Confirmed");st=st.charAt(0).toUpperCase()+st.slice(1);
     var sc=st==="Cancelled"?"bad":(st==="Pending"?"warn":(st==="Completed"?"muted":"ok"));
     var pc=bookingPaymentStatusClass(x);pc=pc==="completed"?"ok":(pc==="open"?"info":"bad");
@@ -7551,9 +7556,10 @@ function renderBookings(){
       "<td class='bk-dates'>"+dateCell+"</td>"+
       "<td class='num mono'>"+x.party+"</td>"+
       "<td>"+esc0(x.country||"—")+((x.city||x.state)?"<div class='bk-sub'>"+esc0([x.city,x.state].filter(Boolean).join(", "))+"</div>":"")+"</td>"+
-      "<td><div class='bk-stack'><span class='bk-chip "+sc+"'>"+esc0(st)+"</span><span class='bk-chip "+pc+"'>"+bookingPaymentStatus(x)+"</span></div></td>"+
-      "<td class='num mono'>"+fmt(bookingTotalCost(x))+"</td>"+
-      "<td class='num mono'>"+fmt(bookingDeposit(x))+"</td>"+
+      "<td><div class='bk-stack'><span class='bk-chip "+sc+"'>"+esc0(st)+"</span>"+(_payer?"<span class='bk-chip muted'>Paid by main contact</span>":"<span class='bk-chip "+pc+"'>"+bookingPaymentStatus(x)+"</span>")+"</div></td>"+
+      (_payer?"<td class='num'><span style='color:var(--ink-soft)'>In group total</span><div class='bk-sub'>paid by "+esc0(_payer.guest||"the main contact")+"</div></td><td class='num mono' style='color:var(--ink-soft)'>—</td>"
+      :"<td class='num mono'>"+fmt(bookingTotalCost(x))+"</td>"+
+      "<td class='num mono'>"+fmt(bookingDeposit(x))+"</td>")+
       "<td class='num mono' style='color:"+(pend>0?"#b45309":"var(--ink-soft)")+"'>"+fmt(pend)+(lp!=="—"&&pend>0?"<div class='bk-sub"+(_dn<0?" bk-over":"")+"'>due "+lp+(_dn==null?"":(_dn<0?" · overdue by "+(-_dn)+" day"+(_dn===-1?"":"s"):(_dn===0?" · today":" · in "+_dn+" day"+(_dn===1?"":"s"))))+"</div>":"")+"</td>"+
       "<td class='bk-notes' title=\""+String(x.notes||"").replace(/"/g,"&quot;")+"\">"+(x.notes?esc0(x.notes):"<span style='color:var(--ink-soft)'>—</span>")+"</td>"+
       "<td class='bk-quick m-nolabel'><div class='bk-quick-row'>"+(x.phone?"<a class='btn btn-soft grey btn-sm' href='tel:"+String(x.phone).replace(/[^\d+]/g,"")+"'>Call</a><button class='btn btn-soft green btn-sm' onclick=\"quickWA('"+x.id+"')\">WhatsApp</button>":"")+(pend>0?"<button class='btn btn-soft blue btn-sm' onclick=\"markBookingPaid('"+x.id+"')\">Mark paid</button>":"")+"</div></td>"+
@@ -12512,13 +12518,16 @@ function viewCustomerDetail(name){
   var cTour=d.tourId?tours.find(function(x){return x.id===d.tourId;}):((rel[0]&&rel[0].tour)?tours.find(function(x){return x.id===rel[0].tour;}):null);
   var finB=(cTour&&cTour.pocId)?bookings.find(function(x){return x.id===cTour.pocId;}):(rel[0]||null);
   var finRows=[];
-  if(finB){var _tc=bookingTotalCost(finB);if(_tc>0){var _dd=bookingDueDate(finB);finRows=[["Tour total cost",fmt(_tc)],["Deposit / advance",fmt(bookingDeposit(finB))],["Pending amount",fmt(bookingPending(finB))],["Payment due date",_dd?dShort(_dd):""]];}}
+  if(finB){var _tc=bookingTotalCost(finB);if(_tc>0){var _dd=bookingDueDate(finB);finRows=[["Tour total cost",fmt(_tc)],["Deposit / advance",fmt(bookingDeposit(finB))],["Pending amount",fmt(bookingPending(finB))],["Payment due date",_dd?dShort(_dd):""]];
+    /* build 391: a group member's page says the group total is paid by the main contact */
+    var _own=rel.find(function(b){return cTour&&b.tour===cTour.id;});var _pyr=_own?bkPayer(_own):null;
+    if(_pyr)finRows.unshift(["Paid by",(_pyr.guest||"Main contact")+" (main contact) — the figures below are for the whole group"]);}}
   var rows=[["Name",c.name],["Email",c.email||d.email],["Phone",c.phone||d.phone],["eBird username",d.ebird],["Country / nationality",c.country||d.nationality],["Address",d.address],["City",d.city],["State",d.state],["Gender",d.gender],["Date of birth",fmtVal(d.dob)],["ID type",d.idType],["ID / passport no.",d.idNo],["ID / passport expiry",d.idExpiry?dShort(d.idExpiry):""],["Arrival",fmtVal(d.arrival)],["Departure",fmtVal(d.departure)],["Dietary",d.diet],["Room preference",d.room],["Emergency contact",d.emergencyName?(d.emergencyName+(d.emergencyPhone?" · "+d.emergencyPhone:"")):""],["Medical / mobility",d.medical],["Last tour",d.lastTour],["Last dates",d.lastDates],["Past tours",c.tours]].concat(finRows).concat([["Payment status",c.pay],["Preferences",c.pref]]);
   var html="<div class='kv-list'>"+rows.filter(function(r){return r[1];}).map(function(r){return "<span class='k'>"+r[0]+"</span><span class='c'>:</span><span class='v'>"+r[1]+"</span>";}).join("")+"</div><div class='form-grid' style='margin-top:14px'>";
   var lifers=String(d.lifeList||"").split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
   if(lifers.length)html+="<div class='field full'><label>Life list · "+lifers.length+" lifers with us 🐦</label><div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:4px'>"+lifers.map(function(s){return "<span class='pill plain' style='font-size:11.5px'>"+s.replace(/</g,"&lt;")+"</span>";}).join("")+"</div></div>";
   if(d.documents&&d.documents.length)html+="<div class='field full'><label>Documents</label><div>"+d.documents.map(function(doc){var u=(typeof doc==="string")?doc:doc.url;var nm=(typeof doc==="string")?"file":(doc.name||"file");return u?"<a href='"+u+"' target='_blank' style='color:var(--sea);margin-right:10px'>"+nm+"</a>":nm;}).join("")+"</div></div>";
-  html+="<div class='field full'><label>Bookings</label><div style='font-size:13px'>"+(rel.length?rel.map(function(b){var t=tours.find(function(x){return x.id===b.tour;});return (t?tourLabel(t):(b.customTour||"—"))+" · "+dShort(b.start)+" · "+fmt(bookingTotalCost(b));}).join("<br>"):"—")+"</div></div>";
+  html+="<div class='field full'><label>Bookings</label><div style='font-size:13px'>"+(rel.length?rel.map(function(b){var t=tours.find(function(x){return x.id===b.tour;});var _py=bkPayer(b);return (t?tourLabel(t):(b.customTour||"—"))+" · "+dShort(b.start)+" · "+(_py?"paid by "+String(_py.guest||"the main contact").replace(/</g,"&lt;")+" (group total "+fmt(bookingTotalCost(b))+")":fmt(bookingTotalCost(b)));}).join("<br>"):"—")+"</div></div>";
   html+="</div>";
   document.getElementById("modal").innerHTML="<div class='modal-head'><div><span class='eyebrow'>Customer</span><h2 style='font-size:20px;margin-top:4px;font-weight:700'>"+c.name+"</h2></div>"+XBTN+"</div><div class='modal-body'>"+html+"</div><div class='modal-foot'><button class='btn btn-ghost' onclick='closeModal()'>Close</button><button class='btn btn-primary' onclick=\"closeModal();editCustomer('"+c.name.replace(/'/g,"\\'")+"')\">Edit</button></div>";
   openScrim();
@@ -14714,6 +14723,28 @@ function markPoc(tid,bid){var t=tours.find(function(x){return x.id===tid;});if(!
    deposit received. Pending == 0 (deposit >= total) -> "Paid"; a deposit that is
    less than the total -> "Deposit". Returns "" (show nothing) when no financial
    figures have been entered yet — on the tour or on its POC booking. */
+/* build 391: who pays for a guest on a group tour. A guest without their own total,
+   on a tour priced as one group total (Total tour cost), is covered by the main
+   contact's booking (or the tour's first booking when no main contact is marked).
+   Returns that paying booking, or null when this booking pays for itself. Read only. */
+function bkPayer(b){
+  if(!b||!b.tour)return null;
+  if(b.totalOverride!=null&&b.totalOverride!=="")return null;
+  var t=(tours||[]).find(function(x){return x.id===b.tour;});
+  if(!t||(typeof TOUR_COSTS!=="undefined"&&TOUR_COSTS[t.id])||!((parseFloat(t.tourCost)||0)>0))return null;
+  var rep=(t.pocId&&(bookings||[]).find(function(x){return x.id===t.pocId;}))||(bookings||[]).find(function(x){return x.tour===b.tour;});
+  return (rep&&rep.id!==b.id)?rep:null;
+}
+/* build 391: the payment pill on a tour. "Deposit" with nothing received reads "No payment yet". Read only. */
+function tourPayPillHtml(t){
+  var ps=tourPayStatus(t);
+  if(ps==="Deposit"){
+    var rec=parseFloat(t.tourDeposit)||0;
+    if(!rec){var poc=t.pocId?(bookings||[]).find(function(x){return x.id===t.pocId;}):null;rec=poc?bookingDeposit(poc):0;}
+    if(rec<=0)return "<span class='pill nopay'>No payment yet</span>";
+  }
+  return payPill(ps);
+}
 function tourPayStatus(t){
   var cost=parseFloat(t.tourCost)||0,dep=parseFloat(t.tourDeposit)||0;
   if(cost>0||dep>0)return (cost>0&&dep>=cost)?"Paid":"Deposit";
@@ -14743,11 +14774,11 @@ function openTour(id){
             var ds=(t.sessionDates&&t.sessionDates.length)?t.sessionDates:[t.start];
             return "<div class='chk-title' style='margin-bottom:6px'>Session dates · pickup</div><div class='kv-list' style='margin-bottom:14px'>"+
               ds.map(function(d){return kv(dmy(d),(t.pickup||"—"));}).join("")+"</div>"+
-              "<div class='kv-list' style='margin-bottom:18px'>"+kv("Accommodation",(t.stay||"—"))+kv("Status",pill(seatStatus(t))+(payStatus?" "+payPill(payStatus):""))+"</div>";})()
+              "<div class='kv-list' style='margin-bottom:18px'>"+kv("Accommodation",(t.stay||"—"))+kv("Status",pill(seatStatus(t))+(payStatus?" "+tourPayPillHtml(t):""))+"</div>";})()
         :"<div class='kv-grid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:13px;margin-bottom:18px'>"+
         "<div><span style='color:var("+"ink-soft)'>Tour Start</span><br><b>"+(t.start?dmy(t.start):"—")+"</b></div><div><span style='color:var("+"ink-soft)'>Pickup</span><br><b>"+(t.pickup||"—")+"</b></div>"+
         "<div><span style='color:var("+"ink-soft)'>Tour End</span><br><b>"+(t.end?dmy(t.end):"—")+"</b></div><div><span style='color:var("+"ink-soft)'>Accommodation</span><br><b>"+(t.stay||"—")+"</b></div>"+
-        "<div><span style='color:var("+"ink-soft)'>Status</span><br>"+pill(seatStatus(t))+(payStatus?" "+payPill(payStatus):"")+"</div>"+
+        "<div><span style='color:var("+"ink-soft)'>Status</span><br>"+pill(seatStatus(t))+(payStatus?" "+tourPayPillHtml(t):"")+"</div>"+
       "</div>")+
       (function(){var sp=String(t.species||"").split(/\n/).map(function(s){return s.trim();}).filter(Boolean);if(!sp.length)return "";
         return "<div style='margin-bottom:12px'><div style='font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px'>Target species ("+sp.length+")</div><div style='display:flex;gap:6px;flex-wrap:wrap'>"+sp.map(function(s){return "<span class='pill plain' style='font-size:11.5px'>🐦 "+s.replace(/</g,"&lt;")+"</span>";}).join("")+"</div></div>";})()+
