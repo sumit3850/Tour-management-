@@ -2243,6 +2243,54 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 388: departures chips, money due rows (phone) ===== */
+.md-tile,.md-chips,.md-lines{display:none}
+@media(max-width:600px){
+  .dep-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+  .dep-chips>span{padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  :where(body) .dep-chips>span{font-size:var(--fs-xs)!important}
+  .dep-chips .dep-nn{background:#eef1fc;color:#3b55b0;border-color:#d6def7}
+  .dep-chips .dep-kind{background:#f6f7f9;color:#5d6b7a;border-color:#e3e7ec;margin:0}
+  .dep-chips .dep-in{background:#f3f5fd;color:#3b55b0;border-color:#e3e8fb}
+  .dep-chips .dep-in.live{background:#eef8f2;color:#2f7d55;border-color:#cfe9da}
+  .dep-row .meta .dep-n{display:none}
+  .dep-ppl{display:grid!important;grid-template-columns:62px minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:baseline}
+  .dep-ppl>i{font-style:normal;color:var(--ink-soft)}
+  .dep-ppl>span{color:var(--ink);overflow-wrap:anywhere;text-align:left}
+  .dep-ppl>span.none{color:var(--ink-soft)}
+  :where(body) .dep-ppl>i,:where(body) .dep-ppl>span{font-size:var(--fs-sm)!important}
+  /* money due */
+  .md-row{display:grid!important;grid-template-columns:58px minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:start}
+  .md-row>.nc-dot,.md-row>.nc-side{display:none!important}
+  .md-row>.nc-main{display:contents}
+  .md-tile{display:block;grid-column:1;grid-row:1;text-align:center;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:8px;padding:7px 0 5px}
+  .md-tile b{display:block;line-height:1.1;color:var(--ink)}.md-tile span{color:var(--ink-soft);letter-spacing:.06em}
+  :where(body) .md-tile b{font-size:var(--fs-xl)!important}:where(body) .md-tile span{font-size:var(--fs-xs)!important}
+  .md-overdue .md-tile{background:#fdf4f4;border-color:#f3d2d2}.md-overdue .md-tile b{color:#a84444}
+  .md-week .md-tile{background:#fffaf0;border-color:#f1dfbd}.md-week .md-tile b{color:#8a5a12}
+  .md-head{grid-column:2;grid-row:1;min-width:0}
+  .md-row .md-state{display:none}
+  .md-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+  .md-tag{padding:2px 9px;border-radius:999px;background:#f6f7f9;color:#5d6b7a;border:1px solid #e3e7ec}
+  .md-overdue .md-tag{background:#fdf1f1;color:#a84444;border-color:#f3d2d2}.md-week .md-tag{background:#fdf6ea;color:#8a5a12;border-color:#f1dfbd}
+  :where(body) .md-tag{font-size:var(--fs-xs)!important}
+  :where(body) .md-amt{font-size:var(--fs-md)!important;color:var(--ink)}
+  .md-row>.nc-main>.nc-s{display:none}
+  .md-lines{display:grid;grid-column:1/-1;grid-template-columns:72px minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:baseline}
+  .md-lines>i{font-style:normal;color:var(--ink-soft)}
+  .md-lines>span{color:var(--ink);overflow-wrap:anywhere}
+  .md-lines .hot{color:#a84444}.md-lines .warm{color:#8a5a12}
+  .md-code{color:var(--ink-soft)}
+  :where(body) .md-lines>i,:where(body) .md-lines>span,:where(body) .md-lines>span *{font-size:var(--fs-sm)!important}
+  .md-row>.nc-main>.nc-acts{grid-column:1/-1;display:flex;gap:8px;margin-top:0}
+  .md-row .nc-acts>.btn{flex:1 1 0!important;min-width:0!important;max-width:none!important;justify-content:center;padding:8px 6px!important}
+  .md-kpis .md-k b{overflow-wrap:anywhere;white-space:normal}
+  :where(body) .md-kpis .md-k b{font-size:var(--fs-md)!important}
+  :where(body) .md-kpis .md-k span{font-size:var(--fs-xs)!important;text-transform:none!important;letter-spacing:0!important}
+}
+html.dark .dep-chips .dep-nn,html.dark .dep-chips .dep-in{background:#1e2a4d;color:#9fb3f7;border-color:#2b3a66}html.dark .dep-chips .dep-kind,html.dark .md-tag{background:#26272e;color:#c4c7cf;border-color:#33343c}
+html.dark .dep-chips .dep-in.live{background:#15301f;color:#7fd3a0;border-color:#1f4430}
+html.dark .md-tile{background:#26272e;border-color:#33353d}html.dark .md-overdue .md-tile,html.dark .md-overdue .md-tag{background:#3b1a1a;border-color:#5a2a2a;color:#ff9aa0}html.dark .md-week .md-tile,html.dark .md-week .md-tag{background:#3b2f0e;border-color:#5a4718;color:#f0c96a}
 /* ===== build 387: dashboard departures (phone), analytics summary ===== */
 .dep-when,.dep-ppl{display:none}
 .a2-open-bottom{display:none}
@@ -2430,7 +2478,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 387</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 388</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2439,7 +2487,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 387</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 388</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -5551,11 +5599,24 @@ function moneyDueCard(){
     var state=over?"Payment overdue by "+(-r.days)+" day"+(r.days===-1?"":"s")+"."
       :(soon?(r.days===0?"Payment due today.":"Payment due in "+r.days+" day"+(r.days===1?"":"s")+".")
       :(r.due?"Balance due "+dDash(r.due)+".":"No due date set."));
-    var dep=t?tourDates(t).start:"";
+    var dep=t?tourDates(t).start:(b.start||"");
+    /* build 388 (phone): due-date tile, then name, status and amount; the details in labelled lines */
+    var _MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    var _dd=r.due?new Date(r.due+"T00:00:00"):null;
+    var _wd=function(iso){try{return new Date(iso+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short"})+" ";}catch(e){return "";}};
+    var _tag=over?"Overdue":(soon?"Due soon":(r.bucket==="later"?"Later":"No date"));
+    var _dueTxt=r.due?(_wd(r.due)+dDash(r.due)+" · "+(over?"overdue by "+(-r.days)+" day"+(r.days===-1?"":"s"):(r.days===0?"today":"in "+r.days+" day"+(r.days===1?"":"s")))):"not set";
+    var _tl=t?tourDates(t):null;
     return "<div class='nc-row md-row md-"+r.bucket+"'>"+
+      "<div class='md-tile'>"+(_dd?"<b>"+_dd.getDate()+"</b><span>"+_MON[_dd.getMonth()]+"</span>":"<b>—</b><span>NO DATE</span>")+"</div>"+
       "<span class='nc-dot "+(over?"over":(soon?"new":"read"))+"'></span>"+
-      "<div class='nc-main' onclick=\"gotoAlert('booking','"+b.id+"')\"><div class='nc-t'>"+esc(b.guest)+" — <span class='"+(over?"hot":(soon?"warm":"calm"))+"'>"+state+"</span></div>"+
-      "<div class='nc-s'>"+fmt(r.pend)+" outstanding"+(r.due?(over?" · was due ":" · due ")+dDash(r.due):"")+" · "+esc(t?shortName(t):(b.customTour||"—"))+(dep?" · departs "+dDash(dep):"")+"</div>"+
+      "<div class='nc-main' onclick=\"gotoAlert('booking','"+b.id+"')\"><div class='md-head'><div class='nc-t'>"+esc(b.guest)+"<span class='md-state'> — <span class='"+(over?"hot":(soon?"warm":"calm"))+"'>"+state+"</span></span></div>"+
+        "<div class='md-chips'><span class='md-tag'>"+_tag+"</span><b class='md-amt'>"+fmt(r.pend)+"</b></div></div>"+
+      "<div class='nc-s'>"+fmt(r.pend)+" outstanding"+(r.due?(over?" · was due ":" · due ")+dDash(r.due):"")+" · "+esc(t?shortName(t):(b.customTour||"—"))+(dep?" · starts "+dDash(dep):"")+"</div>"+
+      "<div class='md-lines'><i>Tour</i><span>"+esc(t?shortName(t):(b.customTour||"—"))+(t?" <span class='mono md-code'>"+tourCode(t)+"</span>":"")+"</span>"+
+        "<i>Starts</i><span>"+(dep?_wd(dep)+dDash(dep)+(_tl&&_tl.end&&_tl.end!==dep?" → "+dDash(_tl.end):""):"—")+"</span>"+
+        "<i>Due</i><span class='"+(over?"hot":(soon?"warm":""))+"'>"+_dueTxt+"</span>"+
+        "<i>Balance</i><span>"+fmt(r.pend)+" outstanding of "+fmt(bookingTotalCost(b))+"</span></div>"+
       "<div class='nc-acts'><button class='btn btn-ghost btn-sm' onclick=\"event.stopPropagation();paymentReminder('"+b.id+"')\">Remind · WA</button>"+
       (b.email?"<button class='btn btn-ghost btn-sm' onclick=\"event.stopPropagation();paymentReminderEmail('"+b.id+"')\">Email</button>":"")+"</div></div>"+
       "<div class='nc-side'><span class='nc-tag'>"+(over?"Overdue":(soon?"Due soon":(r.bucket==="later"?"Later":"No date")))+"</span>"+(r.due?"<span class='nc-date'>"+ncDate(r.due)+"</span>":"")+"<span class='nc-amt mono'>"+fmt(r.pend)+"</span></div>"+
@@ -5651,12 +5712,12 @@ function departuresCard(){
     var _inTxt=going?(t.tourType==="session"?"Ongoing · next "+(n===0?"today":(n===1?"tomorrow":"in "+n+" days")):"On tour · ends "+dShort(ds.end)):(n===0?"Today":(n===1?"Tomorrow":"In "+n+" days"));
     return "<div class='list-row dep-row' data-action='openTour' data-arg='"+t.id+"' style='cursor:pointer'>"+
       "<div class='dep-date'><b>"+d.getDate()+"</b><span>"+MON[d.getMonth()]+"</span></div>"+
-      "<div class='dep-when'><span class='dep-kind "+(going?"live":"")+"'>"+_kind+"</span>"+_lines+"</div>"+
+      "<div class='dep-when'><div class='dep-chips'>"+(t.tourType==="session"?"":"<span class='dep-nn'>"+durNights(t)+"N</span>")+"<span class='dep-kind'>"+(t.tourType==="session"?"Session":"Group tour")+"</span><span class='dep-in "+(going?"live":"")+"'>"+_inTxt+"</span></div>"+_lines+"</div>"+
       "<div class='meta'><div class='t'>"+esc(shortName(t))+" <span class='dep-code mono'>"+tourCode(t)+"</span>"+(t.tourType==="session"?"":"<span class='dep-n'>"+durNights(t)+"N</span>")+"</div>"+
         "<div class='s'>"+bits.join(" · ")+"</div>"+
-        "<div class='dep-ppl'><span class='dep-in "+(going?"live":"")+"'>"+_inTxt+"</span>"+
-          (_gl.length?"<span><i>Guide</i>"+_gl.join(", ")+"</span>":"")+
-          (_gs.length?"<span><i>Guests</i>"+_gs.map(esc).join(", ")+"</span>":"<span class='none'><i>Guests</i>none booked yet</span>")+"</div>"+
+        "<div class='dep-ppl'>"+
+          _gl.map(function(g,i){return "<i>"+(i===0?"Guide":"Also")+"</i><span>"+g+"</span>";}).join("")+
+          "<i>Guests</i>"+(_gs.length?"<span>"+_gs.map(esc).join(", ")+"</span>":"<span class='none'>none booked yet</span>")+"</div>"+
         (cap?"<div class='dep-fill'><span class='fr-bar'><span style='width:"+pct+"%;background:"+(r?(r.level==="red"?"var(--coral)":"#e8843c"):"var(--sea)")+"'></span></span><span class='dep-seats'>"+bk+"/"+cap+" seats · "+pct+"%</span>"+(r?"<span class='dep-risk "+r.level+"'>"+(r.breakEven!=null&&r.booked<r.breakEven?"needs "+r.breakEven+" pax to break even":"underbooked")+"</span>":"")+"</div>":"")+
       "</div>"+
       "<div class='nc-side'><span class='nc-tag'>"+(going?"On tour":(t.tourType==="session"?"Session":"Departure"))+"</span><span class='nc-date'>"+(n===0?"Today":(n===1?"Tomorrow":"in "+n+" days"))+"</span></div>"+
