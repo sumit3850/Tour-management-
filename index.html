@@ -2243,6 +2243,18 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 392: invoice session days, edit note ===== */
+.inv-sdates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inv-sdates>.input{flex:0 1 190px}
+.inv-sdates-x{display:contents}
+.inv-sdx{display:inline-flex;align-items:center;gap:2px}
+.inv-sdx .input{width:170px}
+.inv-sdx-del{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:8px;width:30px;height:34px;cursor:pointer;font-size:16px;line-height:1}
+.inv-sdx-del:hover{color:var(--coral);border-color:#f3d2d2}
+.doc-charge-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 16px 0;padding:10px 12px;border-radius:10px;background:#f3f5fd;border:1px solid #d6def7;color:#2d3f7a}
+:where(body) .doc-charge-bar,:where(body) .doc-charge-bar *{font-size:var(--fs-sm)!important}
+.doc-charge-bar .dcb-acts{display:flex;gap:8px;flex-wrap:wrap}
+html.dark .doc-charge-bar{background:#1e2a4d;border-color:#2b3a66;color:#c9d4fa}
 /* ===== build 391: "No payment yet" pill ===== */
 .pill.nopay{background:#fdf6ea;color:#8a5a12;border:1px solid #f1dfbd}
 .pill.nopay::before{background:#d39b3a}
@@ -2493,7 +2505,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 391</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 392</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2502,7 +2514,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 391</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 392</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7777,8 +7789,10 @@ function viewInvoices(){
         "<div class='field full'><label>Title on the invoice</label><input class='input' id='inv_title' placeholder='e.g. 6N South Andaman Herping Tour'></div>"+
         "<div class='field'><label>Group size</label><select class='input mono' id='inv_pax'>"+groupOpts+"</select></div>"+
         "<div class='field'><label>Client type</label><select class='input' id='inv_type' onchange='invTypeChanged()'><option value='indian'>Indian</option><option value='foreign'>Foreigner</option></select></div>"+
-        "<div class='field'><label>"+(invMode==="session"?"Session start date":"Tour start date")+"</label><input class='input' type='date' id='inv_start' onchange='invDueAuto()'></div>"+
-        "<div class='field'><label>"+(invMode==="session"?"Session end date":"Tour end date")+"</label><input class='input' type='date' id='inv_end'></div>"+
+        (invMode==="session"
+          ?"<div class='field full'><label>Session dates</label><div class='inv-sdates'><input class='input' type='date' id='inv_start' onchange='invDueAuto()' title='First session day'><div id='invSessExtra' class='inv-sdates-x'></div><button type='button' class='btn btn-ghost btn-sm' onclick='invAddSessDay()'>+ Add another day</button></div></div>"
+          :"<div class='field'><label>Tour start date</label><input class='input' type='date' id='inv_start' onchange='invDueAuto()'></div>"+
+           "<div class='field'><label>Tour end date</label><input class='input' type='date' id='inv_end'></div>")+
       "</div>"+
       "<div class='gq-step'><span>2</span>Guest</div>"+
       "<div class='cost-grid'>"+
@@ -8054,6 +8068,133 @@ function docFindRow(root,re,skip){var rows=root.querySelectorAll("tr");for(var i
 function docFocusCell(root){try{var sel=window.getSelection();var n=sel&&sel.anchorNode;while(n&&n!==root){if(n.nodeType===1&&/^(TD|TH)$/.test(n.tagName))return n;n=n.parentNode;}}catch(e){}return null;}
 function docPctText(p){var v=Math.round(p*10)/10;return (v%1===0?String(v):v.toFixed(1))+"%";}
 var _docPrev=null;   /* figures as last seen — tells which cell the operator changed */
+/* ---- build 392: charges on an edited document -------------------------------------
+   When an amount on a saved quotation or invoice is changed in Edit, the platform fee
+   (Billing → Tax & charges, by client type) and GST (when the document is dated on or
+   after "GST registered from") are added on top, then the grand total and the amount in
+   words. A document dated before GST registration keeps no GST (a quotation can be
+   re-dated to today with one press). Nothing happens until the operator edits. */
+function docCurRec(body){return docIsInvoice(body)?(typeof _curInvoice!=="undefined"?_curInvoice:null):(typeof _curQuote!=="undefined"?_curQuote:null);}
+function docGstApplies(rec){
+  var rate=parseFloat(payCfg.gstRate)||0;if(rate<=0||!rec)return false;
+  if(rec.nonGst)return false;
+  var f=gstFromISO();if(!f)return true;
+  var iso=rec.dateISO||dmyToISO(rec.date);return !iso||iso>=f;
+}
+function docMkRow(tpl,label,opts){
+  opts=opts||{};var tr=tpl.cloneNode(true);tr.removeAttribute("style");
+  if(opts.bg)tr.style.background=opts.bg;
+  var c0=tr.firstElementChild;
+  c0.innerHTML=opts.bold?"<b>"+label+"</b>":label;c0.style.fontWeight=opts.bold?"":"normal";c0.style.color=opts.bold?"#20302b":"#5a6b62";
+  for(var i=1;i<tr.children.length;i++){var c=tr.children[i];c.textContent="—";c.style.fontWeight=opts.bold?"700":"normal";c.style.color="";c.style.fontStyle="";}
+  return tr;
+}
+/* Adds the missing charge rows. Returns how many rows were added. */
+function docEnsureCharges(body,prev,cur){
+  var rec=docCurRec(body);if(!rec)return 0;
+  var feePct=platformFeePct(rec.clientType);
+  var gst=docGstApplies(rec)?gstBreakup(100,(rec.client&&rec.client.gst)||""):null;
+  var added=0;
+  if(docIsInvoice(body)){
+    var table=body.querySelector("table.itbl")||(function(){var r=docFindRow(body,/^(grand total|total amount)/i);return r?r.closest("table"):null;})();
+    if(!table||table.querySelector("input"))return 0;
+    var totRow=docFindRow(table,/^(grand total|total amount)/i);if(!totRow)return 0;
+    var feeRow=docFindRow(table,/^(platform|payment gateway|gateway) fee/i);
+    if(!feeRow&&feePct>0){
+      /* an older invoice carried the fee inside one line: take it out of that line first,
+         unless that is the very line whose amount was just typed */
+      var _sv=(rec.savedId&&(invoiceLog||[]).find(function(x){return x.id===rec.savedId;}))||null;
+      var hid=parseFloat(rec.fee!=null?rec.fee:(_sv&&_sv.fee))||0;
+      var _carr=(rec.feeCarrier!=null)?rec.feeCarrier:(_sv?_sv.feeCarrier:null);
+      if(hid>0){
+        var trs=Array.prototype.filter.call(table.querySelectorAll("tbody tr"),function(tr){return tr.children.length>=2;});
+        var ci=(_carr!=null&&_carr>=0&&trs[_carr])?_carr:-1;
+        if(ci<0){for(var k=trs.length-1;k>=0;k--){if(docNum(trs[k].lastElementChild)!=null){ci=k;break;}}}
+        var typedHere=ci>=0&&prev&&cur&&prev.lines&&cur.lines&&prev.lines[ci]&&cur.lines[ci]&&prev.lines[ci].amount!==cur.lines[ci].amount;
+        if(ci>=0&&!typedHere){var C=trs[ci].children,amt=docNum(trs[ci].lastElementChild);
+          if(amt!=null){var na=Math.max(0,Math.round((amt-hid)*100)/100);trs[ci].lastElementChild.textContent=fmt(na);
+            if(C.length>=6){var q=docNum(C[3])||1;C[4].textContent=fmt(Math.round(na/q*100)/100);}else if(C.length>=4){var q4=docNum(C[1])||1;C[2].textContent=fmt(Math.round(na/q4*100)/100);}}}
+        rec.fee=0;rec.feeCarrier=-1;
+      }
+      feeRow=docMkRow(totRow,"Platform fee "+feePct+"%");totRow.parentNode.insertBefore(feeRow,totRow);added++;
+    }
+    var hasG=docFindRow(table,/^(IGST|CGST)/i);
+    if(gst&&!hasG){
+      var half=gst.rate/2;
+      var mk=function(l,b){var r=docMkRow(totRow,l,{bold:b});totRow.parentNode.insertBefore(r,totRow);added++;};
+      if(!docFindRow(table,/^(sub-?total|taxable value)/i))mk("Sub-total (taxable value)");
+      if(gst.inter)mk("IGST @ "+gst.rate+"%");else{mk("CGST @ "+half+"%");mk(utgstLabel()+" @ "+half+"%");}
+      mk("Total GST",true);
+      totRow.firstElementChild.innerHTML="<b>Grand Total (incl. GST)</b>";
+    }
+    if(!docFindRow(table,/^amount in words/i)){var w=docMkRow(totRow,"Amount in words");var pr=docFindRow(table,/^pending amount/i)||totRow;pr.parentNode.insertBefore(w,pr.nextSibling);w.lastElementChild.style.fontStyle="italic";added++;}
+    return added;
+  }
+  /* quotation */
+  var tRow=docFindRow(body,/^total\s+(tour|session)\s+(price|cost)/i);if(!tRow)return 0;
+  var ppRow=docFindRow(body,/^price per person/i)||tRow;
+  var after=tRow;
+  var qFee=docFindRow(body,/^(platform|payment gateway|gateway) fee/i);
+  if(!qFee&&feePct>0){qFee=docMkRow(ppRow,feeLabel(feePct));tRow.parentNode.insertBefore(qFee,tRow.nextSibling);added++;}
+  if(qFee)after=qFee;
+  var qHasG=docFindRow(body,/^(IGST|CGST)/i);
+  if(gst&&!qHasG){
+    var h2=gst.rate/2;
+    var ins=function(l){var r=docMkRow(ppRow,l);after.parentNode.insertBefore(r,after.nextSibling);after=r;added++;};
+    if(gst.inter)ins("IGST @ "+gst.rate+"%");else{ins("CGST @ "+h2+"%");ins("SGST/UTGST @ "+h2+"%");}
+  }else if(qHasG){after=docFindRow(body,/^(SGST|IGST)/i)||qHasG;}
+  var gRow=docFindRow(body,/^grand total/i);
+  if(!gRow&&(qFee||gst)){gRow=docMkRow(tRow,"Grand total"+(gst?" (incl. GST)":""),{bold:true,bg:"#eaf4ee"});after.parentNode.insertBefore(gRow,after.nextSibling);added++;}
+  else if(gRow&&gst&&!qHasG){gRow.firstElementChild.innerHTML="<b>Grand total (incl. GST)</b>";}
+  if(gRow&&tRow.children.length===2&&!docFindRow(body,/^amount in words/i)){
+    var pen=docFindRow(body,/^pending amount/i)||gRow;var wr=docMkRow(ppRow,"Amount in words");wr.lastElementChild.style.fontStyle="italic";wr.lastElementChild.style.whiteSpace="normal";pen.parentNode.insertBefore(wr,pen.nextSibling);added++;
+  }
+  return added;
+}
+function docRedoPrev(r){if(!r||r.kind!=="quote")return r;return {kind:"quote",pct:r.pct,cols:(r.cols||[]).map(function(c){return {size:c.size,pp:c.pp,total:-1,dep:c.dep};})};}
+function docMoneyChanged(r,prev){
+  if(!r||!prev)return false;
+  if(r.kind==="invoice")return prev.total!=null&&r.total!==prev.total;
+  return (r.cols||[]).some(function(c,i){var p=(prev.cols||[])[i];return p&&((c.total!==p.total)||(c.pp!==p.pp));});
+}
+/* the note above a document while it is being edited */
+function docChargeBar(on){
+  var body=document.getElementById("quotationBody");var old=document.getElementById("docChargeBar");if(old)old.remove();
+  if(!on||!body)return;
+  var rec=docCurRec(body);if(!rec)return;
+  var inv=docIsInvoice(body);
+  var feePct=platformFeePct(rec.clientType),gOk=docGstApplies(rec),rate=parseFloat(payCfg.gstRate)||0;
+  var parts=[];
+  if(feePct>0||(gOk&&rate>0))parts.push("When you change an amount, "+[feePct>0?"the platform fee ("+feePct+"%)":"",(gOk&&rate>0)?"GST ("+rate+"%)":""].filter(Boolean).join(" and ")+" "+((feePct>0&&gOk&&rate>0)?"are":"is")+" added on top, with the grand total and the amount in words.");
+  if(!gOk&&rate>0&&gstFromISO()){
+    parts.push("Dated "+String(rec.date||"").replace(/\//g,"-")+", before your GST registration ("+dDash(gstFromISO())+"), so no GST "+(inv?"on this invoice. For GST, make a new tax invoice.":"is added."));
+  }
+  var btns=(!inv&&!gOk&&rate>0&&gstFromISO())?"<button type='button' class='btn btn-sea btn-sm' onclick='docQuoteAddGstToday()'>Add GST · date it today</button>":"";
+  if(docFindRow(body,/^(platform|payment gateway|gateway) fee/i))btns+="<button type='button' class='btn btn-ghost btn-sm' onclick='docRemoveFeeRow()'>Remove platform fee</button>";
+  if(!parts.length&&!btns)return;
+  var bar=document.createElement("div");bar.id="docChargeBar";bar.className="doc-charge-bar";
+  bar.innerHTML="<div>"+parts.join("<br>")+"</div>"+(btns?"<div class='dcb-acts'>"+btns+"</div>":"");
+  body.parentNode.insertBefore(bar,body);
+}
+function docQuoteAddGstToday(){
+  var body=document.getElementById("quotationBody");if(!body||typeof _curQuote==="undefined"||!_curQuote)return;
+  var oldD=String(_curQuote.date||""),oldV=String(_curQuote.validUntil||"");
+  var nd=dmy(new Date()),nv=dmy(new Date(Date.now()+14*864e5));
+  var walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT,null);var n;var hits=[];while((n=walker.nextNode()))hits.push(n);
+  hits.forEach(function(t){var v=t.nodeValue;if(oldD&&v.indexOf(oldD)>-1)v=v.split(oldD).join(nd);if(oldV&&v.indexOf(oldV)>-1)v=v.split(oldV).join(nv);if(v!==t.nodeValue)t.nodeValue=v;});
+  _curQuote.date=nd;_curQuote.validUntil=nv;
+  var r0=docRecalcQuote(body,_docPrev,false)||_docPrev;
+  docEnsureCharges(body,null,null);
+  var r=docRecalcQuote(body,docRedoPrev(r0),false);if(r)_docPrev=r;
+  docChargeBar(true);
+}
+function docRemoveFeeRow(){
+  var body=document.getElementById("quotationBody");if(!body)return;
+  var f=docFindRow(body,/^(platform|payment gateway|gateway) fee/i);if(f)f.remove();
+  var rec=docCurRec(body);if(rec){rec.fee=0;rec.feeCarrier=-1;rec.feePct=0;if(docIsInvoice(body))rec.feePctLocked=true;}
+  var r=docIsInvoice(body)?docRecalcInvoice(body,_docPrev,false):docRecalcQuote(body,_docPrev,false);if(r)_docPrev=r;
+  docChargeBar(true);
+}
 /* Quotation table: columns per group size (or a single amount column).
    Returns {cols:[{size,pp,total,dep,pending}],pct,changed} and rewrites the linked cells. */
 function docRecalcQuote(root,prev,live){
@@ -8085,8 +8226,8 @@ function docRecalcQuote(root,prev,live){
     var dep=depRow?docNum(depRow.children[j]):null;
     /* price per person ↔ total: whichever was typed over drives the other */
     if(size&&prev){
-      if(total!=null&&total!==p.total&&(pp===p.pp||pp==null)){pp=Math.round(total/size);put(ppRow,j,fmt(pp));}
-      else if(pp!=null&&pp!==p.pp&&(total===p.total||total==null)){total=Math.round(pp*size);put(totRow,j,fmt(total));}
+      /* build 392: a typed total stays as typed and the price per person is left alone */
+      if(pp!=null&&pp!==p.pp&&(total===p.total||total==null)){total=Math.round(pp*size);put(totRow,j,fmt(total));}
     }
     /* platform fee + GST + grand total follow the tour price; the deposit is taken on the grand total */
     var fee=0,tax=0,grand=total;
@@ -8105,6 +8246,7 @@ function docRecalcQuote(root,prev,live){
     if(pending!=null)put(penRow,j,fmt(pending));
     cols.push({size:size,pp:pp,total:total,fee:fee,tax:tax,grand:grand,dep:dep,pending:pending});
   }
+  var wRow=docFindRow(root,/^amount in words/i);if(wRow&&cols[0]&&cols[0].grand!=null)put(wRow,1,rupeesInWords(cols[0].grand));
   /* the "(x%)" in the deposit label follows the first column's deposit */
   if(depRow&&pctFromDep!=null&&(pct==null||Math.abs(pctFromDep-pct)>0.06)&&depRow.firstElementChild!==focus){
     var c0=depRow.firstElementChild;var txt=docPctText(pctFromDep);
@@ -8112,7 +8254,7 @@ function docRecalcQuote(root,prev,live){
     else{c0.innerHTML=c0.innerHTML.replace(/(\s*<|$)/,function(m){return " ("+txt+")"+m;});}
     pct=Math.round(pctFromDep*10)/10;changed++;
   }
-  return {kind:"quote",cols:cols,pct:pct,changed:changed};
+  return {kind:"quote",cols:cols,pct:pct,changed:changed,feePct:feePct,gstRate:gRate};
 }
 /* Invoice table: line amounts → total → GST → grand → pending (= grand − deposit). */
 function docRecalcInvoice(root,prev,live){
@@ -8186,6 +8328,7 @@ var _docLiveT=null;
 function docLiveMath(){
   var body=document.getElementById("quotationBody");if(!body||body.getAttribute("contenteditable")!=="true")return;
   var r=docIsInvoice(body)?docRecalcInvoice(body,_docPrev,true):docRecalcQuote(body,_docPrev,true);
+  if(r&&docMoneyChanged(r,_docPrev)&&docEnsureCharges(body,_docPrev,r)){var r2=docIsInvoice(body)?docRecalcInvoice(body,r,true):docRecalcQuote(body,docRedoPrev(r),true);if(r2)r=r2;docChargeBar(true);}
   if(r)_docPrev=r;
 }
 function docBindLiveMath(body){
@@ -8198,7 +8341,9 @@ function docBindLiveMath(body){
 function docSyncFigures(){
   var body=document.getElementById("quotationBody");if(!body)return null;
   if(docIsInvoice(body)){
-    var r=docRecalcInvoice(body,_docPrev,false);if(!r)return null;_docPrev=r;
+    var r=docRecalcInvoice(body,_docPrev,false);if(!r)return null;
+    if(docMoneyChanged(r,_docPrev)&&docEnsureCharges(body,_docPrev,r)){var r2=docRecalcInvoice(body,r,false);if(r2)r=r2;}
+    _docPrev=r;
     if(typeof _curInvoice!=="undefined"&&_curInvoice){
       var inv=_curInvoice;
       /* the document shows the platform fee inside the guide line; the record
@@ -8217,11 +8362,14 @@ function docSyncFigures(){
     }
     return r;
   }
-  var q=docRecalcQuote(body,_docPrev,false);if(!q)return null;_docPrev=q;
+  var q=docRecalcQuote(body,_docPrev,false);if(!q)return null;
+  if(docMoneyChanged(q,_docPrev)&&docEnsureCharges(body,_docPrev,q)){var q2=docRecalcQuote(body,docRedoPrev(q),false);if(q2)q=q2;}
+  _docPrev=q;
   if(typeof _curQuote!=="undefined"&&_curQuote&&q.cols[0]){
     var c=docQuoteFill(q.cols[0],q.pct!=null?q.pct:_curQuote.depositPct);
     if(c.total!=null)_curQuote.total=c.total;
     if(c.grand!=null)_curQuote.grand=c.grand;if(c.fee!=null)_curQuote.fee=c.fee;if(c.tax!=null)_curQuote.gstAmount=c.tax;
+    if(q.feePct!=null)_curQuote.feePct=q.feePct;if(q.gstRate!=null)_curQuote.gstRate=q.gstRate;
     if(c.pp!=null)_curQuote.perPerson=c.pp;
     if(c.dep!=null)_curQuote.deposit=c.dep;
     if(c.pending!=null)_curQuote.pending=c.pending;else if(c.total!=null&&c.dep!=null)_curQuote.pending=Math.max(0,c.total-c.dep);
@@ -8541,6 +8689,7 @@ function toggleQuoteEdit(){
   var ht=document.getElementById('qhTitle');
   if(ht){ht.setAttribute('contenteditable',on?'false':'true');ht.style.outline=on?'':'2px dashed var(--sea)';ht.style.outlineOffset=on?'':'3px';ht.style.borderRadius='6px';}
   if(btn)btn.textContent=on?((typeof _curInvoice!=='undefined'&&_curInvoice&&docIsInvoice(body))?'Edit text':'Edit quotation'):'Done editing';
+  try{docChargeBar(!on);}catch(e){}
   if(!on){body.focus();}
 }
 /* Print/PDF must reuse the same light-green tabular design shown in the modal —
@@ -9668,8 +9817,9 @@ function invPickTour(id){
   var g=function(i){return document.getElementById(i);};
   if(invMode!=="session"){var key=tourRateKey(t);var c=g("inv_cat");if(c&&SHEET_DATA[key]){c.value=key;if(c.value!==key){c.innerHTML=tourOptions(key);c.value=key;}}}
   if(g("inv_title"))g("inv_title").value=t.name||"";
-  if(g("inv_start"))g("inv_start").value=t.start||"";
-  if(g("inv_end"))g("inv_end").value=t.end||"";
+  if(invMode==="session"&&document.getElementById("invSessExtra"))invSetSessDates(tourAllDates(t));
+  else{if(g("inv_start"))g("inv_start").value=t.start||"";
+  if(g("inv_end"))g("inv_end").value=t.end||"";}
   var pax=(typeof tourPaxBooked==="function")?tourPaxBooked(t):0;if(g("inv_pax")&&pax>=1&&pax<=10)g("inv_pax").value=String(pax);
   if(g("inv_type")){g("inv_type").value=docTourClientType(t);if(typeof invTypeChanged==="function")invTypeChanged();}
   if(g("inv_due"))g("inv_due").value=autoDueFor(t.tourType==="session",tourDates(t).start)||invDueFromTour(t)||"";
@@ -9955,7 +10105,7 @@ function saveCurrentQuote(){
     if(rec){
       if(editedNo&&editedNo!==rec.qid){audit("quotation","renumbered",rec.qid+" → "+editedNo);rec.qid=editedNo;}
       rec.html=docHtml;rec.title=_curQuote.title;rec.tour=_curQuote.title;if((_curQuote.client||{}).name)rec.guest=_curQuote.client.name;rec.updatedAt=new Date().toISOString();
-      ["total","perPerson","deposit","pending","depositPct","participants"].forEach(function(k){if(_curQuote[k]!=null)rec[k]=_curQuote[k];});
+      ["total","perPerson","deposit","pending","depositPct","participants","grand","fee","feePct","gstRate","gstAmount","date","validUntil"].forEach(function(k){if(_curQuote[k]!=null)rec[k]=_curQuote[k];});
     }
   }else{
     /* new quotation → consume the number printed on the document (folder-driven);
@@ -10093,7 +10243,7 @@ function renderSavedQuotes(){
     var cls=st==="Accepted"?"ok":((st==="Lost"||st==="Cancelled")?"bad":(st==="Sent"?"info":"plain"));
     var stSel="<select class='fd-sel "+cls+"' onchange=\"setQuoteStatus('"+r.id+"',this.value)\" onclick='event.stopPropagation()'>"+QUOTE_STATUSES.map(function(s){return "<option "+(s===st?"selected":"")+">"+s+"</option>";}).join("")+"</select>";
     var who=r.guest||docClientFromHtml(r.html)||"";
-    var amt=(r.total!=null&&r.total!=="")?fmt(+r.total):(r.grand!=null?fmt(+r.grand):"");
+    var amt=(r.grand!=null&&r.grand!==""&&+r.grand>0)?fmt(+r.grand):((r.total!=null&&r.total!=="")?fmt(+r.total):""); /* build 392: the final amount (with fee and GST) when known */
     var _qs={ok:"state-ok",bad:"state-bad",info:"state-info",plain:"state-plain"}[cls]||"state-plain";
     return "<div class='fd-row "+_qs+"'>"+
       "<div class='fd-main' onclick=\"openSavedQuote('"+r.id+"')\">"+fdL1(esc(r.qid))+"<div class='fd-t'><span class='id'>"+esc(r.qid)+"</span>"+esc(r.tour)+"</div>"+
@@ -10308,6 +10458,9 @@ function generateInvoice(src,silent){
   /* dates: the form's own start/end inputs win; else a scheduled tour with the same code */
   var _ds=fromInv?((document.getElementById("inv_start")||{}).value||""):"";
   var _de=fromInv?((document.getElementById("inv_end")||{}).value||""):"";
+  /* build 392: a session invoice takes the session days typed on the form (first day + added days) */
+  var _sdl=(fromInv&&isSess&&document.getElementById("invSessExtra"))?invSessDatesFromForm():[];
+  if(_sdl.length){_ds=_sdl[0];_de=_sdl[_sdl.length-1];}
   var _fts=fromInv?document.getElementById("invFromTour"):null;
   /* only the tour picked in the form links the invoice — a rate-card key such as "T1"
      is not a Tour ID, so a typed-in tour never borrows another tour's dates */
@@ -10317,7 +10470,7 @@ function generateInvoice(src,silent){
   /* Line items as data so rows can be edited / deleted with live totals. */
   var _isoS=_ds||(linkTour?tourDates(linkTour).start:""),_isoE=_de||(linkTour?tourDates(linkTour).end:"");
   var nights=invNightsBetween(_isoS,_isoE);
-  var sessSubs=(function(){var ds=(linkTour&&linkTour.tourType==="session"&&linkTour.sessionDates&&linkTour.sessionDates.length)?linkTour.sessionDates.slice().sort():[];
+  var sessSubs=(function(){var ds=_sdl.length?_sdl.slice():((linkTour&&linkTour.tourType==="session"&&linkTour.sessionDates&&linkTour.sessionDates.length)?linkTour.sessionDates.slice().sort():[]);
     if(ds.length)return ["Session dates:"].concat(ds.map(function(x){return "• "+dDash(x);}));
     return [startD?"Session dates: "+startD.replace(/\//g,"-")+(endD&&endD!==startD?" – "+endD.replace(/\//g,"-"):""):""];})();
   var lines=isSess
@@ -10331,7 +10484,7 @@ function generateInvoice(src,silent){
   var qt=0; /* the quoted total is on the tour line itself now */
   _curInvoice={invid:vid,tour:tourName,title:tourName,clientType:clientType,client:JSON.parse(JSON.stringify(qClient)),date:today,nights:nights,
     tourCode:(linkTour?tourCode(linkTour):""),tourRef:(linkTour?linkTour.id:""),
-    startDate:startD,endDate:endD,startISO:_isoS,endISO:_isoE,participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
+    startDate:startD,endDate:endD,startISO:_isoS,endISO:_isoE,sessDates:(_sdl.length?_sdl.slice():undefined),participants:pax,isSess:isSess,sessDur:(isSess?sel.session.dur:""),lines:lines,quotedTotal:qt,deposit:0,savedId:null,
     gstMode:gstMode||undefined,cgstPct:fromInv?pf("inv_cgst"):null,sgstPct:fromInv?pf("inv_sgst"):null,igstPct:fromInv?pf("inv_igst"):null,payAcc:fromInv?invAccFromTicks():"",
     dueDate:(fromInv&&gv("inv_due"))||autoDueFor(isSess,_isoS)||invDueFromTour(linkTour)};
   invGstCfg(_curInvoice);
@@ -10375,7 +10528,7 @@ function invDraftTouch(){if(_invDraft)_invDraft._touched=true;}
   document.addEventListener("change",function(e){
     var t=e.target;if(!(t instanceof Element)||!t.closest("#v-invoices")||t.closest("#invFormLines"))return;
     var id=t.id||"";if(!/^inv(_|FromTour)/.test(id))return;
-    var reset=/^(invFromTour|inv_cat|inv_pax|inv_type|inv_start|inv_end|inv_pp|inv_title)$/.test(id);
+    var reset=/^(invFromTour|inv_cat|inv_pax|inv_type|inv_start|inv_end|inv_pp|inv_title)$/.test(id)||/^inv_sdx/.test(id);
     invDraftRefresh(reset);
   });
 })();
@@ -10389,6 +10542,27 @@ function autoDueFor(isSess,startISO){
   return iso<todayISO?todayISO:iso;
 }
 /* The form's due date follows the start date (group: −15 days, session: −1 day). */
+/* build 392: extra session days on the invoice form (session mode) */
+function invAddSessDay(val){
+  var box=document.getElementById("invSessExtra");if(!box)return;
+  var n=box.querySelectorAll("input").length+2;
+  var w=document.createElement("span");w.className="inv-sdx";
+  w.innerHTML="<input class='input' type='date' id='inv_sdx"+Date.now().toString(36)+Math.floor(Math.random()*999)+"' value='"+(val||"")+"' title='Session day "+n+"'><button type='button' class='inv-sdx-del' title='Remove this day' onclick='invDelSessDay(this)'>×</button>";
+  box.appendChild(w);
+  if(!val){var i=w.querySelector("input");try{i.focus();}catch(e){}}
+}
+function invDelSessDay(btn){var w=btn.closest(".inv-sdx");if(w)w.remove();if(typeof invDraftRefresh==="function")invDraftRefresh(true);}
+function invSessDatesFromForm(){
+  var out=[];var a=document.getElementById("inv_start");if(a&&a.value)out.push(a.value);
+  document.querySelectorAll("#invSessExtra input").forEach(function(i){if(i.value)out.push(i.value);});
+  return out.filter(function(v,i,arr){return arr.indexOf(v)===i;}).sort();
+}
+function invSetSessDates(list){
+  var box=document.getElementById("invSessExtra");if(box)box.innerHTML="";
+  var ds=(list||[]).filter(Boolean).slice().sort();
+  var a=document.getElementById("inv_start");if(a)a.value=ds[0]||"";
+  ds.slice(1).forEach(function(d){invAddSessDay(d);});
+}
 function invDueAuto(){var st=document.getElementById("inv_start"),du=document.getElementById("inv_due");if(!st||!du)return;du.value=autoDueFor(invMode==="session",st.value||"")||"";}
 /* The due date for the pending amount: the tour's own due date, else the booking contact's. */
 function invDueFromTour(t){if(!t)return "";if(t.due)return t.due;var pb=t.pocId?(bookings||[]).find(function(b){return b.id===t.pocId;}):null;if(!pb)pb=(bookings||[]).find(function(b){return b.tour===t.id&&b.lastPendingDate;});return (pb&&pb.lastPendingDate)||"";}
