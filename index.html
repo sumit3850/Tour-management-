@@ -2505,7 +2505,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 394</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 395</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2514,7 +2514,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 394</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 395</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2814,13 +2814,27 @@ function refreshDocMeta(html,metaHtml,onlyOld){
   if(k){var e=html.indexOf("</table>",k.index);if(e>0)return html.slice(0,k.index)+metaHtml+html.slice(e+8);}
   return html;
 }
+function docPayByFix(html){
+  html=String(html||"");if(html.indexOf("Pay by ")<0||html.indexOf("pay-opt")<0)return html;
+  try{
+    var d=document.createElement("div");d.innerHTML=html;
+    var tiles=d.querySelectorAll(".pay-opt");var dep=null,pen=null;
+    Array.prototype.forEach.call(tiles,function(t){var l=(t.firstElementChild&&t.firstElementChild.textContent||"").trim();if(/^deposit to confirm$/i.test(l))dep=t;else if(/^pending amount$/i.test(l))pen=t;});
+    if(!dep||!pen)return html;
+    var pb=Array.prototype.find.call(dep.children,function(c){return /^Pay by /.test((c.textContent||"").trim());});
+    if(!pb||Array.prototype.some.call(pen.children,function(c){return /^Pay by /.test((c.textContent||"").trim());}))return html;
+    var amt=pen.querySelector(".pay-amt")||pen.children[1];
+    if(amt&&amt.nextSibling)pen.insertBefore(pb,amt.nextSibling);else pen.appendChild(pb);
+    return d.innerHTML;
+  }catch(e){return html;}
+}
 function refreshDocTerms(html,mode,opts){
   html=stripDocFooter(html);
   if(!html)return html||"";
   var incRe=/<div class=['"]doc-inc['"][^>]*>[\s\S]*?<\/div>/;
   if(incRe.test(html)){html=html.replace(incRe,policyIncludesHTML(mode));opts=Object.assign({},opts||{},{noIncludes:true});}
   var starts=[/<div style=['"]font-size:12px;color:#5a6b62;margin-bottom:1[46]px['"]><span/, /<div style=['"]font-size:12px;color:var\(--ink-soft\);margin-bottom:16px['"]>/,
-              /<table style=['"][^'"]*['"]><thead><tr><th colspan=['"]2['"][^>]*>(Payment Terms|Booking &amp; Payment)/, /<div style=['"]font-size:11px;color:#5a6b62;background:#fafcfb[^'"]*['"]>\s*<div[^>]*>Terms/];
+              /<table style=['"][^'"]*['"]><thead><tr><th colspan=['"]2['"][^>]*>(Payment Terms|Booking &amp; Payment)/, /<div(?: class=['"]pol-box['"])? style=['"]font-size:11px;color:#5a6b62;background:#fafcfb[^'"]*['"]>\s*<div[^>]*>Terms/];
   var ends=[/<div style=['"]text-align:center;margin-top:20px;padding-top:12px;border-top:2px solid #143a2e['"]>/, /<div style=['"]margin-top:20px;padding:14px;background:var\(--surface-2\)/];
   var si=-1;starts.forEach(function(r){var m=r.exec(html);if(m&&(si<0||m.index<si))si=m.index;});
   var ei=-1;ends.forEach(function(r){var m=r.exec(html);if(m&&(ei<0||m.index<ei))ei=m.index;});
@@ -2828,7 +2842,7 @@ function refreshDocTerms(html,mode,opts){
   if(ei<0||ei<=si){
     /* no known footer after the policy block (older snapshot layouts): end at the
        close of the LAST terms box — the balanced </div> of the last box start */
-    var boxRe=/<div style=['"]font-size:11px;color:#5a6b62;background:#fafcfb[^'"]*['"]>/g,m,last=-1;
+    var boxRe=/<div(?: class=['"]pol-box['"])? style=['"]font-size:11px;color:#5a6b62;background:#fafcfb[^'"]*['"]>/g,m,last=-1;
     while((m=boxRe.exec(html)))last=m.index;
     if(last<si)return html;
     var depth=0,tag=/<\/?div\b[^>]*>/g;tag.lastIndex=last;var t;
@@ -8808,7 +8822,7 @@ function printQuotation() {
         /* bank accounts one under the other; inside each card the details run in two columns */
         body.inv-print .pay-cards>table{width:100%;margin-bottom:8px !important;display:block}
         body.inv-print .pay-cards thead,body.inv-print .pay-cards thead tr,body.inv-print .pay-cards thead th{display:block;width:100%}
-        body.inv-print .pay-cards tbody{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr)}
+        body.inv-print .pay-cards tbody{display:grid;grid-template-columns:max-content minmax(0,1fr)} /* build 395: one detail per row */
         body.inv-print .pay-cards tbody tr{display:contents}
         body.inv-print .pay-cards td{display:block;padding:5px 12px !important;overflow-wrap:anywhere;width:auto !important;border-bottom:1px solid #eef4f0}
         body.inv-print .pay-online-body{padding:10px 14px !important;gap:16px !important;align-items:flex-start !important}
@@ -8841,6 +8855,7 @@ function printQuotation() {
     <body class="${isInv?'inv-print':''}">
       ${body.outerHTML}
       ${payHtml}
+      <div class="doc-cg-note" style="max-width:760px;margin:16px auto 0;padding-top:8px;border-top:1px solid #e6efe9;text-align:center;font-size:10.5px;color:#7b8a84">This is a computer-generated ${isInv?'invoice':'quotation'}.</div>
     <\/body>
     <\/html>
   `);
@@ -11147,7 +11162,7 @@ function openSavedInvoice(id){
   "</div>";
   document.getElementById('modal').innerHTML=
     "<div class='modal-head'><div><div class='eyebrow' id='invKindEyebrow'>"+invStageLabel(invStage(_curInvoice))+"</div><div class='h-sec' id='qhTitle' title='Press Edit text to rename'>"+(rec.title||"")+"</div><div style='font-size:12px;color:var(--ink-soft);margin-top:2px'><span id='qhNo'>"+(rec.invid||"")+"</span> · "+(rec.date||"")+"</div></div>"+XBTN+"</div>"+
-    "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+refreshDocTerms(refreshDocMeta(refreshDocReg(docFinalizeHtml(rec.html||"")),invoiceMetaRow(rec.invid,rec.date,{name:rec.guest,address:rec.address,gst:rec.gst},rec.startDate,rec.endDate,rec.tourCode||"",rec.clientType||"",((+rec.pending||0)>0&&rec.dueDate)?dDash(rec.dueDate):"")),(rec.isSess||/session/i.test(rec.title||""))?"session":"group",{gstLine:((+rec.gstRate||0)>0?"GST is charged as itemised above on the taxable value.":""),tier:docTierFor((rec.isSess||/session/i.test(rec.title||""))?"session":"group",rec.date,invStartOf(rec))})+"</div></div>"+foot;
+    "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+docPayByFix(refreshDocTerms(refreshDocMeta(refreshDocReg(docFinalizeHtml(rec.html||"")),invoiceMetaRow(rec.invid,rec.date,{name:rec.guest,address:rec.address,gst:rec.gst},rec.startDate,rec.endDate,rec.tourCode||"",rec.clientType||"",((+rec.pending||0)>0&&rec.dueDate)?dDash(rec.dueDate):"")),(rec.isSess||/session/i.test(rec.title||""))?"session":"group",{gstLine:((+rec.gstRate||0)>0?"GST is charged as itemised above on the taxable value.":""),tier:docTierFor((rec.isSess||/session/i.test(rec.title||""))?"session":"group",rec.date,invStartOf(rec))}))+"</div></div>"+foot;
   openScrim();
   invApplyStageToDom(invStage(_curInvoice)); /* older saved documents get the stamp too */
   _docPrev=null;docPrimeMath();
