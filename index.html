@@ -2505,7 +2505,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 393</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 394</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2514,7 +2514,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 393</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 394</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2750,7 +2750,7 @@ var POLICY_DEFAULT={
              "20% advance for bookings made 2–4 days in advance.",
              "100% payment for bookings made within 48 hours.",
              "Booking is confirmed only after receipt of the applicable advance / payment.",
-             "Remaining balance must be paid before the session begins."],
+             "Remaining balance must be paid before the start date of the tour."],
     cancel:["5 or more days before the session: 100% of the advance / payment refunded, excluding transaction charges.",
             "2–4 days before the session: 50% of the advance / payment refunded.",
             "1 day before the session: 25% of the advance / payment refunded.",
@@ -2844,17 +2844,28 @@ function policyIncludesHTML(mode){
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   return "<div class='doc-inc' style='font-size:12.5px;color:#5a6b62;margin-bottom:16px;line-height:1.6'><span style='font-weight:700;color:#20302b;font-size:11px;text-transform:uppercase;letter-spacing:.06em'>Includes</span><br>"+esc(P.includes)+"</div>";
 }
+/* build 394: which advance tier applies — days from the document date to the tour / first session date */
+function docTierFor(mode,docDate,startDate){
+  var a=dmyToISO(docDate)||todayISO,b=dmyToISO(startDate);if(!b)return "";
+  var days=Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+  var ts=(mode==="session")?SQ_TIERS:GQ_TIERS;var t=ts.find(function(x){return days>=x.min&&days<=x.max;})||ts[ts.length-1];
+  return t?t.id:"";
+}
+function invStartOf(inv){if(!inv)return "";if(inv.sessDates&&inv.sessDates.length)return inv.sessDates.slice().sort()[0];return inv.startISO||dmyToISO(inv.startDate)||"";}
+/* build 394: wording of the balance line (also shown for a saved copy of the older wording) */
+var POL_TEXT_MAP={"Remaining balance must be paid before the session begins.":"Remaining balance must be paid before the start date of the tour."};
+function polText(x){return POL_TEXT_MAP[x]||x;}
 function policyDocHTML(mode,opts){
   opts=opts||{};var P=policyCfg[mode==="session"?"session":"group"]||policyCfg.group;
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   var tiers=(mode==="session")?SQ_TIERS:GQ_TIERS;
   var head=function(t){return "<div style='font-weight:700;color:#20302b;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px'>"+t+"</div>";};
   var box=function(inner){return "<div class='pol-box' style='font-size:11px;color:#5a6b62;background:#fafcfb;border:1px solid #e6efe9;border-radius:10px;padding:11px 14px;line-height:1.7;margin-bottom:12px'>"+inner+"</div>";};
-  var lines=function(arr){return (arr||[]).filter(function(x){return String(x).trim();}).map(function(b){return "• "+esc(b);}).join("<br>");};
+  var lines=function(arr){return (arr||[]).filter(function(x){return String(x).trim();}).map(function(b){return "• "+esc(polText(b));}).join("<br>");};
   var html="";
   if(P.includes&&!opts.noIncludes)html+="<div style='font-size:12px;color:#5a6b62;margin-bottom:14px'><span style='font-weight:700;color:#20302b;font-size:11px;text-transform:uppercase;letter-spacing:.06em'>Includes</span><br>"+esc(P.includes)+"</div>";
   var tierRows=tiers.map(function(t){var on=opts.tier&&t.id===opts.tier;
-    return "<tr"+(on?" style='background:#eaf4ee;font-weight:700'":"")+"><td style='padding:7px 12px;border-bottom:1px solid #eef4f0'>"+esc(t.text)+(on?" <span style='font-size:10px;color:#1f8f5f'>● applies</span>":"")+"</td><td style='padding:7px 12px;border-bottom:1px solid #eef4f0;text-align:right;white-space:nowrap'>"+esc(t.label)+" "+(mode==="session"?"advance":"deposit")+"</td></tr>";}).join("");
+    return "<tr"+(on?" style='background:#eaf4ee;font-weight:700'":"")+"><td style='padding:7px 12px;border-bottom:1px solid #eef4f0'>"+esc(t.text)+"</td><td style='padding:7px 12px;border-bottom:1px solid #eef4f0;text-align:right;white-space:nowrap'>"+esc(t.label)+" "+(mode==="session"?"advance":"deposit")+(on?" <span style='color:#1f8f5f'>(applied)</span>":"")+"</td></tr>";}).join("");
   html+="<table style='width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e2efe8;border-radius:10px;overflow:hidden;margin-bottom:12px'>"+
     "<thead><tr><th colspan='2' style='text-align:left;padding:9px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:11px;text-transform:uppercase;letter-spacing:.05em'>Booking &amp; Payment"+(mode==="session"?" — session tours":" — group / private tours")+"</th></tr></thead>"+
     "<tbody>"+tierRows+((P.payment||[]).length?"<tr><td colspan='2' style='padding:9px 12px;font-size:11px;color:#5a6b62;line-height:1.7'>"+lines(P.payment)+"</td></tr>":"")+"</tbody></table>";
@@ -7882,11 +7893,16 @@ var INV_DEFAULT_CATS=["Accommodation","Transportation and Logistics","Food and W
 /* SAC (service accounting) codes printed per invoice line. */
 var SAC_CODES=[
   ["998555","Tour Operator Services","Organizing and operating birdwatching tours, wildlife observation tours and customized nature-tour packages."],
-  ["998556","Tourist Guide Services","Providing expert-guided birdwatching, wildlife observation and nature exploration experiences."],
+  ["998556","Birding Guide Services","Providing expert-guided birdwatching, wildlife observation and nature exploration experiences."],
   ["998557","Tourism Promotion and Visitor Information Services","Promoting eco-tourism, endemic bird species, natural habitats and tourism destinations in Andaman & Nicobar Islands."],
   ["998559","Other Travel Arrangement and Related Services","Preparing personalized travel itineraries and coordinating related tourism arrangements."],
   ["998552","Reservation Services for Accommodation, Cruises and Package Tours","Arranging hotel stays, accommodation and package-tour reservations for tourists."]];
-function sacName(code){var r=SAC_CODES.find(function(x){return x[0]===String(code||"").trim();});return r?r[1]:"";}
+function sacName(code,inv){var c=String(code||"").trim();var r=SAC_CODES.find(function(x){return x[0]===c;});if(!r)return "";
+  /* build 394: the guide service is named after the tour — herping tours say "Herping Guide Services" */
+  if(c==="998556"&&inv){var _lt=inv.tourRef?(tours||[]).find(function(x){return x.id===inv.tourRef;}):null;
+    if(/herp/i.test(String(inv.title||"")+" "+String(inv.tour||"")+" "+(_lt?String(_lt.name||""):"")))return "Herping Guide Services";}
+  return r[1];}
+var SAC_GUIDE_NAMES=["Tourist Guide Services","Birding Guide Services","Herping Guide Services"];
 function sacDefaultFor(label){
   var l=String(label||"").toLowerCase();
   if(/guide|session/.test(l))return "998556";
@@ -8287,7 +8303,7 @@ function docRecalcInvoice(root,prev,live){
       if(qty!=null&&rate!=null&&focus&&(focus===C[1]||focus===C[2])){var nt=Math.round(qty*rate*100)/100;if(docCellText(C[3])!==fmt(nt)){C[3].textContent=fmt(nt);changed++;}amt=nt;}
     }
     var ln={label:docCellLabel(labelCell),amount:(amt==null?"":amt)};
-    var subs=Array.prototype.map.call(labelCell.querySelectorAll(".ln-sub"),docCellText).filter(function(x){return x&&!SAC_CODES.some(function(c){return c[1]===x;});});if(subs.length)ln.sub=subs;
+    var subs=Array.prototype.map.call(labelCell.querySelectorAll(".ln-sub"),docCellText).filter(function(x){return x&&!SAC_CODES.some(function(c){return c[1]===x;})&&SAC_GUIDE_NAMES.indexOf(x)<0;});if(subs.length)ln.sub=subs;
     if(sac)ln.sac=sac;
     if(qty!=null&&qty>0)ln.qty=qty;if(rate!=null)ln.rate=rate;
     lines.push(ln);
@@ -8723,7 +8739,7 @@ function paymentPageHTML(){
     "<thead><tr><th colspan='2' style='text-align:left;padding:10px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:13px'>"+title+"</th></tr></thead><tbody>"+rows+"</tbody></table>";};
   var _q=(typeof _curQuote!=="undefined"&&_curQuote)||{};
   var _dep=parseFloat(_q.deposit)||0,_grd=parseFloat(_q.grand)||parseFloat(_q.total)||0;
-  var _pc=payCardsHTML({amount:_dep,amountLabel:"Deposit to confirm",ref:_q.qid||"",amounts:[{label:"Deposit to confirm",amount:_dep,primary:true,due:_q.dueDate?dDash(_q.dueDate):"",note:"confirms the booking"},{label:"Pending amount",amount:Math.max(0,_grd-_dep),note:"the balance after the deposit"},{label:"Full tour price",amount:_grd,note:"pay the whole amount now"}]});
+  var _pc=payCardsHTML({amount:_dep,amountLabel:"Deposit to confirm",ref:_q.qid||"",amounts:[{label:"Deposit to confirm",amount:_dep,primary:true,note:"confirms the booking"},{label:"Pending amount",amount:Math.max(0,_grd-_dep),due:_q.dueDate?dDash(_q.dueDate):"",note:"the balance after the deposit"},{label:"Full tour price",amount:_grd,note:"pay the whole amount now"}]});
   var inCard=_pc.inCard,xCard=_pc.xCard;
   if(!_pc.any)return "";
   var html="<div id='payPage' style='padding:24px;background:#fff;color:#20302b'>"+
@@ -10781,7 +10797,7 @@ function invTaxSummaryHTML(inv,F,gst){
   var th=function(h,right){return "<th style='padding:6px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#15563c;background:#f3f9f5;border-bottom:1px solid #d3e7db;text-align:"+(right?"right":"left")+"'>"+h+"</th>";};
   var cols=gst.inter?[th("HSN/SAC"),th("Taxable value",1),th("IGST "+gst.igstPct+"%",1),th("Total tax",1)]:[th("HSN/SAC"),th("Taxable value",1),th("CGST "+gst.cgstPct+"%",1),th(gst.ut+" "+gst.sgstPct+"%",1),th("Total tax",1)];
   var tt=0,rows=order.map(function(code){var v=by[code];var cg=r2(v*gst.cgstPct/100),sg=r2(v*gst.sgstPct/100),ig=r2(v*gst.igstPct/100);var t=gst.inter?ig:r2(cg+sg);tt+=t;
-    return "<tr>"+td("<b>"+esc0(code)+"</b>"+(sacName(code)?" <span style='color:#5a6b62'>· "+esc0(sacName(code))+"</span>":""))+td(fmt(v),1)+(gst.inter?td(fmt(ig),1):td(fmt(cg),1)+td(fmt(sg),1))+td(fmt(t),1,"font-weight:600")+"</tr>";}).join("");
+    return "<tr>"+td("<b>"+esc0(code)+"</b>"+(sacName(code,inv)?" <span style='color:#5a6b62'>· "+esc0(sacName(code,inv))+"</span>":""))+td(fmt(v),1)+(gst.inter?td(fmt(ig),1):td(fmt(cg),1)+td(fmt(sg),1))+td(fmt(t),1,"font-weight:600")+"</tr>";}).join("");
   return "<div id='invTaxSum' style='margin:-6px 0 16px'><div style='font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5a6b62;font-weight:700;margin-bottom:6px'>Tax summary</div>"+
     "<table class='txs' style='width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e2efe8;border-radius:8px;overflow:hidden'><thead><tr>"+cols.join("")+"</tr></thead><tbody>"+rows+"</tbody></table>"+
     "<div style='font-size:12px;color:#5a6b62;margin-top:6px'>Tax amount in words: <i>"+rupeesInWords(r2(tt))+"</i></div></div>";
@@ -10902,7 +10918,7 @@ function renderInvoiceDoc(){
     var shownRate=(shown===""||rt==="")?"":Math.round(shown/q*100)/100;
     var subs=(l.sub||[]).filter(Boolean).map(function(x){return "<div class='ln-sub' style='font-size:11.5px;color:#5a6b62;margin-top:2px;white-space:nowrap'>"+esc0(x)+"</div>";}).join("");
     return "<tr style='border-bottom:1px solid #eef4f0'><td style='padding:9px 6px 9px 12px;color:#5a6b62;white-space:nowrap'>"+(i+1)+"</td>"+
-      "<td style='padding:9px 12px'>"+esc0(l.label||"")+subs+(sacName(sac)?"<div class='ln-sub' style='font-size:11px;color:#8a978f;margin-top:2px'>"+esc0(sacName(sac))+"</div>":"")+"</td>"+
+      "<td style='padding:9px 12px'>"+esc0(l.label||"")+subs+(sacName(sac,inv)?"<div class='ln-sub' style='font-size:11px;color:#8a978f;margin-top:2px'>"+esc0(sacName(sac,inv))+"</div>":"")+"</td>"+
       "<td style='padding:9px 12px;white-space:nowrap;font-family:monospace;font-size:12px'>"+esc0(sac)+"</td>"+
       num(amt===""?"":String(q))+num(shownRate===""?"":fmt(shownRate))+num(shown===""?"":fmt(shown))+"</tr>";
   }).join("");
@@ -10962,9 +10978,9 @@ function renderInvoiceDoc(){
     policyIncludesHTML(inv.isSess?"session":"group")+
     payNowHTML(stage==="proforma"?(deposit>0?deposit:grand):(deposit>0?pending:grand),inv.invid,inv.payAcc,"",
       (stage==="proforma"
-        ?(deposit>0?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Pending amount",amount:pending,note:"the balance after the deposit"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])
-        :((deposit>0&&pending>0)?[{label:"Deposit to confirm",amount:deposit,primary:true,due:inv.dueDate?dDash(inv.dueDate):"",note:"confirms the booking"},{label:"Pending amount",amount:pending,note:"the balance after the deposit"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
-    policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true})+
+        ?(deposit>0?[{label:"Deposit to confirm",amount:deposit,primary:true,note:"confirms the booking"},{label:"Pending amount",amount:pending,due:inv.dueDate?dDash(inv.dueDate):"",note:"the balance after the deposit"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])
+        :((deposit>0&&pending>0)?[{label:"Deposit to confirm",amount:deposit,primary:true,note:"confirms the booking"},{label:"Pending amount",amount:pending,due:inv.dueDate?dDash(inv.dueDate):"",note:"the balance after the deposit"},{label:"Full amount payable",amount:grand,note:"settles the invoice in one go"}]:[{label:"Amount payable",amount:grand,primary:true,due:inv.dueDate?dDash(inv.dueDate):""}])))+
+    policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true,tier:docTierFor(inv.isSess?"session":"group",inv.date,invStartOf(inv))})+
     "";
   var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
 }
@@ -11053,6 +11069,17 @@ function saveCurrentInvoice(){
   var _link=invEnsureTourBooking(_curInvoice);
   var docHtml=docFinalizeHtml(body?body.innerHTML:"");
   var editedNo=docNoFrom(docHtml,"inv");
+  /* build 394: the number printed on the document is the one saved — stop a duplicate */
+  if(editedNo){
+    var _own=_curInvoice.savedId?(invoiceLog||[]).find(function(x){return x.id===_curInvoice.savedId;}):null;
+    if(!_own||String(_own.invid||"").toUpperCase()!==editedNo.toUpperCase()){
+      var _U=editedNo.toUpperCase();
+      var _dup=(invoiceLog||[]).find(function(x){return x&&x.id!==_curInvoice.savedId&&String(x.invid||"").toUpperCase()===_U;});
+      if(_dup){alert(editedNo+" is already used by another invoice in the folder ("+(_dup.guest||(_dup.client&&_dup.client.name)||_dup.title||"")+").\n\nChange the number on the document before saving.");return;}
+      var _tr=(typeof trash!=="undefined"?trash:[]).find(function(t){return t&&t.kind==="invoice"&&t.data&&String(t.data.invid||"").toUpperCase()===_U;});
+      if(_tr&&!confirm(editedNo+" was used before by \""+(_tr.label||"")+"\", which is now in the Trash.\n\nSave this invoice with the same number anyway?"))return;
+    }
+  }
   if(editedNo)_curInvoice.invid=editedNo;
   setDocHeaderNo(editedNo);
   if(_curInvoice.savedId){
@@ -11120,7 +11147,7 @@ function openSavedInvoice(id){
   "</div>";
   document.getElementById('modal').innerHTML=
     "<div class='modal-head'><div><div class='eyebrow' id='invKindEyebrow'>"+invStageLabel(invStage(_curInvoice))+"</div><div class='h-sec' id='qhTitle' title='Press Edit text to rename'>"+(rec.title||"")+"</div><div style='font-size:12px;color:var(--ink-soft);margin-top:2px'><span id='qhNo'>"+(rec.invid||"")+"</span> · "+(rec.date||"")+"</div></div>"+XBTN+"</div>"+
-    "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+refreshDocTerms(refreshDocMeta(refreshDocReg(docFinalizeHtml(rec.html||"")),invoiceMetaRow(rec.invid,rec.date,{name:rec.guest,address:rec.address,gst:rec.gst},rec.startDate,rec.endDate,rec.tourCode||"",rec.clientType||"",((+rec.pending||0)>0&&rec.dueDate)?dDash(rec.dueDate):"")),(rec.isSess||/session/i.test(rec.title||""))?"session":"group",{gstLine:((+rec.gstRate||0)>0?"GST is charged as itemised above on the taxable value.":"")})+"</div></div>"+foot;
+    "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+refreshDocTerms(refreshDocMeta(refreshDocReg(docFinalizeHtml(rec.html||"")),invoiceMetaRow(rec.invid,rec.date,{name:rec.guest,address:rec.address,gst:rec.gst},rec.startDate,rec.endDate,rec.tourCode||"",rec.clientType||"",((+rec.pending||0)>0&&rec.dueDate)?dDash(rec.dueDate):"")),(rec.isSess||/session/i.test(rec.title||""))?"session":"group",{gstLine:((+rec.gstRate||0)>0?"GST is charged as itemised above on the taxable value.":""),tier:docTierFor((rec.isSess||/session/i.test(rec.title||""))?"session":"group",rec.date,invStartOf(rec))})+"</div></div>"+foot;
   openScrim();
   invApplyStageToDom(invStage(_curInvoice)); /* older saved documents get the stamp too */
   _docPrev=null;docPrimeMath();
@@ -14182,7 +14209,7 @@ function policySettingsCard(){
     "<div class='field'><label>Tier "+(i+1)+" — advance % · label · from days before</label><div style='display:flex;gap:8px'><input class='input mono' type='number' min='0' max='100' id='po_"+m+"_t"+i+"_pct' value='"+(+t.pct||0)+"' style='width:80px' title='Deposit % used for the automated amount'><input class='input' id='po_"+m+"_t"+i+"_label' value='"+esc(t.label)+"' style='width:100px' placeholder='10%' title='As printed'><input class='input mono' type='number' min='0' id='po_"+m+"_t"+i+"_min' value='"+(+t.min||0)+"' style='width:90px' title='Applies from this many days before the start'></div></div>";}).join("");};
   var block=function(m,title,P){return "<div class='h-sec' style='font-size:14px;margin:14px 0 6px'>"+title+"</div><div class='form-grid'>"+tierRows(m,P)+
     "<div class='field full'><label>Includes</label><input class='input' id='po_"+m+"_inc' value='"+esc(P.includes)+"'></div>"+
-    "<div class='field full'><label>Booking &amp; Payment (one point per line)</label><textarea class='input' id='po_"+m+"_pay' rows='5'>"+esc((P.payment||[]).join("\n"))+"</textarea></div>"+
+    "<div class='field full'><label>Booking &amp; Payment (one point per line)</label><textarea class='input' id='po_"+m+"_pay' rows='5'>"+esc((P.payment||[]).map(polText).join("\n"))+"</textarea></div>"+
     "<div class='field full'><label>Cancellation policy (one point per line)</label><textarea class='input' id='po_"+m+"_cancel' rows='5'>"+esc((P.cancel||[]).join("\n"))+"</textarea></div>"+
     "</div>";};
   return "<div class='card card-pad' style='margin-top:16px'>"+
