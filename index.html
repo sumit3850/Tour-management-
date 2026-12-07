@@ -2505,7 +2505,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 392</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 393</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2514,7 +2514,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 392</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 393</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -8074,6 +8074,10 @@ var _docPrev=null;   /* figures as last seen — tells which cell the operator c
    after "GST registered from") are added on top, then the grand total and the amount in
    words. A document dated before GST registration keeps no GST (a quotation can be
    re-dated to today with one press). Nothing happens until the operator edits. */
+/* build 393: the current invoice format (# · Description · HSN/SAC · Qty · Rate · Amount, with its own
+   fee / sub-total / CGST / UTGST / Total GST / Grand Total rows as generated) is never re-shaped:
+   editing only recalculates the rows it already has. */
+function docIsNewInvoice(body){var t=body&&body.querySelector("table.itbl");if(!t)return false;return [].some.call(t.querySelectorAll("thead th"),function(th){return /HSN|SAC/i.test(th.textContent||"");});}
 function docCurRec(body){return docIsInvoice(body)?(typeof _curInvoice!=="undefined"?_curInvoice:null):(typeof _curQuote!=="undefined"?_curQuote:null);}
 function docGstApplies(rec){
   var rate=parseFloat(payCfg.gstRate)||0;if(rate<=0||!rec)return false;
@@ -8096,6 +8100,7 @@ function docEnsureCharges(body,prev,cur){
   var gst=docGstApplies(rec)?gstBreakup(100,(rec.client&&rec.client.gst)||""):null;
   var added=0;
   if(docIsInvoice(body)){
+    if(docIsNewInvoice(body))return 0;
     var table=body.querySelector("table.itbl")||(function(){var r=docFindRow(body,/^(grand total|total amount)/i);return r?r.closest("table"):null;})();
     if(!table||table.querySelector("input"))return 0;
     var totRow=docFindRow(table,/^(grand total|total amount)/i);if(!totRow)return 0;
@@ -8165,6 +8170,11 @@ function docChargeBar(on){
   var inv=docIsInvoice(body);
   var feePct=platformFeePct(rec.clientType),gOk=docGstApplies(rec),rate=parseFloat(payCfg.gstRate)||0;
   var parts=[];
+  if(inv&&docIsNewInvoice(body)){
+    var bar0=document.createElement("div");bar0.id="docChargeBar";bar0.className="doc-charge-bar";
+    bar0.innerHTML="<div>Change any amount and the rows already on this invoice — platform fee (if it has one), sub-total, GST, grand total and amount in words — follow it. No row is added or removed.</div>";
+    body.parentNode.insertBefore(bar0,body);return;
+  }
   if(feePct>0||(gOk&&rate>0))parts.push("When you change an amount, "+[feePct>0?"the platform fee ("+feePct+"%)":"",(gOk&&rate>0)?"GST ("+rate+"%)":""].filter(Boolean).join(" and ")+" "+((feePct>0&&gOk&&rate>0)?"are":"is")+" added on top, with the grand total and the amount in words.");
   if(!gOk&&rate>0&&gstFromISO()){
     parts.push("Dated "+String(rec.date||"").replace(/\//g,"-")+", before your GST registration ("+dDash(gstFromISO())+"), so no GST "+(inv?"on this invoice. For GST, make a new tax invoice.":"is added."));
@@ -8284,9 +8294,10 @@ function docRecalcInvoice(root,prev,live){
     if(amt!=null){entered=true;sum+=amt;}
   });
   var totRow=docFindRow(table,/^(grand total|total amount)/i);
-  var subRow=docFindRow(table,/^sub-?total/i);
+  /* build 393: "Sub-total (taxable value)" is the amount + platform fee, not the line sum */
+  var subRow=docFindRow(table,/^sub-?total/i,/taxable/i);
   var feeRow=docFindRow(table,/^(platform|payment gateway|gateway) fee/i);
-  var taxRow=docFindRow(table,/^taxable value/i);
+  var taxRow=docFindRow(table,/^(taxable value|sub-?total\s*\(taxable)/i);
   var igRow=docFindRow(table,/^IGST/i),cgRow=docFindRow(table,/^CGST/i),sgRow=docFindRow(table,/^(SGST|UTGST)/i),tgRow=docFindRow(table,/^Total GST/i);
   var depRow=docFindRow(table,/^deposit (amount|to confirm)/i);
   var penRow=docFindRow(table,/^pending amount/i);
