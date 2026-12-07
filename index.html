@@ -485,14 +485,14 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .op-sess-head{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
 .op-sess-head>div{flex:1 1 130px;min-width:110px}.op-sess-head>div.wide2{flex:2 1 200px}
 .op-sess-guides{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
-.op-sg{display:grid;grid-template-columns:minmax(0,1fr) 112px 110px;gap:6px 8px;align-items:center;padding:4px 0}
+.op-sg{display:grid;grid-template-columns:minmax(0,1fr) 112px 170px 104px;gap:6px 8px;align-items:center;padding:4px 0}
 .op-sg-h{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:700;padding:2px 0}
 .op-sg .input{padding:7px 9px;font-size:12.5px}
 .op-sg-n{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-width:0}.op-sg-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .op-sg-n input{width:auto;margin:0}
-.op-sg.off .op-sg-role,.op-sg.off .op-sg-amt{opacity:.35;pointer-events:none}.op-sg.off .op-sg-n{color:var(--ink-soft)}
+.op-sg.off .op-sg-role,.op-sg.off .op-sg-amt,.op-sg.off .op-sg-rate{opacity:.35;pointer-events:none}.op-sg.off .op-sg-n{color:var(--ink-soft)}
 .op-sg-empty{font-size:12px;color:var(--ink-soft);padding:4px 0}
-@media(max-width:600px){.op-sg{grid-template-columns:minmax(0,1fr) 96px 92px;gap:6px}}
+@media(max-width:600px){.op-sg{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.9fr);gap:6px}.op-sg>.op-sg-n{grid-column:1/-1}.op-sg-h>span:first-child{display:none}}
 .op-sub-row>div label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:4px}
 .op-sub-row .input{width:100%}
 .op-sub-row>button{flex:0 0 auto;align-self:flex-end}
@@ -2243,6 +2243,19 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 396: operation date cards — one text size, compact on phones ===== */
+:where(body) .op-sg .input,:where(body) .op-sess-row .input{font-size:var(--fs-sm)!important}
+.op-sg .input{padding:7px 9px!important;min-width:0}
+.op-sg select.input{padding-right:24px!important;text-overflow:ellipsis}
+:where(body) .op-sg-n,:where(body) .op-sg-n span{font-size:var(--fs-sm)!important}
+:where(body) .op-sg-h span{font-size:var(--fs-xs)!important}
+@media(max-width:600px){
+  .op-sess-row{padding:10px 10px 8px}
+  .op-sess-row .input{padding:8px 10px!important}
+  .op-sg .input{padding:7px 6px!important}
+  .op-sg select.input{padding-right:18px!important;background-position:right 4px center!important}
+  :where(body) .op-sg .op-sg-rate{font-size:var(--fs-xs)!important}
+}
 /* ===== build 392: invoice session days, edit note ===== */
 .inv-sdates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .inv-sdates>.input{flex:0 1 190px}
@@ -2505,7 +2518,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 395</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 396</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2514,7 +2527,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 395</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 396</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2865,7 +2878,7 @@ function docTierFor(mode,docDate,startDate){
   var ts=(mode==="session")?SQ_TIERS:GQ_TIERS;var t=ts.find(function(x){return days>=x.min&&days<=x.max;})||ts[ts.length-1];
   return t?t.id:"";
 }
-function invStartOf(inv){if(!inv)return "";if(inv.sessDates&&inv.sessDates.length)return inv.sessDates.slice().sort()[0];return inv.startISO||dmyToISO(inv.startDate)||"";}
+function invStartOf(inv){if(!inv)return "";var _sd=(typeof invSessDatesOf==="function")?invSessDatesOf(inv):(inv.sessDates||[]);if(_sd.length)return _sd[0];return inv.startISO||dmyToISO(inv.startDate)||"";}
 /* build 394: wording of the balance line (also shown for a saved copy of the older wording) */
 var POL_TEXT_MAP={"Remaining balance must be paid before the session begins.":"Remaining balance must be paid before the start date of the tour."};
 function polText(x){return POL_TEXT_MAP[x]||x;}
@@ -3432,10 +3445,38 @@ function opSessGuideLine(g,e){
   var amt=(e.amount!=null&&e.amount!=="")?e.amount:((g.perDay>0)?g.perDay:"");
   return "<div class='op-sg' data-name='"+esc(g.name)+"'>"+
     "<label class='op-sg-n'><input type='checkbox' class='op-sg-on' "+(on?"checked":"")+" onchange='opSgToggle(this)'> <span>"+esc(g.name)+"</span></label>"+
-    "<select class='input op-sg-role'>"+GUIDE_ROLES.map(function(r){return "<option "+(r===((e.role||g.role)==="Assistant"?"Assistant":"Lead")?"selected":"")+">"+r+"</option>";}).join("")+"</select>"+
+    "<select class='input op-sg-role' onchange='opSgRole(this)'>"+GUIDE_ROLES.map(function(r){return "<option "+(r===((e.role||g.role)==="Assistant"?"Assistant":"Lead")?"selected":"")+">"+r+"</option>";}).join("")+"</select>"+
+    "<select class='input op-sg-rate' onchange='opSgRate(this)' title='Guide fee rate sheet'><option value=''>Rate sheet…</option></select>"+
     "<input class='input mono op-sg-amt' type='number' min='0' value='"+amt+"' placeholder='₹' oninput='this.dataset.manual=1' "+(e.manual?"data-manual='1'":"")+">"+
   "</div>";
 }
+/* build 396: the guide fee rate sheet (Reference → Bird Guide / Naturalist fee) in every date card */
+function opRateRow(loc){var rows=(typeof GUIDE_FEE_ROWS!=="undefined"&&GUIDE_FEE_ROWS)||[];return rows.find(function(r){return r[0]===loc;})||rows.find(function(r){return r[0]==="Session Tour";})||rows[0]||null;}
+function opSgFillLine(line,ctx,force){
+  var sel=line.querySelector(".op-sg-rate"),roleEl=line.querySelector(".op-sg-role"),amtEl=line.querySelector(".op-sg-amt");if(!sel||!amtEl)return;
+  var row=opRateRow(ctx.loc);if(!row){sel.style.display="none";return;}
+  var asst=(roleEl&&roleEl.value==="Assistant")?1:0;
+  var keep=sel.value;
+  var opts="<option value=''>Rate sheet…</option>"+Object.keys(SESSION_COL).map(function(st){var r=+row[SESSION_COL[st]+asst]||0;return "<option value='"+st+"' data-amt='"+r+"'>"+st+" · ₹"+r.toLocaleString("en-IN")+"</option>";}).join("");
+  sel.innerHTML=opts;
+  var manual=(amtEl.dataset||{}).manual==="1";
+  var cur=String(amtEl.value||"").trim();
+  var pick=keep||"";
+  if(!pick&&cur!==""){var o=Array.prototype.find.call(sel.options,function(x){return x.value&&String(x.getAttribute("data-amt"))===String(parseFloat(cur));});if(o)pick=o.value;}
+  if(!pick&&cur===""&&!manual)pick=ctx.st;
+  sel.value=pick;
+  if(pick&&(force||(cur===""&&!manual))){var op=sel.options[sel.selectedIndex];if(op&&op.getAttribute("data-amt"))amtEl.value=op.getAttribute("data-amt");}
+}
+function opSessCtx(prefix){var w=document.getElementById(prefix+"_sesswrap");return {loc:(w&&w.getAttribute("data-loc"))||"Session Tour",st:(w&&w.getAttribute("data-st"))||"Full day"};}
+function opSessFillRates(prefix){
+  var ctx=opSessCtx(prefix);
+  document.querySelectorAll("#"+prefix+"_sess .op-sess-guides").forEach(function(box){
+    var h=box.querySelector(".op-sg-h");if(h&&h.children.length===3){var sp=document.createElement("span");sp.textContent="Rate sheet";h.insertBefore(sp,h.children[2]);}
+    box.querySelectorAll(".op-sg[data-name]").forEach(function(l){opSgFillLine(l,ctx,false);});
+  });
+}
+function opSgRate(sel){var line=sel.closest(".op-sg");var amt=line&&line.querySelector(".op-sg-amt");var op=sel.options[sel.selectedIndex];if(amt&&op&&op.getAttribute("data-amt")){amt.value=op.getAttribute("data-amt");amt.dataset.manual="1";}}
+function opSgRole(el){var line=el.closest(".op-sg");var p=opRowPrefix(el);var amt=line.querySelector(".op-sg-amt");var sel=line.querySelector(".op-sg-rate");var hadRate=!!(sel&&sel.value);opSgFillLine(line,opSessCtx(p),hadRate);}
 function opSgToggle(cb){var row=cb.closest(".op-sg");row.classList.toggle("off",!cb.checked);}
 function opSessRowHtml(x,guides){
   x=x||{};guides=guides||[];var esc=function(v){return String(v==null?"":v).replace(/'/g,"&#39;").replace(/</g,"&lt;");};
@@ -3450,7 +3491,7 @@ function opSessRowHtml(x,guides){
     "<div class='op-sess-guides'><div class='op-sg op-sg-h'><span>Guide</span><span>Role</span><span>Amount (₹)</span></div>"+(lines||"<div class='op-sg-empty'>Add a guide above to allot this date.</div>")+"</div>"+
   "</div>";
 }
-function addOpSessRow(prefix,x){var box=document.getElementById(prefix+"_sess");if(!box)return;box.insertAdjacentHTML("beforeend",opSessRowHtml(x,opDialogGuides(prefix)));}
+function addOpSessRow(prefix,x){var box=document.getElementById(prefix+"_sess");if(!box)return;box.insertAdjacentHTML("beforeend",opSessRowHtml(x,opDialogGuides(prefix)));opSessFillRates(prefix);}
 /* Guides changed (added / renamed / role / removed) → every date row shows the
    current guide list, keeping the tick / role / amount already set per guide. */
 function opSessRefreshGuides(prefix){
@@ -3462,10 +3503,16 @@ function opSessRefreshGuides(prefix){
       (guides.map(function(g){var e=state[g.name];return opSessGuideLine(g,e?e:{on:true,role:g.role,amount:"",manual:false});}).join("")||"<div class='op-sg-empty'>Add a guide above to allot this date.</div>");
     box.querySelectorAll(".op-sg[data-name]").forEach(function(l){var cb=l.querySelector(".op-sg-on");l.classList.toggle("off",!(cb&&cb.checked));});
   });
+  opSessFillRates(prefix);
 }
 function opSessFieldHtml(prefix,sessions,type,o){
+  /* build 396: which rate-sheet row and session length the date cards offer first */
+  var _t=o?((tours||[]).find(function(x){return x.id===(o.fromTour||o.tourRef||o.tourId);})||(tours||[]).find(function(x){return o.tourId&&tourCode(x)===o.tourId;})):null;
+  var _loc=(_t&&FEE_LOC[_t.cat])||"Session Tour";
+  var _st=(o&&o.sessionType)||(_t&&_t.sessionType)||(_t&&_t.guides&&_t.guides[0]&&_t.guides[0].sessionType)||"Full day";if(!SESSION_COL[_st])_st="Full day";
+  setTimeout(function(){opSessFillRates(prefix);},0);
   var guides=[{name:(o&&o.guide)||"",role:(o&&o.guideRole)||"Lead",perDay:(o&&o.guidePerDay)||0}].concat((o&&o.guides)||[]).filter(function(g){return g.name&&g.name!=="—";});
-  return "<div class='field full' id='"+prefix+"_sesswrap' style='display:"+((type||"group")==="group"?"none":"block")+";border-top:1px solid var(--line);padding-top:14px;margin-top:6px'>"+
+  return "<div class='field full' id='"+prefix+"_sesswrap' data-loc='"+_loc+"' data-st='"+_st+"' style='display:"+((type||"group")==="group"?"none":"block")+";border-top:1px solid var(--line);padding-top:14px;margin-top:6px'>"+
     "<label>Session dates <span style='color:var(--ink-soft);font-weight:400'>(one card per working date — tick the guides on duty, set each one's role and amount for that date)</span></label>"+
     "<div id='"+prefix+"_sess'>"+(sessions||[]).map(function(x){return opSessRowHtml(x,guides);}).join("")+"</div>"+
     "<button type='button' class='btn btn-ghost btn-sm' onclick=\"addOpSessRow('"+prefix+"')\">+ Add date</button>"+
@@ -3501,7 +3548,7 @@ function opGuideRowHtml(gx,idx){
     "<div><label>"+(idx===0?"Guide":"Additional guide")+"</label><select class='input op-g-name' onchange='opGuideRowPick(this)'>"+opGuideOptions(name)+"</select></div>"+
     "<div class='op-g-customwrap' style='display:"+(custom?"block":"none")+"'><label>Custom guide name</label><input class='input op-g-custom' value='"+(custom?name.replace(/'/g,"&#39;"):"")+"' placeholder='Guide name' onchange='opGuideRowsChanged(this)'></div>"+
     "<div><label>Role</label><select class='input op-g-role' onchange='opGuideRowsChanged(this)'>"+GUIDE_ROLES.map(function(r){return "<option "+(r===(gx.role==="Assistant"?"Assistant":"Lead")?"selected":"")+">"+r+"</option>";}).join("")+"</select></div>"+
-    "<div><label>Fee (₹)</label><input class='input mono op-g-fee' type='number' min='0' value='"+((gx.fee!=null&&gx.fee!==""&&parseFloat(gx.fee)>0)?gx.fee:"")+"' placeholder='"+(idx===0?"session amounts / rate sheet":"0")+"'></div>"+
+    "<div><label>Fee (₹)</label><input class='input mono op-g-fee' type='number' min='0' value='"+((gx.fee!=null&&gx.fee!==""&&parseFloat(gx.fee)>0)?gx.fee:"")+"' placeholder='session amounts / rate sheet'></div>"+
     (idx>0?"<button type='button' onclick='var p=opRowPrefix(this);this.closest(\".op-guide-row\").remove();opSessRefreshGuides(p)' style='padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--coral);font-weight:700;cursor:pointer'>✕</button>":"")+
   "</div>";
 }
@@ -10690,6 +10737,19 @@ function fixDocTourCapacity(){
    type, group size, cost, deposit and due date filled in; on save the invoice
    is linked to the new tour and the guest gets a booking on it. */
 var _tourFromDoc=null;
+/* build 396: the session days on an invoice — its own list, else the dates printed under the line ("• 13-02-2027 …") */
+function invSessDatesOf(inv){
+  if(!inv)return [];
+  if(inv.sessDates&&inv.sessDates.length)return inv.sessDates.slice().sort();
+  var out=[];(inv.lines||[]).forEach(function(l){(l.sub||[]).forEach(function(x){var m=String(x||"").match(/^\s*•\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m){var iso=m[3]+"-"+pad2(+m[2])+"-"+pad2(+m[1]);if(out.indexOf(iso)<0)out.push(iso);}});});
+  if(!out.length){
+    /* older saved invoices keep the line details only in the printed document */
+    var h=(inv.savedId&&((invoiceLog||[]).find(function(x){return x.id===inv.savedId;})||{}).html)||inv.html||"";
+    if(!h){var qb=document.getElementById("quotationBody");h=qb?qb.innerHTML:"";}
+    var re=/•\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/g,m;while((m=re.exec(h))){var iso2=m[3]+"-"+pad2(+m[2])+"-"+pad2(+m[1]);if(out.indexOf(iso2)<0)out.push(iso2);}
+  }
+  return out.sort();
+}
 function tourFromInvoice(){
   var inv=_curInvoice;if(!inv)return;
   if(!inv.savedId)saveCurrentInvoice();
@@ -10699,7 +10759,7 @@ function tourFromInvoice(){
   var g=function(i){return document.getElementById(i);};
   if(g("nt_name"))g("nt_name").value=inv.title||inv.tour||"";
   if(g("nt_ttype")){g("nt_ttype").value=inv.isSess?"session":"group";ttypeSwap("nt");}
-  if(inv.isSess){var box=g("nt_sessdates");if(box){box.innerHTML="";addSessDate("nt",st);if(en&&en!==st)addSessDate("nt",en);}}
+  if(inv.isSess){var box=g("nt_sessdates");if(box){box.innerHTML="";var _sd=invSessDatesOf(inv);if(_sd.length)_sd.forEach(function(d){addSessDate("nt",d);});else{addSessDate("nt",st);if(en&&en!==st)addSessDate("nt",en);}}}
   else{if(g("nt_start")&&st)g("nt_start").value=st;if(g("nt_end")&&en)g("nt_end").value=en;}
   if(g("nt_cap"))g("nt_cap").value=String(Math.max(1,parseInt(inv.participants,10)||1));
   if(g("nt_cost"))g("nt_cost").value=String(Math.round(inv.grandTotal||inv.total||0));
