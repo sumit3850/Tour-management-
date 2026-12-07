@@ -2243,6 +2243,9 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 :where(body) [style*="font-weight:800"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:900"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)),
 :where(body) [style*="font-weight:bold"]:not(:where(#quotationBody,#quotationBody *,.inv-host,.inv-host *,svg,svg *,.doc-stage,.doc-stage *)){font-weight:500!important}
+/* ===== build 397: checklist heading in the tour window matches the tour cards ===== */
+:where(body) .chk-dd summary,:where(body) .chk-dd summary *{font-size:var(--fs-sm)!important}
+:where(body) .chk-dd .chk-title{text-transform:none!important;letter-spacing:0!important;white-space:nowrap}
 /* ===== build 396: operation date cards — one text size, compact on phones ===== */
 :where(body) .op-sg .input,:where(body) .op-sess-row .input{font-size:var(--fs-sm)!important}
 .op-sg .input{padding:7px 9px!important;min-width:0}
@@ -2518,7 +2521,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 396</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 397</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2527,7 +2530,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 396</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 397</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -15062,11 +15065,9 @@ function openTour(id){
             return "<div class='chk-title' style='margin-bottom:6px'>Session dates · pickup</div><div class='kv-list' style='margin-bottom:14px'>"+
               ds.map(function(d){return kv(dmy(d),(t.pickup||"—"));}).join("")+"</div>"+
               "<div class='kv-list' style='margin-bottom:18px'>"+kv("Accommodation",(t.stay||"—"))+kv("Status",pill(seatStatus(t))+(payStatus?" "+tourPayPillHtml(t):""))+"</div>";})()
-        :"<div class='kv-grid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:13px;margin-bottom:18px'>"+
-        "<div><span style='color:var("+"ink-soft)'>Tour Start</span><br><b>"+(t.start?dmy(t.start):"—")+"</b></div><div><span style='color:var("+"ink-soft)'>Pickup</span><br><b>"+(t.pickup||"—")+"</b></div>"+
-        "<div><span style='color:var("+"ink-soft)'>Tour End</span><br><b>"+(t.end?dmy(t.end):"—")+"</b></div><div><span style='color:var("+"ink-soft)'>Accommodation</span><br><b>"+(t.stay||"—")+"</b></div>"+
-        "<div><span style='color:var("+"ink-soft)'>Status</span><br>"+pill(seatStatus(t))+(payStatus?" "+tourPayPillHtml(t):"")+"</div>"+
-      "</div>")+
+        :(function(){var kv=function(k,v){return "<span class='k'>"+k+"</span><span class='c'>:</span><span class='v'>"+v+"</span>";};
+            /* build 397: label and value on one line, like the session-tour view */
+            return "<div class='kv-list' style='margin-bottom:18px'>"+kv("Tour Start",(t.start?dmy(t.start):"—"))+kv("Tour End",(t.end?dmy(t.end):"—"))+kv("Pickup",(t.pickup||"—"))+kv("Accommodation",(t.stay||"—"))+kv("Status",pill(seatStatus(t))+(payStatus?" "+tourPayPillHtml(t):""))+"</div>";})())+
       (function(){var sp=String(t.species||"").split(/\n/).map(function(s){return s.trim();}).filter(Boolean);if(!sp.length)return "";
         return "<div style='margin-bottom:12px'><div style='font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px'>Target species ("+sp.length+")</div><div style='display:flex;gap:6px;flex-wrap:wrap'>"+sp.map(function(s){return "<span class='pill plain' style='font-size:11.5px'>🐦 "+s.replace(/</g,"&lt;")+"</span>";}).join("")+"</div></div>";})()+
       "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px'>"+
