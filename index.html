@@ -2527,7 +2527,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 398</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 399</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2536,7 +2536,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 398</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 399</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -10724,19 +10724,21 @@ function invSessPlanFromForm(){
   document.querySelectorAll(".inv-sdates .inv-sdx").forEach(function(w){var i=w.querySelector("input[type=date]"),sl=w.querySelector("select.inv-sty");if(!i||!i.value||seen[i.value])return;seen[i.value]=1;out.push({date:i.value,type:(sl&&sl.value)||base});});
   return out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);});
 }
-/* one line per activity type: qty = days (whole-group rate) or days × participants (per-person rate) */
+/* build 399: ONE line for all the session days, each day listed with its activity.
+   Same activity every day: qty = days (whole-group rate) or days × participants (per-person rate), rate = that rate.
+   Mixed activities: the day rates are added up — qty 1 (whole group) or participants (per person),
+   rate = the sum, and each day shows its own rate so the amount can be checked. */
 function invSessLines(plan,sel,pax){
-  var n=parseInt(pax,10)||1,groups=[],by={};
-  plan.forEach(function(p){if(!by[p.type]){by[p.type]={type:p.type,dates:[]};groups.push(by[p.type]);}by[p.type].dates.push(p.date);});
-  var multi=groups.length>1;
-  return groups.map(function(g){
-    var ss=sessionById(g.type),r=sessRateFor(g.type),lab=sessDurLabel(ss.dur);
-    var price=(g.type===sel.key&&sel.pp>0)?sel.pp:(parseFloat(r.price)||0);
-    var perPerson=r.basis!=="session",days=g.dates.length,qty=perPerson?days*n:days;
-    var sub=["Session dates:"].concat(g.dates.map(function(d){return "• "+dDash(d)+" ("+lab+")";}));
-    sub.push(perPerson?(n+" participant"+(n===1?"":"s")+" × "+days+" day"+(days===1?"":"s")):("Pack of "+n+" participant"+(n===1?"":"s")));
-    return {label:"Guided session charges"+(multi?" ("+lab+")":"")+" — guide, vehicle, hotel pick-up & drop",sub:sub,sac:"998556",qty:qty,rate:Math.round(price*100)/100,amount:Math.round(qty*price*100)/100,sessType:g.type};
-  });
+  var n=parseInt(pax,10)||1;
+  var days=plan.map(function(p){var ss=sessionById(p.type),r=sessRateFor(p.type);return {date:p.date,type:p.type,lab:sessDurLabel(ss.dur),perPerson:r.basis!=="session",price:Math.round(((p.type===sel.key&&sel.pp>0)?sel.pp:(parseFloat(r.price)||0))*100)/100};});
+  var mixed=days.some(function(d){return d.type!==days[0].type||d.price!==days[0].price;});
+  var perPerson=days[0].perPerson,nd=days.length,qty,rate;
+  if(!mixed){rate=days[0].price;qty=perPerson?nd*n:nd;}
+  else{rate=Math.round(days.reduce(function(s,d){return s+d.price;},0)*100)/100;qty=perPerson?n:1;}
+  var sub=["Session dates:"].concat(days.map(function(d){return "• "+dDash(d.date)+" ("+d.lab+(mixed?" · "+fmtD(d.price)+(perPerson?" per person":""):"")+")";}));
+  var pp=n+" participant"+(n===1?"":"s");
+  sub.push(!mixed?(perPerson?(pp+" × "+nd+" day"+(nd===1?"":"s")):("Pack of "+pp)):((perPerson?pp:"Pack of "+pp)+" · "+nd+" day"+(nd===1?"":"s")));
+  return [{label:"Guided session charges — guide, vehicle, hotel pick-up & drop",sub:sub,sac:"998556",qty:qty,rate:rate,amount:Math.round(qty*rate*100)/100,sessTypes:days.map(function(d){return d.type;})}];
 }
 /* build 392: extra session days on the invoice form (session mode) */
 function invAddSessDay(val,type){
@@ -11093,7 +11095,7 @@ function renderInvoiceDoc(){
     var q=invLineQty(l),rt=invLineRate(l),amt=blank(l)?"":(parseFloat(l.amount)||0);
     var sac=l.sac||sacDefaultFor(l.label);
     if(edit){
-      return "<tr style='border-bottom:1px solid #eef4f0'>"+
+      return "<tr class='inv-ed' style='border-bottom:1px solid #eef4f0'>"+
         "<td style='padding:6px 4px 6px 8px;color:#5a6b62;white-space:nowrap'><button type='button' onclick='invDeleteLine("+i+")' title='Delete this row' style='padding:5px 8px;border:1px solid #f0c2bb;border-radius:8px;background:#fff;color:#c0392b;font-weight:700;cursor:pointer;margin-right:4px'>✕</button>"+(i+1)+"</td>"+
         "<td style='padding:6px 8px'><input value=\""+String(l.label||"").replace(/"/g,"&quot;")+"\" onchange='invLineLabel("+i+",this.value)' style='width:100%;min-width:140px;padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px'></td>"+
         "<td style='padding:6px 4px;white-space:nowrap'><select onchange='invLineSac("+i+",this.value)' title='HSN/SAC code' style='padding:7px 6px;border:1px solid #d3e7db;border-radius:8px;font-size:12px;max-width:150px'>"+SAC_CODES.map(function(c){return "<option value='"+c[0]+"' "+(c[0]===sac?"selected":"")+">"+c[0]+" · "+esc0(c[1])+"</option>";}).join("")+"</select></td>"+
@@ -11153,7 +11155,7 @@ function renderInvoiceDoc(){
       "</tfoot>"+
     "</table>"+
     (edit?"<button type='button' onclick='invAddLine()' style='margin-bottom:12px;padding:8px 14px;border:1px dashed #1f8f5f;border-radius:10px;background:#f3f9f5;color:#15563c;font-weight:700;font-size:12.5px;cursor:pointer'>+ Add line item</button>":"");
-  var _css="<style>.inv-host .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}.inv-host .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}.inv-host .itbl td.num,.inv-host .itbl th.num{width:1%;white-space:nowrap}@media(max-width:600px){.inv-host .itbl td,.inv-host .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}}</style>";
+  var _css="<style>.inv-host .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}.inv-host .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}.inv-host .itbl td.num,.inv-host .itbl th.num{width:1%;white-space:nowrap}@media(max-width:600px){.inv-host .itbl td,.inv-host .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}}.inv-host .itbl tr.inv-ed>td{vertical-align:top}.inv-host .itbl tr.inv-ed .inv-amt{padding-top:8px}.inv-host .itbl tr.inv-ed>td:first-child{padding-top:8px}</style>";
   if(onForm){var fl=document.getElementById("invFormLines");if(fl)fl.innerHTML=_css+"<div style='min-width:640px'>"+_tbl+"</div>";return;}
   _invBodyHTML=
     _css+
