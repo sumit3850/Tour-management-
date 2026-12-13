@@ -2528,7 +2528,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 403</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 404</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2537,7 +2537,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 403</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 404</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -11125,7 +11125,7 @@ function renderInvoiceDoc(){
     if(edit){
       return "<tr class='inv-ed' style='border-bottom:1px solid #eef4f0'>"+
         "<td style='padding:6px 4px 6px 8px;color:#5a6b62;white-space:nowrap'><button type='button' onclick='invDeleteLine("+i+")' title='Delete this row' style='padding:5px 8px;border:1px solid #f0c2bb;border-radius:8px;background:#fff;color:#c0392b;font-weight:700;cursor:pointer;margin-right:4px'>✕</button>"+(i+1)+"</td>"+
-        "<td style='padding:6px 8px'><input value=\""+String(l.label||"").replace(/"/g,"&quot;")+"\" onchange='invLineLabel("+i+",this.value)' style='width:100%;min-width:140px;padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px'></td>"+
+        "<td style='padding:6px 8px'><textarea class='inv-desc' rows='"+Math.max(1,1+(l.sub||[]).filter(Boolean).length)+"' onchange='invLineDesc("+i+",this.value)' oninput='invFitDesc(this)' title='First line: the description · each further line prints under it' style='width:100%;min-width:200px;padding:7px 9px;border:1px solid #d3e7db;border-radius:8px;font-size:12.5px;line-height:1.45;resize:vertical;font-family:inherit'>"+esc0([l.label||""].concat((l.sub||[]).filter(Boolean)).join("\n"))+"</textarea></td>"+
         "<td style='padding:6px 4px;white-space:nowrap'><select onchange='invLineSac("+i+",this.value)' title='HSN/SAC code' style='padding:7px 6px;border:1px solid #d3e7db;border-radius:8px;font-size:12px;max-width:150px'>"+SAC_CODES.map(function(c){return "<option value='"+c[0]+"' "+(c[0]===sac?"selected":"")+">"+c[0]+" · "+esc0(c[1])+"</option>";}).join("")+"</select></td>"+
         "<td style='padding:6px 4px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' value='"+q+"' oninput='invLineQtyRate("+i+",\"qty\",this.value,true)' onchange='invLineQtyRate("+i+",\"qty\",this.value)' style='width:58px;"+cellIn+"'></td>"+
         "<td style='padding:6px 4px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' placeholder='0' value='"+(rt===""?"":rt)+"' oninput='invLineQtyRate("+i+",\"rate\",this.value,true)' onchange='invLineQtyRate("+i+",\"rate\",this.value)' style='width:100px;"+cellIn+"'>"+
@@ -11146,15 +11146,15 @@ function renderInvoiceDoc(){
   var lab=function(h,extra){return "<td colspan='5' style='padding:9px 12px;color:#5a6b62;"+(extra||"")+"'>"+h+"</td>";};
   var totalCell=(edit&&!fromLines)
     ?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' placeholder='0' value='"+(inv.quotedTotal?(parseFloat(inv.quotedTotal)||0):"")+"' oninput='invSetQuoted(this.value,true)' onchange='invSetQuoted(this.value)' style='width:130px;font-weight:700;"+cellIn+"'></td>"
-    :edit?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' class='inv-gin' title='Grand total — type a rounded figure; the round-off follows' value='"+grand+"' oninput='invSetGrand(this.value,true)' onchange='invSetGrand(this.value)' style='width:130px;font-weight:700;"+cellIn+"'>"+invRoLine(ro)+"</td>"
+    :edit?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' class='inv-gin' title='Grand total — type a rounded figure; the round-off follows' value='"+grand+"' oninput='invSetGrand(this.value,true)' onchange='invSetGrand(this.value)' style='width:130px;font-weight:700;"+cellIn+"'><div style='display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:4px;font-size:11px;color:#5a6b62;font-weight:400'>Round off<input type='number' step='0.01' class='inv-roin' title='Round off — the grand total follows' value='"+ro.toFixed(2)+"' oninput='invSetRo(this.value,true)' onchange='invSetRo(this.value)' style='width:80px;padding:4px 7px;border:1px solid #d3e7db;border-radius:7px;font-size:11.5px;text-align:right'></div></td>"
     :"<td"+(gSetOk?" data-gset='"+grand+"' data-gexact='"+exactG+"'":"")+" style='padding:11px 12px;text-align:right;white-space:nowrap;font-size:16px;font-weight:700;font-family:\"Calistoga\",serif;color:#15563c'>"+invGrandHTML(grand,ro)+"</td>";
   var depositCell=edit
-    ?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' placeholder='0' value='"+(deposit||"")+"' oninput='invSetDeposit(this.value,true)' onchange='invSetDeposit(this.value)' style='width:130px;"+cellIn+"'></td>"
+    ?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' placeholder='0' class='inv-depin' value='"+(deposit||"")+"' oninput='invSetDeposit(this.value,true)' onchange='invSetDeposit(this.value)' style='width:130px;"+cellIn+"'></td>"
     :moneyCell(deposit);
   var stage=invStage(inv),SL=invStageLabels(stage);
   var settleRows=
     "<tr>"+lab(SL.dep)+depositCell+"</tr>"+
-    "<tr style='background:#fff7ed'>"+lab("<b>"+SL.pen+"</b>","color:#9a3412")+moneyCell(pending,"color:#b45309;font-weight:700")+"</tr>";
+    "<tr style='background:#fff7ed'>"+lab("<b>"+SL.pen+"</b>","color:#9a3412")+(edit?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' step='any' class='inv-penin' title='Pending amount — the deposit moves to match' value='"+pending+"' oninput='invSetPending(this.value,true)' onchange='invSetPending(this.value)' style='width:130px;color:#b45309;font-weight:700;"+cellIn+"'></td>":moneyCell(pending,"color:#b45309;font-weight:700"))+"</tr>";
   var th=function(t,right){return "<th"+(right?" class='num'":"")+" style='text-align:"+(right?"right":"left")+";padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap'>"+t+"</th>";};
   var company=(window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours";
   var feeNote="";
@@ -11185,7 +11185,7 @@ function renderInvoiceDoc(){
     "</table>"+
     (edit?"<button type='button' onclick='invAddLine()' style='margin-bottom:12px;padding:8px 14px;border:1px dashed #1f8f5f;border-radius:10px;background:#f3f9f5;color:#15563c;font-weight:700;font-size:12.5px;cursor:pointer'>+ Add line item</button>":"");
   var _css="<style>.inv-host .itbl{border:1px solid #e2efe8;border-radius:10px;overflow:hidden;border-collapse:collapse;table-layout:auto}.inv-host .itbl thead th{background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db}.inv-host .itbl td.num,.inv-host .itbl th.num{width:1%;white-space:nowrap}@media(max-width:600px){.inv-host .itbl td,.inv-host .itbl th{padding-left:7px !important;padding-right:7px !important;font-size:12px}}.inv-host .itbl tr.inv-ed>td{vertical-align:top}.inv-host .itbl tr.inv-ed .inv-amt{padding-top:8px}.inv-host .itbl tr.inv-ed>td:first-child{padding-top:8px}</style>";
-  if(onForm){var fl=document.getElementById("invFormLines");if(fl)fl.innerHTML=_css+"<div style='min-width:640px'>"+_tbl+"</div>";return;}
+  if(onForm){var fl=document.getElementById("invFormLines");if(fl){fl.innerHTML=_css+"<div style='min-width:640px'>"+_tbl+"</div>";invFitDesc(fl);}return;}
   _invBodyHTML=
     _css+
     quoteHeaderHTML()+
@@ -11200,8 +11200,10 @@ function renderInvoiceDoc(){
     payNowHTML(invPayHeadAmt(stage,deposit,pending,grand),inv.invid,inv.payAcc,"",invPayAmts(stage,deposit,pending,grand,inv.dueDate?dDash(inv.dueDate):""))+
     policyDocHTML(inv.isSess?"session":"group",{gstLine:(gst?"GST is charged as itemised above on the taxable value.":""),noIncludes:true,tier:docTierFor(inv.isSess?"session":"group",inv.date,invStartOf(inv))})+
     "";
-  var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
+  var qb=document.getElementById("quotationBody");if(qb){qb.innerHTML=_invBodyHTML;invFitDesc(qb);}
 }
+/* build 404: description boxes grow to show every line */
+function invFitDesc(el){var list=el&&el.tagName==="TEXTAREA"?[el]:(el?el.querySelectorAll("textarea.inv-desc"):[]);Array.prototype.forEach.call(list,function(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";});}
 /* Edit-mode reminder: where the fee goes on the printed document. */
 function invFeeNoteText(inv,F){
   var L=inv.lines||[],c=F.carrier>=0?L[F.carrier]:null;
@@ -11211,6 +11213,8 @@ function invFeeNoteText(inv,F){
 }
 function lineAmt(inv,label,alt){var l=(inv.lines||[]).find(function(x){return x.label===label||(alt&&x.label===alt);});return l?(parseFloat(l.amount)||0):0;}
 function invLineLabel(i,v){if(_curInvoice&&_curInvoice.lines[i])_curInvoice.lines[i].label=v;}
+/* build 404: the description box holds the line and the notes printed under it (one per line) */
+function invLineDesc(i,v){var l=_curInvoice&&_curInvoice.lines[i];if(!l)return;var ls=String(v||"").split(/\r?\n/);l.label=(ls[0]||"").trim();l.sub=ls.slice(1).map(function(x){return x.replace(/\s+$/,"");}).filter(function(x){return x.trim();});if(_invDraft&&_curInvoice===_invDraft)_invDraft._touched=true;}
 /* live=true: called on every keystroke — update the figures without re-rendering
    (which would steal focus from the input); the full redraw happens on change. */
 function invLineAmt(i,v,live){if(_curInvoice&&_curInvoice.lines[i]){var l=_curInvoice.lines[i];l.amount=(String(v).trim()==="")?"":Math.max(0,parseFloat(v)||0);l.rate=(l.amount===""?"":Math.round(l.amount/invLineQty(l)*100)/100);if(live)invLiveTotals();else renderInvoiceDoc();}}
@@ -11247,6 +11251,22 @@ function invSetGrand(v,live){
   if(_invDraft&&inv===_invDraft)inv._touched=true;
   if(live)invLiveTotals();else renderInvoiceDoc();
 }
+function invGrandOf(inv){var ex=invExactOf(inv);return (inv.grandSet!=null&&inv.grandSetExact!=null&&Math.abs(inv.grandSetExact-ex)<0.005)?(+inv.grandSet):Math.round(ex);}
+/* a typed round off sets the grand total (worked-out total + round off); blank goes back to the rupee rounding */
+function invSetRo(v,live){
+  var inv=_curInvoice;if(!inv)return;var n=parseFloat(v),ex=invExactOf(inv);
+  if(String(v).trim()===""||!isFinite(n)){inv.grandSet=null;inv.grandSetExact=null;}
+  else{inv.grandSet=Math.round((ex+n)*100)/100;inv.grandSetExact=ex;}
+  if(_invDraft&&inv===_invDraft)inv._touched=true;
+  if(live)invLiveTotals();else renderInvoiceDoc();
+}
+/* a typed pending amount moves the deposit: deposit = grand total − pending */
+function invSetPending(v,live){
+  var inv=_curInvoice;if(!inv)return;var n=parseFloat(v);if(String(v).trim()===""||!isFinite(n))return;
+  var g=invGrandOf(inv);inv.deposit=Math.max(0,Math.round((g-Math.max(0,n))*100)/100);inv.depositSet=true;
+  if(_invDraft&&inv===_invDraft)inv._touched=true;
+  if(live)invLiveTotals();else renderInvoiceDoc();
+}
 /* the form's draft follows the grand total and deposit set on the document generated from it */
 function invDraftFollow(inv){
   if(!inv||!_invDraft||inv===_invDraft||!inv.fromDraft)return;
@@ -11264,7 +11284,8 @@ function invLiveTotals(){
   invAutoDeposit(inv,grand);var deposit=Math.max(0,parseFloat(inv.deposit)||0);var pending=Math.max(0,grand-deposit);
   inv.roundOff=ro;inv.feeInRate=F.inRate;
   if(!(_invDraft&&inv===_invDraft)){var _qb=document.getElementById("quotationBody");if(_qb)docSyncPayCards(_qb,inv,deposit,pending,grand);invDraftFollow(inv);}
-  (function(){var h=invHost();var gi=h?h.querySelector(".itbl tfoot .inv-gin"):null;if(gi){if(document.activeElement!==gi)gi.value=grand;var rl=gi.parentNode.querySelector(".inv-ro");if(rl)rl.textContent=Math.abs(ro)>=0.01?"(round off "+(ro>0?"+":"-")+Math.abs(ro).toFixed(2)+")":"";}})();
+  (function(){var h=invHost();if(!h)return;var set=function(sel,v){var e=h.querySelector(".itbl tfoot "+sel);if(e&&document.activeElement!==e&&String(e.value)!==String(v))e.value=v;};
+    set(".inv-gin",grand);set(".inv-roin",ro.toFixed(2));set(".inv-penin",pending);set(".inv-depin",deposit||"");})();
   inv.total=total;inv.fee=fee;inv.feePct=F.pct;inv.feeCarrier=F.carrier;inv.taxable=taxable;inv.grandTotal=grand;inv.gstRate=gst?gst.rate:0;inv.gstAmount=gst?gst.tax:0;inv.deposit=deposit;inv.pending=pending;
   var note=document.getElementById("invFeeNote");if(note)note.textContent=fee>0?invFeeNoteText(inv,F).replace(/\u201c|\u201d/g,"\""):"";
   var ts=document.getElementById("invTaxSum");if(ts){var tmp=document.createElement("div");tmp.innerHTML=invTaxSummaryHTML(inv,F,gst);if(tmp.firstElementChild)ts.replaceWith(tmp.firstElementChild);}
