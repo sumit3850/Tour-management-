@@ -2528,7 +2528,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 404</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 405</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2537,7 +2537,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 404</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 405</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -9607,8 +9607,8 @@ function viewGroupQuote(){
         "</div></div>"+
         (gqMode==="session"
           ?"<div class='field'><label>Session</label><select class='input' id='gqSession' onchange='gqPickSession(this.value)'>"+sessionOptions(gqSession)+"</select></div>"
-          :"<div class='field'><label>Rate card"+hint("(prices)")+"</label><select class='input' id='gqTour' onchange='gqTour=this.value;gqTitleOverride=\"\";_gqFromTour=\"\";gqResetEdits();renderGroupQuote()'></select></div>")+
-        "<div class='field full'><label>Title on the quotation</label><input class='input' id='gqTitle' placeholder='e.g. 6N South Andaman Herping Tour' oninput='gqTitleOverride=this.value'></div>"+
+          :"<div class='field'><label>Rate card"+hint("(prices)")+"</label><select class='input' id='gqTour' onchange='gqTour=this.value;gqTitleOverride=\"\";gqDescLines=[];_gqFromTour=\"\";gqResetEdits();renderGroupQuote()'></select></div>")+
+        "<div class='field full'><label>Description on the quotation"+hint("(first line: the title · each further line prints under it)")+"</label><textarea class='input' id='gqTitle' rows='2' placeholder='e.g. 6N South Andaman Herping Tour' oninput='gqDescInput(this)' style='resize:vertical;line-height:1.45;font-family:inherit'></textarea></div>"+
         "<div class='field'><label>Client type</label><div class='tourist-toggle' id='gqTypeToggle'>"+
           "<button class='btn btn-sm' data-gqt='indian' onclick='setGqType(\"indian\")'>Indian</button>"+
           "<button class='btn btn-sm' data-gqt='foreign' onclick='setGqType(\"foreign\")'>Foreign</button>"+
@@ -9805,7 +9805,7 @@ function setGqMode(m){
   renderGroupQuote();
 }
 /* Session picked on the quotation form → pull its saved rate + pricing basis. */
-function gqPickSession(v){gqTitleOverride="";_gqFromTour="";
+function gqPickSession(v){gqTitleOverride="";gqDescLines=[];_gqFromTour="";
   gqSession=v;
   gqResetEdits();
   gqSessPP=String(sessRateFor(v).price||"");
@@ -9879,6 +9879,16 @@ function gqAutoTier(){
    category is linked to (or the best match by name / nights). The title stays
    editable afterwards. */
 var gqTitleOverride="",_gqFromTour="";
+/* build 405: the lines printed under the quotation title (session dates with their activity, days …) */
+var gqDescLines=[];
+function gqDescInput(el){var ls=String(el.value||"").split(/\r?\n/);gqTitleOverride=ls[0]||"";gqDescLines=ls.slice(1).map(function(x){return x.replace(/\s+$/,"");}).filter(function(x){return x.trim();});gqFitDesc(el);}
+function gqFitDesc(el){if(!el)return;el.style.height="auto";el.style.height=(el.scrollHeight+2)+"px";}
+function gqDescFromTour(t){
+  if(!t||t.tourType!=="session")return [];
+  var ds=(t.sessionDates&&t.sessionDates.length?t.sessionDates.slice():[t.start]).filter(Boolean).sort();if(!ds.length)return [];
+  var ty=String(t.sessionType||"").trim();
+  return ["Session dates:"].concat(ds.map(function(d){return "• "+dDash(d)+(ty?" ("+ty+")":"");})).concat([ds.length+" day"+(ds.length===1?"":"s")]);
+}
 /* Guest dropdown for the quotation / invoice forms: everyone in the customer
    database, with country and last tour code; picking one fills the name, the
    full address and the client type. */
@@ -9944,7 +9954,7 @@ function gqPickTour(id){
   if(!t){renderGroupQuote();return;}
   if(gqMode==="session")setGqMode("group");
   var key=tourRateKey(t);if(SHEET_DATA[key])gqTour=key;
-  gqTitleOverride=t.name||"";
+  gqTitleOverride=t.name||"";gqDescLines=gqDescFromTour(t);
   gqType=docTourClientType(t);
   var d=document.getElementById("gqDeparture"),e=document.getElementById("gqEnd");
   if(d)d.value=t.start||"";if(e)e.value=t.end||"";
@@ -9994,7 +10004,7 @@ function gqCollect(){
       return {size:n,perPerson:pp||null,total:pp?pp*n:null,deposit:pp?Math.round(pp*n*pct/100):null};
     });
     var _st=(gqTitleOverride||"").trim();
-    return {mode:"session",key:s.id,label:_st||sessionLabel(s),title:_st||s.name,durLabel:s.dur,basis:rate.basis,type:gqType,rows:applyGqOverrides(srows,pct),tier:tier,tiers:tiers,pct:pct,nights:0,
+    return {descLines:(gqDescLines||[]).slice(),mode:"session",key:s.id,label:_st||sessionLabel(s),title:_st||s.name,durLabel:s.dur,basis:rate.basis,type:gqType,rows:applyGqOverrides(srows,pct),tier:tier,tiers:tiers,pct:pct,nights:0,
       departure:depEl?depEl.value:"",end:endEl?endEl.value:""};
   }
   if(!gqTour)gqTour=firstTourKey();
@@ -10010,7 +10020,7 @@ function gqCollect(){
     return {size:n,d:d,total:tot,perPerson:d?d.perPerson:null,deposit:tot!=null?Math.round(tot*pct/100):null};
   });
   var nights=(rows[0]&&rows[0].d?rows[0].d.nights:(src&&src[gqType]&&src[gqType]["1"]?src[gqType]["1"].nights:0));
-  return {mode:"group",key:gqTour,label:label,title:title,durLabel:nights+" Nights",type:gqType,rows:applyGqOverrides(rows,pct),tier:tier,tiers:tiers,pct:pct,
+  return {descLines:(gqDescLines||[]).slice(),mode:"group",key:gqTour,label:label,title:title,durLabel:nights+" Nights",type:gqType,rows:applyGqOverrides(rows,pct),tier:tier,tiers:tiers,pct:pct,
     nights:nights,departure:depEl?depEl.value:"",end:endEl?endEl.value:""};
 }
 function renderGroupQuote(){
@@ -10025,7 +10035,7 @@ function renderGroupQuote(){
   var sessSel=document.getElementById("gqSession");if(sessSel)sessSel.value=gqSession;
   var ftSel=document.getElementById("gqFromTour");if(ftSel){ftSel.innerHTML=docTourListOptions(_gqFromTour);ftSel.value=_gqFromTour||"";}
   var gdl=document.getElementById("gqGuestList");if(gdl)gdl.innerHTML=docGuestDatalist();
-  var tIn=document.getElementById("gqTitle");if(tIn&&document.activeElement!==tIn)tIn.value=(gqTitleOverride||"").trim()||(gqMode==="session"?sessionById(gqSession).name:catName(gqTour));
+  var tIn=document.getElementById("gqTitle");if(tIn&&document.activeElement!==tIn){tIn.value=[(gqTitleOverride||"").trim()||(gqMode==="session"?sessionById(gqSession).name:catName(gqTour))].concat(gqDescLines||[]).join("\n");gqFitDesc(tIn);}
   document.querySelectorAll("#gqTypeToggle .btn").forEach(function(b){
     var on=b.getAttribute("data-gqt")===gqType;b.classList.toggle("btn-primary",on);b.classList.toggle("btn-ghost",!on);});
   var tierSel=document.getElementById("gqTierSel");if(tierSel)tierSel.value=gqTierId;
@@ -10110,7 +10120,7 @@ function generateGroupQuotation(){
   var _g0=q.rows[0]&&q.rows[0].gst;
   var _v0=valid[0]||{};var _pend0=(_v0.grand!=null&&_v0.deposit!=null)?_v0.grand-_v0.deposit:null;
   var _ft=(tours||[]).find(function(x){return x.id===_gqFromTour;});var _tc=_ft?tourCode(_ft):"";
-  _curQuote={qid:qid,tourCode:_tc,tourRef:(_ft?_ft.id:""),kind:(isSess?"session":"group"),tour:q.key,title:(isSess?q.label:q.title),clientType:(q.type==="foreign"?"Foreigner":"Indian"),client:JSON.parse(JSON.stringify(qClient)),date:today,validUntil:validUntil,departure:depText,endDate:endText,savedId:null,
+  _curQuote={descLines:(q.descLines&&q.descLines.length?q.descLines.slice():undefined),qid:qid,tourCode:_tc,tourRef:(_ft?_ft.id:""),kind:(isSess?"session":"group"),tour:q.key,title:(isSess?q.label:q.title),clientType:(q.type==="foreign"?"Foreigner":"Indian"),client:JSON.parse(JSON.stringify(qClient)),date:today,validUntil:validUntil,departure:depText,endDate:endText,savedId:null,
     participants:_v0.size,total:_v0.total,perPerson:_v0.perPerson,fee:_v0.fee||0,feePct:_fp,gstRate:_g0?_g0.rate:0,gstAmount:(_v0.gst?_v0.gst.tax:0),grand:_v0.grand,depositPct:q.pct,deposit:_v0.deposit,pending:_pend0,
     /* carried so an accepted quote can seed a matching invoice */
     costKey:q.key,typeRaw:q.type,invMode:q.mode,basis:(q.basis||""),pp:(isSess?(parseFloat(gqSessPP)||0):null),pax:_v0.size,startISO:(q.departure||""),endISO:(q.end||""),dueDate:autoDueFor(isSess,q.departure||"")};
@@ -10145,6 +10155,7 @@ function generateGroupQuotation(){
             "<div class='doc-title' style='font-weight:700;font-size:15px;color:#15563c'>"+q.title+"</div>"+
             "<span style='font-size:11px;font-weight:700;color:#15563c;background:#e2f0e8;border:1px solid #cfe5d8;border-radius:99px;padding:2px 10px;white-space:nowrap'>"+q.durLabel+"</span>"+
           "</div>"+
+          ((q.descLines&&q.descLines.length)?"<div class='doc-desc' style='font-size:12px;color:#5a6b62;margin:-4px 0 10px;line-height:1.55'>"+q.descLines.map(esc0).join("<br>")+"</div>":"")+
           "<div style='display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px 14px'>"+
             mi("Duration",q.durLabel)+
             mi("Client type",(q.type==="foreign"?"Foreigner":"Indian"))+
