@@ -2528,7 +2528,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 400</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 401</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2537,7 +2537,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 400</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 401</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2581,7 +2581,7 @@ const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 /* build 398: an amount with its paise when it has any (₹460.60), whole rupees otherwise (₹18,424) */
 const fmtD=n=>{var r=Math.round((+n||0)*100)/100;return "₹"+(r%1===0?Math.round(r).toLocaleString("en-IN"):r.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}));};
 /* "₹19,345 (round off -0.20)" — the grand total is rounded to the rupee and the round-off printed after it */
-function invGrandHTML(g,ro){ro=Math.round((+ro||0)*100)/100;return fmt(g)+(Math.abs(ro)>=0.01?" <span class='inv-ro' style='font-size:11px;font-weight:400;color:#5a6b62;font-family:Inter,sans-serif;white-space:nowrap'>(round off "+(ro>0?"+":"-")+Math.abs(ro).toFixed(2)+")</span>":"");}
+function invGrandHTML(g,ro){ro=Math.round((+ro||0)*100)/100;return fmt(g)+(Math.abs(ro)>=0.01?"<div class='inv-ro' style='display:block;font-size:11px;font-weight:400;color:#5a6b62;font-family:Inter,sans-serif;white-space:nowrap;margin-top:2px;line-height:1.3'>(round off "+(ro>0?"+":"-")+Math.abs(ro).toFixed(2)+")</div>":"");}
 /* Real current date (local time) — was hardcoded to a sample date, which froze
    "today"/"this month" stats (Daily Activity km, trips today, active vehicles)
    and calendar highlighting in the past. */
@@ -8419,14 +8419,31 @@ function docRecalcInvoice(root,prev,live){
   var cgA=Math.round(taxable*cgP)/100,sgA=Math.round(taxable*sgP)/100;
   var tax=igRow?Math.round(taxable*igP)/100:Math.round((cgA+sgA)*100)/100;
   var exactG=Math.round((taxable+tax)*100)/100;
-  var grand=Math.round(exactG),ro=Math.round((grand-exactG)*100)/100;
+  var grand=Math.round(exactG);
+  /* build 401: a grand total or round-off typed on the document is kept (until the amounts above it change),
+     and a typed pending amount moves the deposit — pending = grand total − deposit always */
+  var gc0=totRow?totRow.lastElementChild:null,gTxt=gc0?docCellText(gc0):"";
+  var gTyped=gc0?docNum(gc0):null;
+  var roM=gTxt.match(/round[\s-]*off\s*([+\-\u2212]?)\s*([\d.]+)/i);var roTyped=roM?(parseFloat(roM[2])*((roM[1]==="-"||roM[1]==="\u2212")?-1:1)):null;
+  var gSet=(gc0&&gc0.hasAttribute("data-gset")&&gc0.getAttribute("data-gexact")===String(exactG))?parseFloat(gc0.getAttribute("data-gset")):null;
+  /* compare with what the cells SHOWED after the last pass (a cell being typed in is not rewritten) */
+  var pG=prev?(prev.gShown!==undefined?prev.gShown:prev.grand):null,pRo=prev?(prev.roShown!==undefined?prev.roShown:prev.ro):null,pPen=prev?(prev.penShown!==undefined?prev.penShown:prev.pending):null;
+  if(prev&&prev.exact===exactG&&prev.grand!=null){
+    if(gTyped!=null&&gTyped!==pG)gSet=gTyped;
+    else if(roTyped!=null&&pRo!=null&&Math.abs(roTyped-pRo)>=0.005)gSet=Math.round((exactG+roTyped)*100)/100;
+  }
+  if(gSet!=null&&isFinite(gSet))grand=gSet;else gSet=null;
+  var ro=Math.round((grand-exactG)*100)/100;
   var dep=depRow?docNum(depRow.lastElementChild):null;
-  var pending=depRow?Math.max(0,grand-(dep||0)):null;
+  var penTyped=penRow?docNum(penRow.lastElementChild):null;
+  if(prev&&depRow&&penTyped!=null&&pPen!=null&&penTyped!==pPen&&dep===prev.deposit&&grand===prev.grand){dep=Math.max(0,Math.round((grand-penTyped)*100)/100);put(depRow,fmt(dep));}
+  var pending=depRow?Math.max(0,Math.round((grand-(dep||0))*100)/100):null;
   /* build 398: a document generated by this build (data-x2) keeps GST in paise and prints the round-off */
   var X2=table.getAttribute("data-x2")==="1",M=X2?fmtD:fmt;
   put(subRow,M(total));put(feeRow,M(fee));
   put(taxRow,M(taxable));put(igRow,M(igRow?tax:0));put(cgRow,M(cgA));put(sgRow,M(sgA));put(tgRow,M(tax));
   if(totRow&&(entered||taxRow||subRow)){
+    if(gc0){if(gSet!=null){gc0.setAttribute("data-gset",String(gSet));gc0.setAttribute("data-gexact",String(exactG));}else{gc0.removeAttribute("data-gset");gc0.removeAttribute("data-gexact");}}
     if(X2){var gc=totRow.lastElementChild;var gh=invGrandHTML(grand,ro);var tmp=document.createElement("div");tmp.innerHTML=gh;if(gc&&gc!==focus&&docCellText(gc)!==docCellText(tmp)){gc.innerHTML=gh;changed++;}}
     else put(totRow,fmt(grand));
   }
@@ -8434,7 +8451,9 @@ function docRecalcInvoice(root,prev,live){
   if(penRow&&pending!=null)put(penRow,fmt(pending));
   if(wordsRow)put(wordsRow,rupeesInWords(grand));
   if(prev&&depRow&&pending!=null)changed+=docSyncPayCards(root,docCurRec(root),dep||0,pending,grand);
-  return {kind:"invoice",lines:lines,entered:entered,total:total,fee:fee,feePct:feePct,feeRow:!!feeRow,taxable:taxable,rate:rate,tax:tax,grand:grand,deposit:dep,pending:pending,changed:changed};
+  var gTx2=gc0?docCellText(gc0):"",roM2=gTx2.match(/round[\s-]*off\s*([+\-\u2212]?)\s*([\d.]+)/i);
+  var gShown=gc0?docNum(gc0):null,roShown=roM2?(parseFloat(roM2[2])*((roM2[1]==="-"||roM2[1]==="\u2212")?-1:1)):0,penShown=penRow?docNum(penRow.lastElementChild):null;
+  return {kind:"invoice",exact:exactG,ro:ro,grandSet:gSet,gShown:gShown,roShown:roShown,penShown:penShown,lines:lines,entered:entered,total:total,fee:fee,feePct:feePct,feeRow:!!feeRow,taxable:taxable,rate:rate,tax:tax,grand:grand,deposit:dep,pending:pending,changed:changed};
 }
 /* A quotation printed without a deposit row still owes a deposit figure: the stored % of its total. */
 function docQuoteFill(c,pct){if(c&&c.dep==null&&c.total!=null&&pct!=null&&isFinite(parseFloat(pct))){c.dep=Math.round(c.total*parseFloat(pct)/100);c.pending=Math.max(0,c.total-c.dep);}return c;}
@@ -8480,6 +8499,7 @@ function docSyncFigures(){
       if(!r.entered)inv.quotedTotal=Math.max(0,r.total-hid);
       if(r.deposit!=null){if(r.deposit!==inv.deposit)inv.depositSet=true;inv.deposit=r.deposit;}
       inv.total=Math.max(0,r.total-hid);inv.fee=(r.feeRow?r.fee:hid);inv.feePct=(r.feeRow?r.feePct:inv.feePct);inv.taxable=r.taxable;inv.grandTotal=r.grand;inv.gstRate=r.rate;inv.gstAmount=r.tax;inv.pending=(r.pending!=null?r.pending:Math.max(0,r.grand-(inv.deposit||0)));
+      inv.grandSet=(r.grandSet!=null?r.grandSet:null);inv.grandSetExact=(r.grandSet!=null?r.exact:null);if(r.ro!=null)inv.roundOff=r.ro;
       inv.accommodation=lineAmt(inv,"Accommodation");inv.travel=lineAmt(inv,"Transportation and Logistics","Travel and Logistics");inv.food=lineAmt(inv,"Food and Water Bottles","Food");inv.entry=lineAmt(inv,"Entry Fee","Entry tickets");inv.ship=lineAmt(inv,"Ship tickets");inv.guide=lineAmt(inv,"Guide Fee");inv.referral=lineAmt(inv,"Referral amount");
     }
     return r;
@@ -11080,10 +11100,11 @@ function renderInvoiceDoc(){
   var total=F.base,feePct=F.pct,fee=F.fee,taxable=F.taxable;
   var gst=invGst(inv,taxable);
   var exactG=Math.round((gst?gst.grand:taxable)*100)/100;
-  var grand=Math.round(exactG),ro=Math.round((grand-exactG)*100)/100;
+  var gSetOk=(inv.grandSet!=null&&inv.grandSetExact!=null&&Math.abs(inv.grandSetExact-exactG)<0.005);
+  var grand=gSetOk?(+inv.grandSet):Math.round(exactG),ro=Math.round((grand-exactG)*100)/100;
   invAutoDeposit(inv,grand);
   var deposit=Math.max(0,parseFloat(inv.deposit)||0);
-  var pending=Math.max(0,grand-deposit);
+  var pending=Math.max(0,Math.round((grand-deposit)*100)/100);
   /* keep the saved figures in step with the (possibly edited) lines */
   inv.roundOff=ro;inv.feeInRate=F.inRate;
   inv.total=total;inv.fee=fee;inv.feePct=feePct;inv.feeCarrier=F.carrier;inv.taxable=taxable;inv.grandTotal=grand;inv.gstRate=gst?gst.rate:0;inv.gstAmount=gst?gst.tax:0;inv.deposit=deposit;inv.pending=pending;
@@ -11120,7 +11141,7 @@ function renderInvoiceDoc(){
   var lab=function(h,extra){return "<td colspan='5' style='padding:9px 12px;color:#5a6b62;"+(extra||"")+"'>"+h+"</td>";};
   var totalCell=(edit&&!fromLines)
     ?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' placeholder='0' value='"+(inv.quotedTotal?(parseFloat(inv.quotedTotal)||0):"")+"' oninput='invSetQuoted(this.value,true)' onchange='invSetQuoted(this.value)' style='width:130px;font-weight:700;"+cellIn+"'></td>"
-    :"<td style='padding:11px 12px;text-align:right;white-space:nowrap;font-size:16px;font-weight:700;font-family:\"Calistoga\",serif;color:#15563c'>"+invGrandHTML(grand,ro)+"</td>";
+    :"<td"+(gSetOk?" data-gset='"+grand+"' data-gexact='"+exactG+"'":"")+" style='padding:11px 12px;text-align:right;white-space:nowrap;font-size:16px;font-weight:700;font-family:\"Calistoga\",serif;color:#15563c'>"+invGrandHTML(grand,ro)+"</td>";
   var depositCell=edit
     ?"<td style='padding:6px 8px;text-align:right;white-space:nowrap'><input type='number' min='0' placeholder='0' value='"+(deposit||"")+"' oninput='invSetDeposit(this.value,true)' onchange='invSetDeposit(this.value)' style='width:130px;"+cellIn+"'></td>"
     :moneyCell(deposit);
@@ -11213,7 +11234,7 @@ function invSetQuoted(v,live){if(_curInvoice){_curInvoice.quotedTotal=Math.max(0
 function invLiveTotals(){
   var inv=_curInvoice;if(!inv)return;
   var F=invFeeInfo(inv);var total=F.base,fee=F.fee,taxable=F.taxable;
-  var gst=invGst(inv,taxable);var exactG=Math.round((gst?gst.grand:taxable)*100)/100;var grand=Math.round(exactG),ro=Math.round((grand-exactG)*100)/100;
+  var gst=invGst(inv,taxable);var exactG=Math.round((gst?gst.grand:taxable)*100)/100;var grand=(inv.grandSet!=null&&inv.grandSetExact!=null&&Math.abs(inv.grandSetExact-exactG)<0.005)?(+inv.grandSet):Math.round(exactG),ro=Math.round((grand-exactG)*100)/100;
   invAutoDeposit(inv,grand);var deposit=Math.max(0,parseFloat(inv.deposit)||0);var pending=Math.max(0,grand-deposit);
   inv.roundOff=ro;inv.feeInRate=F.inRate;
   if(!(_invDraft&&inv===_invDraft)){var _qb=document.getElementById("quotationBody");if(_qb)docSyncPayCards(_qb,inv,deposit,pending,grand);}
@@ -11281,7 +11302,7 @@ function saveCurrentInvoice(){
     if(rec){
       if(editedNo&&editedNo!==rec.invid){audit("invoice","renumbered",rec.invid+" → "+editedNo);rec.invid=editedNo;}
       rec.html=docHtml;rec.title=_curInvoice.title;rec.tour=_curInvoice.title;rec.stage=invStage(_curInvoice);if((_curInvoice.client||{}).name)rec.guest=_curInvoice.client.name;rec.updatedAt=new Date().toISOString();
-      ["tourCode","tourRef","total","fee","feePct","feeCarrier","feeInRate","roundOff","sessDates","sessPlan","taxable","grandTotal","gstRate","gstAmount","deposit","pending","quotedTotal","accommodation","travel","food","entry","ship","guide","referral","gstMode","cgstPct","sgstPct","igstPct","payAcc","dueDate","depositReceived","paidInFull","paid"].forEach(function(k){if(_curInvoice[k]!=null)rec[k]=_curInvoice[k];});
+      ["tourCode","tourRef","total","fee","feePct","feeCarrier","feeInRate","roundOff","grandSet","grandSetExact","sessDates","sessPlan","taxable","grandTotal","gstRate","gstAmount","deposit","pending","quotedTotal","accommodation","travel","food","entry","ship","guide","referral","gstMode","cgstPct","sgstPct","igstPct","payAcc","dueDate","depositReceived","paidInFull","paid"].forEach(function(k){if(_curInvoice[k]!=null)rec[k]=_curInvoice[k];});
     }
   }else{
     /* folder-driven number; keep the legacy counter aligned */
@@ -11303,7 +11324,7 @@ function saveCurrentInvoice(){
       fromQuote:_curInvoice.fromQuote||"", fromProforma:_curInvoice.fromProforma||"", isSess:!!_curInvoice.isSess, stage:invStage(_curInvoice),
       tourCode:_curInvoice.tourCode||"", tourRef:_curInvoice.tourRef||"",
       gstMode:_curInvoice.gstMode||"", cgstPct:_curInvoice.cgstPct, sgstPct:_curInvoice.sgstPct, igstPct:_curInvoice.igstPct, payAcc:_curInvoice.payAcc||"", dueDate:_curInvoice.dueDate||"", depositReceived:!!_curInvoice.depositReceived, paidInFull:!!_curInvoice.paidInFull, paid:+_curInvoice.paid||0,
-      feeInRate:_curInvoice.feeInRate||0, roundOff:_curInvoice.roundOff||0, sessDates:_curInvoice.sessDates||undefined, sessPlan:_curInvoice.sessPlan||undefined,
+      feeInRate:_curInvoice.feeInRate||0, roundOff:_curInvoice.roundOff||0, grandSet:(_curInvoice.grandSet!=null?_curInvoice.grandSet:undefined), grandSetExact:(_curInvoice.grandSetExact!=null?_curInvoice.grandSetExact:undefined), sessDates:_curInvoice.sessDates||undefined, sessPlan:_curInvoice.sessPlan||undefined,
       html:docHtml, savedAt:new Date().toISOString()
     });
     if(_old>=0){_rec.reissuedAt=new Date().toISOString();invoiceLog.splice(_old,1,_rec);audit("invoice","re-issued",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));}
