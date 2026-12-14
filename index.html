@@ -2528,7 +2528,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 405</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 406</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2537,7 +2537,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 405</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 406</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3091,7 +3091,7 @@ function unionById(local,remote,keepLocalOnly){
   local.forEach(function(l){var id=l&&(l.id!=null?l.id:l.name);if(id!=null&&!seen[id]&&keepLocalOnly(l))out.push(l);});
   return out;
 }
-function applyStore(d,cloudTs){
+function applyStore(d,cloudTs,exact){
   if(!d)return;
   /* A local record the cloud copy cannot know about is kept: an edit still
      unpushed (pending flag), or a record saved AFTER the cloud copy was written
@@ -3108,7 +3108,7 @@ function applyStore(d,cloudTs){
   STORE.forEach(function(s){
     if(skipKeys.indexOf(s.k)>-1)return;
     if(d[s.k]!==undefined&&d[s.k]!==null){
-      if(s.arr&&Array.isArray(d[s.k]))s.set(unionById(s.get()||[],d[s.k],keep));
+      if(s.arr&&Array.isArray(d[s.k]))s.set(exact?d[s.k]:unionById(s.get()||[],d[s.k],keep)); /* build 406: exact = the three-way merged copy */
       else s.set(d[s.k]);
     }
     /* A collection the cloud copy does not carry (older build on another device,
@@ -4260,9 +4260,9 @@ function _ltSummary(){
   return "<span>"+parts.join(" · ")+"</span>"+(hints.length?"<div style='margin-top:4px;font-size:11.5px;color:var(--ink-soft)'>"+hints.join(" ")+"</div>":"");
 }
 function sbCollect(){if(typeof enrichAllOps==="function")try{enrichAllOps();}catch(e){}var o=collectStore();o.trips=(typeof tripLogs!=="undefined"?tripLogs:[]);return o;}
-function sbApply(d,cloudTs){
+function sbApply(d,cloudTs,exact){
   if(!d)return;
-  applyStore(d,cloudTs);
+  applyStore(d,cloudTs,exact);
   if(typeof enrichAllOps==="function")try{enrichAllOps();}catch(e){}
   if(d.trips){tripLogs=d.trips;try{localStorage.setItem("ieo_sync_trips",JSON.stringify(tripLogs));}catch(e){}}
 }
@@ -4327,6 +4327,94 @@ var GUARDED_KEYS=["tours","bookings","customers","ops","quotationLog","invoiceLo
 /* Collections that are EMPTY on this device although the last cloud copy read
    held at least three of them. A push would erase them for every device. */
 function wipedCollections(){var cur=collectStore();return GUARDED_KEYS.filter(function(k){return (_lastKnownCloudCounts[k]||0)>=3&&!((cur[k]||[]).length);});}
+/* ===== build 406: three-way sync =================================================
+   Each device remembers the cloud copy it last saw (as small fingerprints, per
+   record and per field: the "base"). Every upload and every download merges three
+   copies — this device, the cloud now, and that base:
+   - a record or field this device did NOT change since the base takes the cloud's
+     value, so a device holding an older copy can never overwrite newer work;
+   - a record this device did not delete is never removed from the cloud;
+   - a record another device deleted (and this one did not edit) goes here too.
+   Uploads are conditional on the cloud copy not having changed in between (else
+   fetch, merge and try again). Opening the console always downloads the cloud copy
+   first; a device with no base yet takes the cloud copy whole (its own copy is kept
+   in the local backup slot). Load-time stamps no longer decide anything. */
+var SYNC_V=2,SYNC_BASE_KEY="ieo_sync_base";
+/* key order never counts as a change (settings are re-shaped on load) */
+function syncSort(v){if(Array.isArray(v))return v.map(syncSort);if(v&&typeof v==="object"){var o={};Object.keys(v).sort().forEach(function(k){if(v[k]!==undefined)o[k]=syncSort(v[k]);});return o;}return v;}
+function syncJ(v){return v===undefined?"u":JSON.stringify(syncSort(v));}
+function syncHash(v){var s=syncJ(v),h=5381,i=s.length;while(i)h=((h*33)^s.charCodeAt(--i))|0;return (h>>>0).toString(36)+"."+s.length.toString(36);}
+function syncKeysOf(d){var ks=STORE.map(function(s){return s.k;});ks.push("trips");return ks.filter(function(k){return d&&d[k]!==undefined;});}
+function syncRecKey(r,i,seen){var k;if(r&&typeof r==="object"&&!Array.isArray(r)){if(r.id!=null&&r.id!=="")k="i:"+r.id;else if(r.name!=null&&r.name!=="")k="n:"+r.name;}
+  if(!k)k="h:"+syncHash(r);var base=k,n=2;while(seen[k]){k=base+"#"+n;n++;}seen[k]=1;return k;}
+function syncIndex(list){var seen={},m={},order=[];(list||[]).forEach(function(r,i){var k=syncRecKey(r,i,seen);m[k]=r;order.push(k);});return {m:m,order:order};}
+function syncFields(r){var f={};if(r&&typeof r==="object"&&!Array.isArray(r)){Object.keys(r).forEach(function(k){if(k!=="updatedAt")f[k]=syncHash(r[k]);});}else f["="]=syncHash(r);return f;}
+function syncBaseOf(d){
+  var out={};
+  syncKeysOf(d).forEach(function(k){
+    var v=d[k];
+    if(Array.isArray(v)){var ix=syncIndex(v),r={};ix.order.forEach(function(key){r[key]=syncFields(ix.m[key]);});out[k]={a:1,r:r};}
+    else if(v&&typeof v==="object"){var f={};Object.keys(v).forEach(function(x){f[x]=syncHash(v[x]);});out[k]={f:f};}
+    else out[k]={h:syncHash(v)};
+  });
+  return out;
+}
+function syncBaseLoad(){try{var o=JSON.parse(localStorage.getItem(SYNC_BASE_KEY)||"null");var ws=(sbConfig()||{}).ws||"default";if(o&&o.ws===ws&&o.v===SYNC_V&&o.base)return o.base;}catch(e){}return null;}
+function syncBaseSave(base){try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify({v:SYNC_V,ws:(sbConfig()||{}).ws||"default",at:new Date().toISOString(),base:base}));}catch(e){try{console.warn("sync base not saved",e);}catch(_){}}}
+function syncUnchanged(r,bf){if(!bf)return false;var f=syncFields(r),ks=Object.keys(f),kb=Object.keys(bf);if(ks.length!==kb.length)return false;return ks.every(function(k){return f[k]===bf[k];});}
+/* field by field: a field this device left as it was in the base takes the cloud's value */
+function syncMergeRec(l,c,bf){
+  if(!(l&&typeof l==="object"&&!Array.isArray(l))||!(c&&typeof c==="object"&&!Array.isArray(c)))return (bf&&bf["="]===syncHash(l))?c:(bf?l:c);
+  if(!bf)return c;
+  var out={},keys=Object.keys(c).concat(Object.keys(l).filter(function(k){return !(k in c);}));
+  keys.forEach(function(k){if(k==="updatedAt")return;var useCloud=(syncHash(l[k])===(bf[k]||"u"));var v=useCloud?c[k]:l[k];if(v!==undefined)out[k]=v;});
+  var ul=l.updatedAt||"",uc=c.updatedAt||"";if(ul||uc)out.updatedAt=(ul>uc?ul:uc);
+  return out;
+}
+function syncMergeList(L,C,B){
+  if(!B||!B.r)return C;
+  var li=syncIndex(L),ci=syncIndex(C),out=[],res={};
+  ci.order.forEach(function(k){
+    var c=ci.m[k],l=li.m[k],bf=B.r[k];
+    if(l!==undefined){res[k]=syncMergeRec(l,c,bf);}
+    else if(bf){if(!syncUnchanged(c,bf))res[k]=c;} /* deleted here: gone unless the cloud edited it since */
+    else res[k]=c;                                   /* new from another device */
+  });
+  li.order.forEach(function(k){
+    if(k in ci.m)return;
+    var l=li.m[k],bf=B.r[k];
+    if(bf){if(!syncUnchanged(l,bf))res[k]=l;}        /* deleted elsewhere: gone unless edited here since */
+    else res[k]=l;                                   /* new on this device */
+  });
+  /* order: this device's order, with records new from the cloud slotted after their cloud neighbour */
+  var placed={};li.order.forEach(function(k){if(k in res&&!placed[k]){out.push(k);placed[k]=1;}});
+  ci.order.forEach(function(k,i){if(!(k in res)||placed[k])return;var prev=null;for(var j=i-1;j>=0;j--){if(placed[ci.order[j]]){prev=ci.order[j];break;}}
+    var at=prev?out.indexOf(prev)+1:0;out.splice(at,0,k);placed[k]=1;});
+  var list=out.map(function(k){return res[k];});
+  /* activity logs (no ids, dated): newest first, capped as before */
+  if(list.length&&list.every(function(x){return x&&typeof x==="object"&&x.at&&x.id==null;}))list.sort(function(a,b){return String(b.at).localeCompare(String(a.at));});
+  return list;
+}
+function syncMerge(local,cloud,base){
+  var out=Object.assign({},cloud||{});
+  var keys={};syncKeysOf(local).concat(syncKeysOf(cloud)).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+    var L=local?local[k]:undefined,C=cloud?cloud[k]:undefined,B=base?base[k]:null;
+    if(C===undefined){if(L!==undefined)out[k]=L;return;}
+    if(L===undefined){out[k]=C;return;}
+    if(!B){out[k]=C;return;}
+    if(Array.isArray(C)||Array.isArray(L)){out[k]=syncMergeList(Array.isArray(L)?L:[],Array.isArray(C)?C:[],B);if(k==="auditLog"&&out[k].length>400)out[k]=out[k].slice(0,400);return;}
+    if(C&&typeof C==="object"&&L&&typeof L==="object"&&B.f){var o={};Object.keys(C).concat(Object.keys(L).filter(function(x){return !(x in C);})).forEach(function(x){var v=(syncHash(L[x])===(B.f[x]||"u"))?C[x]:L[x];if(v!==undefined)o[x]=v;});out[k]=o;return;}
+    out[k]=(B.h!==undefined&&syncHash(L)===B.h)?C:L;
+  });
+  return out;
+}
+function syncSame(a,b){var ka=syncKeysOf(a),kb=syncKeysOf(b);if(ka.length!==kb.length)return false;return ka.every(function(k){return syncJ(a[k])===syncJ(b[k]);});}
+function syncApplyLocal(d,ts){
+  var was=_sbApplying;_sbApplying=true;
+  try{sbApply(d,ts,true);localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));}catch(e){}
+  _sbApplying=was;
+}
 async function cloudPush(silent){
   var c=sbConfig(),cl=sbClient();
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
@@ -4345,8 +4433,36 @@ async function cloudPush(silent){
   try{
     var ts=new Date().toISOString();
     var _tp=performance.now();
-    var res=await cl.from("workspaces").upsert({id:c.ws||"default",data:sbCollect(),updated_at:ts});
-    if(res.error)throw res.error;
+    var ws=c.ws||"default",done=false,merged=null;
+    for(var attempt=0;attempt<4&&!done;attempt++){
+      var cur=await cl.from("workspaces").select("data,updated_at").eq("id",ws).maybeSingle();
+      if(cur.error)throw cur.error;
+      var local=sbCollect();
+      if(!cur.data){ /* no cloud copy yet (new company): the first upload creates it */
+        local._syncv=SYNC_V;ts=new Date().toISOString();
+        var ins=await cl.from("workspaces").upsert({id:ws,data:local,updated_at:ts});if(ins.error)throw ins.error;
+        merged=local;done=true;break;
+      }
+      var base=syncBaseLoad();
+      if(!base){ /* this device has never merged with the cloud: download first, never overwrite */
+        await cloudPull(true,true);continue;
+      }
+      merged=syncMerge(local,cur.data.data||{},base);merged._syncv=SYNC_V;
+      if(syncSame(merged,cur.data.data||{})){ /* nothing of ours to add: just take the cloud copy */
+        syncApplyLocal(merged,cur.data.updated_at);syncBaseSave(syncBaseOf(cur.data.data||{}));setLocalUpdated(cur.data.updated_at||ts);
+        ts=cur.data.updated_at||ts;done=true;merged=null;break;
+      }
+      ts=new Date().toISOString();
+      var upd=await cl.from("workspaces").update({data:merged,updated_at:ts}).eq("id",ws).eq("updated_at",cur.data.updated_at).select("updated_at");
+      if(upd.error)throw upd.error;
+      if(upd.data&&upd.data.length){done=true;if(upd.data[0].updated_at)ts=upd.data[0].updated_at;}
+      /* else another device saved in between: fetch, merge and try again */
+    }
+    if(!done)throw new Error("the cloud copy kept changing — will try again");
+    if(merged){
+      if(!syncSame(merged,sbCollect())){syncApplyLocal(merged,ts);try{refreshUI();}catch(e){}}
+      syncBaseSave(syncBaseOf(merged));
+    }
     _ltMark("push",_tp,null);
     setLocalUpdated(ts);
     _lastKnownCloudTotal=totalRecordCount();
@@ -4358,7 +4474,7 @@ async function cloudPush(silent){
    safe to push afterwards: 'applied' | 'kept-local' | 'empty' | 'failed'. Never
    silently swallow a failure into "proceed as normal" — a caller that pushes
    unconditionally after a failed pull is exactly how stale data overwrites the cloud. */
-async function cloudPull(silent){
+async function cloudPull(silent,force){
   var c=sbConfig(),cl=sbClient();
   if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return "failed";}
   if(!silent)sbStatus("Pulling from cloud…","");
@@ -4368,7 +4484,7 @@ async function cloudPull(silent){
        Without this, every poll re-downloaded the entire workspace blob even when
        nothing had changed — which is exactly how the Supabase egress quota got
        burned. A manual "Pull from cloud" still always fetches. */
-    if(silent&&localUpdated()){ /* nothing local yet (fresh sign-in) -> skip the stamp read, fetch straight away */
+    if(silent&&!force&&localUpdated()&&syncBaseLoad()){ /* background check: download only when the cloud copy changed */
       var head=await cl.from("workspaces").select("updated_at").eq("id",c.ws||"default").maybeSingle();
       if(head.error)throw head.error;
       if(!head.data)return "empty";
@@ -4376,7 +4492,7 @@ async function cloudPull(silent){
       var hN=Date.parse(hTs)||0,lN=Date.parse(lTs)||0;
       /* build 382: the same moment in a different spelling (…19.95+00:00 / …19.950Z) is "nothing changed" — no download, no upload */
       if(lTs&&(hTs===lTs||(hN&&lN&&hN===lN)))return "same";
-      if(lTs&&!(hN&&hN>lN))return "kept-local";
+      /* build 406: any other difference downloads and merges — a device's own clock never wins */
     }
     var _tb=performance.now();
     var res=await cl.from("workspaces").select("data,updated_at").eq("id",c.ws||"default").maybeSingle();
@@ -4387,20 +4503,24 @@ async function cloudPull(silent){
     _lastKnownCloudTotal=countDataset(cd);
     _lastKnownCloudCounts={};GUARDED_KEYS.forEach(function(k){_lastKnownCloudCounts[k]=(cd[k]||[]).length;});
     try{localStorage.setItem("ieo_cloud_counts",JSON.stringify({ws:c.ws||"default",counts:_lastKnownCloudCounts,total:_lastKnownCloudTotal}));}catch(e){}
-    var cloudTs=res.data.updated_at||"",localTs=localUpdated();
-    /* On auto-sync (silent), only overwrite local if the cloud copy is genuinely newer —
-       this stops stale cloud data from wiping out your latest local changes/deletions.
-       A manual "Pull from cloud" always applies. */
-    var shouldApply=!silent||!localTs||(cloudTs&&(Date.parse(cloudTs)||0)>(Date.parse(localTs)||0));
-    if(!shouldApply){if(!silent)sbStatus("Your local copy is newer — kept your changes.","ok");return "kept-local";}
+    var cloudTs=res.data.updated_at||"";
+    /* build 406: three-way merge with the copy this device last saw — never "keep the
+       whole local copy because its clock is newer". A device with no base yet takes
+       the cloud copy whole (its own copy goes to the local backup slot first). */
+    var base=syncBaseLoad(),local=sbCollect(),merged;
+    if(base)merged=syncMerge(local,cd,base);
+    else{try{stashLocalData("sync-v2");}catch(e){}merged=Object.assign({},cd);}
+    var ours=!syncSame(merged,cd);
     _sbApplying=true;
-    sbApply(res.data.data,cloudTs);
+    sbApply(merged,cloudTs,true);
     try{localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));}catch(e){}
+    syncBaseSave(syncBaseOf(cd));
     setLocalUpdated(cloudTs||new Date().toISOString());
     refreshUI();
     _sbApplying=false;
+    if(ours){_localDirty=true;try{localStorage.setItem("ieo_record_pending","1");}catch(e){}}
     if(!silent)sbStatus("Pulled from cloud ✓ "+new Date().toLocaleTimeString(),"ok");
-    return "applied";
+    return ours?"merged":"applied";
   }catch(e){_sbApplying=false;if(!silent)sbStatus("Pull failed: "+(e.message||e),"err");return "failed";}
 }
 /* Called after a sign-in whose workspace has NO cloud data and this device has
@@ -4444,8 +4564,8 @@ async function cloudInit(){
        newer than the cloud copy, so nothing saved before the reload is lost —
        and a device that is genuinely behind never pushes a stale blob over the
        cloud's newer one. The unpushed records are then flushed. */
-    var result=await cloudPull(true);
-    if(result==="applied"||result==="kept-local"){try{if(typeof window._onCloudLoaded==="function")window._onCloudLoaded();}catch(e){}}
+    var result=await cloudPull(true,true); /* build 406: opening the console always downloads the cloud copy first */
+    if(result==="applied"||result==="merged"){try{if(typeof window._onCloudLoaded==="function")window._onCloudLoaded();}catch(e){}}
     try{if(localStorage.getItem("ieo_record_pending")==="1")await pushAllRecords();}catch(e){}
     /* Per-record tables (if the SQL in docs/DATABASE_SCHEMA.md has been run) are the
        more precise source of truth for the list collections — read them after the
@@ -4473,7 +4593,7 @@ async function cloudInit(){
     /* 'applied' means this device now holds exactly the cloud copy — uploading it
        straight back was a full extra round trip on every sign-in for nothing.
        Push only when this device actually has something newer. */
-    if(result==="kept-local"||(result==="applied"&&_localDirty))await cloudPush(true);
+    if(result==="merged"||(result==="applied"&&_localDirty))await cloudPush(true);
     else if(result==="empty"){
       /* Brand-new workspace: a non-IE company must not inherit Island Explorer's
          rate card from the shipped defaults — blank the cost sheet before any
