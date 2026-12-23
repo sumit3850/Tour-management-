@@ -4520,8 +4520,22 @@ async function cloudPull(silent,force){
        whole local copy because its clock is newer". A device with no base yet takes
        the cloud copy whole (its own copy goes to the local backup slot first). */
     var base=syncBaseLoad(),local=sbCollect(),merged;
-    if(base&&syncLocalLooksWiped(local,base)){base=null;try{console.warn("sync: this device's copy looks wiped — taking the cloud copy whole");}catch(e){}}
+    var wipedBase=null;
+    if(base&&syncLocalLooksWiped(local,base)){wipedBase=base;base=null;try{console.warn("sync: this device's copy looks wiped — taking the cloud copy whole");}catch(e){}}
     if(base)merged=syncMerge(local,cd,base);
+    else if(wipedBase){
+      /* the cloud copy whole, plus documents and tours made only on this device since (in neither the cloud nor the base):
+         a proforma saved while this device looked empty is kept, never dropped. Form-built lists (bookings, customers, leads) are not carried. */
+      try{stashLocalData("sync-wiped");}catch(e){}
+      merged=Object.assign({},cd);
+      ["invoiceLog","quotationLog","profitLogs","tours","ops"].forEach(function(k){
+        var L=local[k],C=cd[k];if(!Array.isArray(L)||!L.length)return;
+        var inC={};syncIndex(C||[]).order.forEach(function(x){inC[x]=1;});
+        var B=wipedBase[k]&&wipedBase[k].r||{};
+        var li=syncIndex(L),add=[];li.order.forEach(function(x){if(!inC[x]&&!B[x]&&li.m[x]&&!li.m[x].shadowOf)add.push(li.m[x]);});
+        if(add.length)merged[k]=add.concat(Array.isArray(C)?C:[]);
+      });
+    }
     else{try{stashLocalData("sync-v2");}catch(e){}merged=Object.assign({},cd);}
     var ours=!syncSame(merged,cd);
     _sbApplying=true;
