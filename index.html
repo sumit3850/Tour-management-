@@ -2528,7 +2528,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 406</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 407</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2537,7 +2537,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 406</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 407</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3278,7 +3278,7 @@ function importData(input){
 }
 function resetData(){
   if(!confirm("This will erase every change saved on this device and restore the original sample data. Continue?"))return;
-  try{localStorage.removeItem(DATA_KEY);}catch(e){}
+  try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_sync_base");}catch(e){}
   location.reload();
 }
 /* ===== CSV / spreadsheet export ===== */
@@ -4359,6 +4359,17 @@ function syncBaseOf(d){
   });
   return out;
 }
+/* build 407: a list the base knew with 3+ records that is EMPTY on this device means this
+   device's copy was wiped (sign-out, clean start), not that every record was deleted here:
+   such a copy never merges — the cloud copy is taken whole (this device's copy goes to the
+   local backup slot first). Same threshold as the console's push guard. */
+function syncLocalLooksWiped(local,base){
+  if(!local||!base)return false;
+  return (typeof GUARDED_KEYS!=="undefined"?GUARDED_KEYS:["tours","bookings","customers","ops","quotationLog","invoiceLog"]).some(function(k){
+    var B=base[k];var n=(B&&B.r)?Object.keys(B.r).length:0;var L=local[k];
+    return n>=3&&Array.isArray(L)&&L.length===0;
+  });
+}
 function syncBaseLoad(){try{var o=JSON.parse(localStorage.getItem(SYNC_BASE_KEY)||"null");var ws=(sbConfig()||{}).ws||"default";if(o&&o.ws===ws&&o.v===SYNC_V&&o.base)return o.base;}catch(e){}return null;}
 function syncBaseSave(base){try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify({v:SYNC_V,ws:(sbConfig()||{}).ws||"default",at:new Date().toISOString(),base:base}));}catch(e){try{console.warn("sync base not saved",e);}catch(_){}}}
 function syncUnchanged(r,bf){if(!bf)return false;var f=syncFields(r),ks=Object.keys(f),kb=Object.keys(bf);if(ks.length!==kb.length)return false;return ks.every(function(k){return f[k]===bf[k];});}
@@ -4444,6 +4455,7 @@ async function cloudPush(silent){
         merged=local;done=true;break;
       }
       var base=syncBaseLoad();
+      if(base&&syncLocalLooksWiped(local,base)){try{localStorage.removeItem(SYNC_BASE_KEY);}catch(e){}base=null;} /* build 407 */
       if(!base){ /* this device has never merged with the cloud: download first, never overwrite */
         await cloudPull(true,true);continue;
       }
@@ -4508,7 +4520,22 @@ async function cloudPull(silent,force){
        whole local copy because its clock is newer". A device with no base yet takes
        the cloud copy whole (its own copy goes to the local backup slot first). */
     var base=syncBaseLoad(),local=sbCollect(),merged;
+    var wipedBase=null;
+    if(base&&syncLocalLooksWiped(local,base)){wipedBase=base;base=null;try{console.warn("sync: this device's copy looks wiped — taking the cloud copy whole");}catch(e){}}
     if(base)merged=syncMerge(local,cd,base);
+    else if(wipedBase){
+      /* the cloud copy whole, plus documents and tours made only on this device since (in neither the cloud nor the base):
+         a proforma saved while this device looked empty is kept, never dropped. Form-built lists (bookings, customers, leads) are not carried. */
+      try{stashLocalData("sync-wiped");}catch(e){}
+      merged=Object.assign({},cd);
+      ["invoiceLog","quotationLog","profitLogs","tours","ops"].forEach(function(k){
+        var L=local[k],C=cd[k];if(!Array.isArray(L)||!L.length)return;
+        var inC={};syncIndex(C||[]).order.forEach(function(x){inC[x]=1;});
+        var B=wipedBase[k]&&wipedBase[k].r||{};
+        var li=syncIndex(L),add=[];li.order.forEach(function(x){if(!inC[x]&&!B[x]&&li.m[x]&&!li.m[x].shadowOf)add.push(li.m[x]);});
+        if(add.length)merged[k]=add.concat(Array.isArray(C)?C:[]);
+      });
+    }
     else{try{stashLocalData("sync-v2");}catch(e){}merged=Object.assign({},cd);}
     var ours=!syncSame(merged,cd);
     _sbApplying=true;
@@ -15831,7 +15858,7 @@ function loadOrgContext(){
        blob), so without this a new company would keep pushing its bookings into
        the previous company's Google Sheet. Same company re-login keeps them. */
     if(_prevWs!==org.workspace){try{localStorage.removeItem("ieo_sheethook");localStorage.removeItem("ieo_sheetview");}catch(e){}}
-    try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_per_record");localStorage.removeItem("ieo_sync_trips");localStorage.removeItem("ieo_cloud_counts");}catch(e){}
+    try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_per_record");localStorage.removeItem("ieo_sync_trips");localStorage.removeItem("ieo_cloud_counts");localStorage.removeItem("ieo_sync_base");}catch(e){} /* build 407: a clean start forgets the sync base too */
     try{STORE.forEach(function(s){if(s.arr)s.set([]);});}catch(e){}
     try{tripLogs=[];}catch(e){}
     try{_lastKnownCloudTotal=0;_lastKnownCloudCounts={};_localDirty=false;_perRecordActive=false;}catch(e){}
@@ -16034,7 +16061,7 @@ function logout(){
      start from a clean slate, never from the previous company's cache. Stash a
      backup first so a logout can never destroy the last copy of the data. */
   stashLocalData("logout");
-  try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_sync_trips");localStorage.removeItem("ieo_last_uid");localStorage.removeItem("ieo_cloud_counts");}catch(e){}
+  try{localStorage.removeItem(DATA_KEY);localStorage.removeItem("ieo_updated");localStorage.removeItem("ieo_record_pending");localStorage.removeItem("ieo_sync_trips");localStorage.removeItem("ieo_last_uid");localStorage.removeItem("ieo_cloud_counts");localStorage.removeItem("ieo_sync_base");}catch(e){} /* build 407 */
   var cl=authClient();
   var done=function(){location.reload();};
   if(cl)cl.auth.signOut().then(done).catch(done);
