@@ -447,7 +447,7 @@ function doLogout(){
 
 /* An operation is mine when I'm its guide or one of its additional guides. */
 function isMe(n){return String(n||"").trim().toLowerCase()===String(myGuide&&myGuide.name||"").trim().toLowerCase();}
-function myEntry(o){if(isMe(o.guide))return {name:o.guide,role:o.guideRole||"Lead",fee:o.guideFee,dates:o.guideDates||[],perDay:o.guidePerDay||0,primary:true};return (o.guides||[]).find(function(x){return isMe(x.name);})||null;}
+function myEntry(o){if(isMe(o.guide))return {name:o.guide,role:o.guideRole||"Lead",fee:o.guideFee,dates:o.guideDates||[],perDay:o.guidePerDay||0,ranges:o.guideRanges||null,primary:true};return (o.guides||[]).find(function(x){return isMe(x.name);})||null;}
 function myOps(){return allOps.filter(function(o){if(!myEntry(o))return false;if(!o.shadowOf&&allOps.some(function(x){return x.shadowOf===o.id&&isMe(x.guide);}))return false;return true;}).sort(function(a,b){return (a.startISO||"").localeCompare(b.startISO||"");});}
 /* Session tours list every working date with the work and the amount allotted. */
 /* My dated plan: the session dates I'm allotted (all of them when none were
@@ -467,6 +467,16 @@ function sessionsHtml(o){
   return "<div class='sess'><div class='sess-h'><span>My dates · "+mine.length+(mine.length<all.length?" of "+all.length:"")+"</span>"+(tot>0?"<span>Total "+money(tot)+"</span>":"")+"</div>"+
     mine.map(function(x){var a=amt(x);var e=mineOf(x);var others=(x.guides||[]).filter(function(y){return !isMe(y.name);});
       return "<div class='sess-r'><span class='d'>"+dmy(x.date)+(e&&e.role?"<small>"+esc(e.role)+"</small>":"")+"</span><span class='w'>"+(x.work?esc(x.work):"—")+(others.length?"<small>with "+others.map(function(y){return esc(y.name)+" ("+esc(y.role||"Lead")+")";}).join(", ")+"</small>":"")+"</span><span class='a'>"+(a>0?money(a):"—")+"</span></div>";}).join("")+
+  "</div>";
+}
+/* Group tours: the date ranges I work, each with my role, session type and amount
+   (set on the console's Edit tour, under Guides). */
+function rangesHtml(o){
+  var me=myEntry(o)||{};var rs=(me.ranges||[]).filter(function(r){return r&&r.from;});if(!rs.length)return "";
+  var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  return "<div class='sess'><div class='sess-h'><span>My dates</span>"+(parseFloat(me.fee)>0?"<span>Total "+money(me.fee)+"</span>":"")+"</div>"+
+    rs.map(function(r){var a=parseFloat(r.fee)||0;
+      return "<div class='sess-r'><span class='d'>"+dmy(r.from)+(r.to&&r.to!==r.from?"<small>to "+dmy(r.to)+"</small>":"")+"</span><span class='w'>"+esc(r.role||"Lead")+" \u00b7 "+esc(r.sessionType||"")+"<small>"+(r.perDay?money(r.perDay)+"/day \u00d7 "+(parseInt(r.days)||0):"")+"</small></span><span class='a'>"+(a>0?money(a):"\u2014")+"</span></div>";}).join("")+
   "</div>";
 }
 var OP_FILTERS=["Scheduled","In progress","Completed","Transferred","Declined","Payments"];
@@ -583,7 +593,8 @@ function renderList(){
     var notes=(o.remarks?"<div class='remarks'><b>Remarks:</b> "+_esc(o.remarks)+"</div>":"")+
       ((o.itinerary&&o.itinerary.length)?"<div class='remarks'><b>Itinerary</b>"+o.itinerary.map(function(dd){return "<div style='margin-top:6px'><b>Day "+dd.day+(dd.date?" \u00b7 "+dmy(dd.date):"")+"</b>"+(dd.title?" \u2014 "+_esc(dd.title):"")+(dd.plan?"<div style='opacity:.85;margin-top:2px;line-height:1.45'>"+_esc(dd.plan).replace(/\n/g,'<br>')+"</div>":"")+"</div>";}).join("")+"</div>":"")+
       (o.guideFeedback?"<div class='fb'><b>Your note ("+dmy(o.guideFeedbackAt)+"):</b> "+_esc(o.guideFeedback)+"</div>":"");
-    var sessHtml=sessionsHtml(o);
+    var sessHtml=sessionsHtml(o)||rangesHtml(o);
+    var myRangeDays=(!(o.sessions||[]).length&&me.ranges&&me.ranges.length)?me.ranges.reduce(function(t,r){return t+(parseInt(r.days)||0);},0):null;
     var panes=[["team","Team",ocPeople(o,me)],["transport","Transport",trans]];
     if(stays)panes.push(["stays","Stays",stays]);
     if(sessHtml)panes.push(["dates","My dates",sessHtml]);
@@ -592,7 +603,7 @@ function renderList(){
     var st=o.status||"Scheduled";
     return "<div class='card oc' id='card_"+o.id+"'><div class='oc-head'><div class='head-l'><div class='code-row'>"+(o.tourId?"<span class='code'>"+_esc(o.tourId)+"</span>":"")+"<span class='pill "+pillClass(o.status)+"' id='statuspill_"+o.id+"'>"+_esc(st)+"</span></div>"+
       "<div class='name'>"+_esc(o.tour||"Tour")+"</div><div class='dates'>"+dateLine+" \u00b7 "+typeTxt+"</div></div>"+ocRingHtml(o)+"</div>"+
-      "<div class='oc-strip'><div><small>Your fee</small><b class='ok'>"+(fee||"\u2014")+"</b></div><div><small>"+(o.opType==="session"?"My dates":"Nights")+"</small><b>"+(o.opType==="session"?myDates.length:(nights!=null?nights:"\u2014"))+"</b></div><div><small>Pax</small><b>"+_esc(o.pax||"\u2014")+"</b></div></div>"+
+      "<div class='oc-strip'><div><small>Your fee</small><b class='ok'>"+(fee||"\u2014")+"</b></div><div><small>"+(o.opType==="session"?"My dates":(myRangeDays!=null?"My nights":"Nights"))+"</small><b>"+(o.opType==="session"?myDates.length:(myRangeDays!=null?myRangeDays:(nights!=null?nights:"\u2014")))+"</b></div><div><small>Pax</small><b>"+_esc(o.pax||"\u2014")+"</b></div></div>"+
       "<div class='oc-tabs'>"+panes.map(function(p){return "<button class='oc-tab "+(p[0]===tab?"on":"")+"' data-t='"+p[0]+"' onclick=\"ocTab('"+o.id+"','"+p[0]+"')\">"+p[1]+"</button>";}).join("")+"</div>"+
       panes.map(function(p){return "<div class='oc-pane "+(p[0]===tab?"on":"")+"' data-t='"+p[0]+"'>"+p[2]+"</div>";}).join("")+
       "<div class='oc-foot' id='acts_"+o.id+"'>"+

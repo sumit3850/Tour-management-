@@ -478,6 +478,25 @@ html.dark .op-date{color:#f0a3ad}
 .tg-chip:has(input:checked){border-color:var(--sea);background:var(--sea-soft);color:#0c5760}
 .tg-del{margin:0 0 10px;padding:6px 10px;border:1px solid #e6b5a8;border-radius:8px;background:var(--coral-soft);color:var(--coral);font-weight:700;font-size:12px;cursor:pointer}
 @media(max-width:600px){.tg-grid{grid-template-columns:1fr}}
+/* build 422: date ranges inside a guide box (group tours) and the "Who does what" list */
+.tg-ranges{display:flex;flex-direction:column;gap:8px}
+.tg-ranges:not(:empty){margin-bottom:8px}
+.tg-range{border:1px dashed var(--line);border-radius:10px;padding:8px 10px 6px;background:var(--surface-2)}
+.tg-rgrid{display:flex;flex-wrap:wrap;gap:6px 12px}
+.tg-rgrid>div{min-width:0;flex:1 1 calc(50% - 6px)}
+.tg-rgrid label{display:block;margin-bottom:3px}
+.tg-range .tg-rgrid select.input{padding-right:30px;background-position:right 10px center}
+@media(max-width:600px){.tg-rgrid>.tg-rc-r{flex-basis:calc(42% - 6px)}.tg-rgrid>.tg-rc-s{flex-basis:calc(58% - 6px)}.tg-range .tg-rgrid input[type=date].input{padding-left:9px;padding-right:6px}.tg-range .tg-rgrid select.input{padding-left:10px;padding-right:26px;background-position:right 8px center}}
+@media(max-width:345px){.tg-rgrid>div,.tg-rgrid>.tg-rc-r,.tg-rgrid>.tg-rc-s{flex-basis:100%}}
+.tg-rfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px}
+.tg-rcalc{color:var(--ink-soft);font-weight:600}
+.tg-rcalc .bad,.tg-plan .bad{color:var(--coral)}.tg-rcalc .warn{color:#9a6700}
+.tg-rdel{padding:3px 8px;border:1px solid #e6b5a8;border-radius:7px;background:var(--coral-soft);color:var(--coral);font-weight:700;font-size:11.5px;cursor:pointer;flex:none}
+.tg-radd{padding:6px 11px;border:1px dashed var(--sea);border-radius:9px;background:var(--sea-soft);color:var(--sea);font-weight:700;font-size:12px;cursor:pointer;margin-bottom:10px}
+.tg-plan{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12.5px}
+.tg-plan-h{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--surface-2);font-weight:700}
+.tg-pl{padding:7px 12px;border-top:1px solid var(--line);line-height:1.5}
+.tg-pl .m{color:var(--ink-soft)}
 /* Repeatable sub-rows (vehicle/driver legs, additional stays) — flex-wrap so
    each field keeps a sane min width and the row reflows to 2/1 columns on
    narrow phones instead of overflowing off-screen. */
@@ -2548,7 +2567,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 421</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 422</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2557,7 +2576,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 421</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 422</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3628,9 +3647,11 @@ function applyOpForm(o,prefix){
   o.opType=(document.getElementById(prefix+"_optype")||{}).value||"group";
   var gs=collectOpGuides(prefix);var g0=gs[0]||{};
   var prevG=[{name:o.guide,dates:o.guideDates,perDay:o.guidePerDay,sessionType:o.guideSessionType,phone:o.guidePhone}].concat(o.guides||[]);
-  var carry=function(row){var p=prevG.find(function(x){return x&&x.name===row.name;})||{};row.dates=p.dates||[];row.perDay=row.perDay||p.perDay||0;row.sessionType=p.sessionType||"";row.phone=p.phone||"";return row;};
+  var prevG0=prevG[0];if(o.guideRanges&&o.guideRanges.length)prevG0.ranges=o.guideRanges;
+  var carry=function(row){var p=prevG.find(function(x){return x&&x.name===row.name;})||{};row.dates=p.dates||[];row.perDay=row.perDay||p.perDay||0;row.sessionType=p.sessionType||"";row.phone=p.phone||"";if(p.ranges&&p.ranges.length)row.ranges=p.ranges;return row;};
   gs.forEach(carry);
   o.guide=g0.name||"—";o.guideRole=g0.role||"Lead";o.guideDates=g0.dates||[];o.guidePerDay=g0.perDay||0;
+  if(g0.ranges)o.guideRanges=g0.ranges;else delete o.guideRanges;delete g0.ranges;
   o.guides=gs.slice(1);
   o.sessions=(o.opType==="group")?[]:collectOpSessions(prefix,o.guide);
   var sum=opSessionsTotal(o);
@@ -3668,9 +3689,13 @@ function opSyncSessions(o,t,prune){
    dates, per-day amount and total, so the guide app can show a dated plan. */
 function opApplyTourGuides(o,t){
   var gs=tourGuides(t);var g0=gs[0]||{};
-  var pack=function(g){var c=guideContact(g.name,g);return {name:g.name||"",role:g.role||"Lead",sessionType:g.sessionType||"",dates:guideEntryDates(t,g),perDay:guideEntryRate(t,g),fee:guideEntryFee(t,g),phone:c.phone,email:c.email};};
+  var pack=function(g){var c=guideContact(g.name,g);var p={name:g.name||"",role:g.role||"Lead",sessionType:g.sessionType||"",dates:guideEntryDates(t,g),perDay:guideEntryRate(t,g),fee:guideEntryFee(t,g),phone:c.phone,email:c.email};
+    /* build 422: a group-tour guide's date ranges travel with the operation (and the guide app) */
+    var rs=guideRanges(t,g);if(rs.length){var man=!!(g.feeManual&&parseFloat(g.fee)>0);p.ranges=rs.map(function(r){var d=gRangeDays(r),rt=guideRangeRate(t,r);var x={from:r.from,to:r.to||r.from,role:r.role==="Assistant"?"Assistant":"Lead",sessionType:r.sessionType||"Full day",days:d};if(!man){x.perDay=rt;x.fee=rt*d;}return x;});}
+    return p;};
   var p0=pack(g0);
   o.guide=p0.name||"—";o.guideRole=p0.role;o.guideFee=p0.fee;o.guideDates=p0.dates;o.guidePerDay=p0.perDay;o.guideSessionType=p0.sessionType;o.guidePhone=p0.phone||o.guidePhone||"";
+  if(p0.ranges)o.guideRanges=p0.ranges;else delete o.guideRanges;
   o.guides=gs.slice(1).map(pack);
 }
 function opLegRowHtml(l){
@@ -3855,12 +3880,26 @@ function tourGuides(t){
 /* Working dates of a guide entry: the dates ticked for them, else every tour date. */
 function tourAllDates(t){if(!t)return [];if(t.tourType==="session")return (t.sessionDates&&t.sessionDates.length)?t.sessionDates.slice():(t.start?[t.start]:[]);return t.start?[t.start]:[];}
 function guideEntryDates(t,g){var all=tourAllDates(t);if(!g||!g.dates||!g.dates.length)return all;var d=g.dates.filter(function(x){return all.indexOf(x)>=0;});return d.length?d:all;}
-function guideEntryDays(t,g){if(!t)return 1;if(t.tourType==="session")return Math.max(guideEntryDates(t,g).length,1);return Math.max(durNights(t)||1,1);}
-function guideEntryRate(t,g){return guideDayRate(t&&t.cat,(g&&g.sessionType)||(t&&t.sessionType)||"Full day",(g&&g.role)||"Lead");}
+/* build 422: on a group tour a guide can work one or more date ranges, each with
+   its own role and session type: g.ranges=[{from,to,role,sessionType}] (ISO dates).
+   A range counts like the tour itself today: the nights from From to To (23 to 26
+   Jan = 3), and a one-date range counts 1; at the rate-sheet day rate for its role
+   and session type. Ranges that hand over on the same date (Lead 23-25, Assistant
+   25-26) add up to the tour's count. A guide without ranges works the whole tour
+   exactly as before, and a fee typed on the tour still wins. Session tours keep
+   their ticked dates. */
+function gRangeDays(r){if(!r||!r.from)return 0;var a=new Date(r.from+"T00:00:00"),b=new Date((r.to||r.from)+"T00:00:00");if(isNaN(a)||isNaN(b))return 0;var n=Math.round((b-a)/864e5);return n<0?0:Math.max(n,1);}
+function guideRanges(t,g){if(!t||t.tourType==="session"||!g||!Array.isArray(g.ranges))return [];return g.ranges.filter(function(r){return r&&gRangeDays(r)>0;});}
+function guideRangeRate(t,r){return guideDayRate(t&&t.cat,(r&&r.sessionType)||"Full day",(r&&r.role)==="Assistant"?"Assistant":"Lead");}
+function guideRangesDays(t,g){return guideRanges(t,g).reduce(function(s,r){return s+gRangeDays(r);},0);}
+function guideRangesFee(t,g){return guideRanges(t,g).reduce(function(s,r){return s+guideRangeRate(t,r)*gRangeDays(r);},0);}
+function guideEntryDays(t,g){if(!t)return 1;if(t.tourType==="session")return Math.max(guideEntryDates(t,g).length,1);var rd=guideRangesDays(t,g);if(rd)return rd;return Math.max(durNights(t)||1,1);}
+function guideEntryRate(t,g){var rd=guideRangesDays(t,g);if(rd)return Math.round(guideRangesFee(t,g)/rd);return guideDayRate(t&&t.cat,(g&&g.sessionType)||(t&&t.sessionType)||"Full day",(g&&g.role)||"Lead");}
 function guideEntryFee(t,g){
   if(!g)return 0;
   var m=parseFloat(g.fee);
   if(g.feeManual&&isFinite(m)&&m>0)return m;
+  if(guideRangesDays(t,g))return guideRangesFee(t,g);
   return guideEntryRate(t,g)*guideEntryDays(t,g);
 }
 /* Write the guide entries onto the tour (+ the legacy fields older code reads). */
@@ -5707,8 +5746,9 @@ function syncOpShadows(){
       var sh=JSON.parse(JSON.stringify(o));
       sh.id=id;sh.shadowOf=o.id;sh.fromTour="";sh.fromRes="";
       sh.guide=g.name;sh.guideRole=g.role||"Lead";sh.guideFee=parseFloat(g.fee)||0;sh.guideDates=g.dates||[];sh.guidePerDay=g.perDay||0;sh.guideSessionType=g.sessionType||"";
+      if(g.ranges&&g.ranges.length)sh.guideRanges=g.ranges;else delete sh.guideRanges; /* build 422 */
       var gd=(externalGuides||[]).find(function(x){return x.name===g.name;})||{};sh.guidePhone=g.phone||gd.phone||"";sh.gid=gd.gid||"";
-      sh.guides=[{name:o.guide,role:o.guideRole||"Lead",fee:o.guideFee,dates:o.guideDates||[],perDay:o.guidePerDay||0}].concat((o.guides||[]).filter(function(x){return x.name!==g.name;}));
+      sh.guides=[Object.assign({name:o.guide,role:o.guideRole||"Lead",fee:o.guideFee,dates:o.guideDates||[],perDay:o.guidePerDay||0},(o.guideRanges&&o.guideRanges.length)?{ranges:o.guideRanges}:{})].concat((o.guides||[]).filter(function(x){return x.name!==g.name;}));
       var prev=old[id];
       sh.guideFeedback=prev?(prev.guideFeedback||""):"";sh.guideFeedbackAt=prev?(prev.guideFeedbackAt||""):"";
       /* an assistant's own status stands until the real operation's status changes */
@@ -12465,6 +12505,9 @@ function markGuidePaid(opId,name,paid){
   audit("guide payment",paid?"paid":"unpaid",name+" · "+(o.tourId||"")+" "+(o.tour||"")+" · "+fmt(fee));
   persistData();renderLog("Guide payments");
 }
+/* build 422: a group-tour guide's date ranges on the operation card, e.g. " · 18-01–20-01 Lead, 21-01 Assistant" */
+function opRangesText(rs){if(!Array.isArray(rs)||!rs.length)return "";var dm=function(v){var p=String(v||"").split("-");return p.length===3?p[2]+"-"+p[1]:"";};
+  return " · "+rs.map(function(r){var f=dm(r.from),t=dm(r.to||r.from);return f+(t&&t!==f?"–"+t:"")+" "+(r.role==="Assistant"?"Assistant":"Lead");}).join(", ");}
 function opCard(o){
   var v=(vehicles||[]).find(function(x){return x.name===o.veh;})||{};
   var d=(drivers||[]).find(function(x){return x.name===o.driver;})||{};
@@ -12478,7 +12521,7 @@ function opCard(o){
       "<div class='op-side'><select class='op-status-sel' style='border-color:"+_stc+";color:"+_stc+"' onclick='event.stopPropagation()' onchange=\"setOpStatusQuick('"+o.id+"',this.value)\">"+["Scheduled","In progress","Completed","Withdrawn","Declined","Transferred","Cancelled"].map(function(st){return "<option "+(st===(o.status||"Scheduled")?"selected":"")+">"+st+"</option>";}).join("")+"</select>"+
       "</div></div>"+
     "<div class='op-name' title='"+_tn+"' onclick=\"this.classList.toggle('full')\">"+o.tour+"</div><div class='op-date'>"+o.start+" – "+o.end+"</div>"+
-    "<div class='op-rows'>"+(poc?row("POC",poc):"")+row("Pax",o.pax)+row("Vehicle",o.veh)+row("Reg. No.",v.reg)+row("Driver",o.driver)+row("Driver No.",d.phone)+row("Tour type",opTypeLabel(o.opType))+row("Guide",o.guide+(o.guideRole?" ("+o.guideRole+")":"")+((o.guideDates&&o.guideDates.length&&o.opType!=="group")?" · "+o.guideDates.length+" date"+(o.guideDates.length===1?"":"s"):""))+row("Guide ID",g.gid)+row("Guide phone",g.phone||o.guidePhone)+((o.guides&&o.guides.length)?row("Other guides",o.guides.map(function(x){var xg=(externalGuides||[]).find(function(y){return y.name===x.name;})||{};var st=(o.guideStatuses||{})[x.name];var own=(st&&st.status&&st.base===(o.status||""))?st.status:"";return x.name+" ("+x.role+(xg.gid?" · "+xg.gid:"")+((x.dates&&x.dates.length&&o.opType!=="group")?" · "+x.dates.length+" date"+(x.dates.length===1?"":"s"):"")+")"+(own?" <span style='color:#7a5a00;font-weight:600'>· "+own+"</span>":"");}).join("<br>")):"")+((o.sessions&&o.sessions.length)?row("Sessions",o.sessions.map(function(x){var names=(x.guides||[]).map(function(g){return g.name+" ("+(g.role||"Lead")[0]+")";}).join(", ");return dShort(x.date)+(names?" — "+names:"");}).join("<br>")):"")+row("Pickup Date",dShort(o.pickupDate))+row("Pickup Location",o.pickupLoc||o.pickup)+row("Drop Date",dShort(o.dropDate))+row("Drop Location",o.dropLoc)+((o.stays&&o.stays.length)?"":row("Stay",o.stay))+"</div>"+
+    "<div class='op-rows'>"+(poc?row("POC",poc):"")+row("Pax",o.pax)+row("Vehicle",o.veh)+row("Reg. No.",v.reg)+row("Driver",o.driver)+row("Driver No.",d.phone)+row("Tour type",opTypeLabel(o.opType))+row("Guide",o.guide+(o.guideRole?" ("+o.guideRole+")":"")+((o.guideDates&&o.guideDates.length&&o.opType!=="group")?" · "+o.guideDates.length+" date"+(o.guideDates.length===1?"":"s"):"")+opRangesText(o.guideRanges))+row("Guide ID",g.gid)+row("Guide phone",g.phone||o.guidePhone)+((o.guides&&o.guides.length)?row("Other guides",o.guides.map(function(x){var xg=(externalGuides||[]).find(function(y){return y.name===x.name;})||{};var st=(o.guideStatuses||{})[x.name];var own=(st&&st.status&&st.base===(o.status||""))?st.status:"";return x.name+" ("+x.role+(xg.gid?" · "+xg.gid:"")+((x.dates&&x.dates.length&&o.opType!=="group")?" · "+x.dates.length+" date"+(x.dates.length===1?"":"s"):"")+")"+opRangesText(x.ranges)+(own?" <span style='color:#7a5a00;font-weight:600'>· "+own+"</span>":"");}).join("<br>")):"")+((o.sessions&&o.sessions.length)?row("Sessions",o.sessions.map(function(x){var names=(x.guides||[]).map(function(g){return g.name+" ("+(g.role||"Lead")[0]+")";}).join(", ");return dShort(x.date)+(names?" — "+names:"");}).join("<br>")):"")+row("Pickup Date",dShort(o.pickupDate))+row("Pickup Location",o.pickupLoc||o.pickup)+row("Drop Date",dShort(o.dropDate))+row("Drop Location",o.dropLoc)+((o.stays&&o.stays.length)?"":row("Stay",o.stay))+"</div>"+
     opLegsSummaryHtml(o)+
     opStaysSummaryHtml(o)+
     (o.remarks?"<div style='margin-top:8px;padding:8px 10px;background:var(--surface-2);border-radius:8px;font-size:12px'><b>Remarks:</b> "+o.remarks+"</div>":"")+
@@ -15476,15 +15519,16 @@ function tgRowHtml(pre,g,i){
   return "<div class='tg-row' data-pre='"+pre+"'>"+
     "<div class='tg-grid'>"+
       "<div class='field'><label>"+(i?"Additional guide":"Guide")+"</label><select class='input tg-name' onchange='tgPick(this)'>"+opGuideOptions(name)+"</select></div>"+
-      "<div class='field'><label>Role</label><select class='input tg-role' onchange='tgRecalc(this)'>"+GUIDE_ROLES.map(function(r){return "<option "+(r===(g.role==="Assistant"?"Assistant":"Lead")?"selected":"")+">"+r+"</option>";}).join("")+"</select></div>"+
-      "<div class='field full tg-customwrap' style='display:"+(custom?"block":"none")+"'><label>Custom guide name</label><input class='input tg-custom' value='"+(custom?esc(name):"")+"' placeholder='Guide name'></div>"+
+      "<div class='field tg-rolewrap'><label>Role</label><select class='input tg-role' onchange='tgRecalc(this)'>"+GUIDE_ROLES.map(function(r){return "<option "+(r===(g.role==="Assistant"?"Assistant":"Lead")?"selected":"")+">"+r+"</option>";}).join("")+"</select></div>"+
+      "<div class='field full tg-customwrap' style='display:"+(custom?"block":"none")+"'><label>Custom guide name</label><input class='input tg-custom' value='"+(custom?esc(name):"")+"' placeholder='Guide name' oninput='tgRecalc(this)'></div>"+
+      "<div class='field full tg-rangeswrap' style='display:none'><label>Dates and roles <span style='color:var(--ink-soft);font-weight:400'>(leave empty when this guide works the whole tour in one role)</span></label><div class='tg-ranges'>"+(Array.isArray(g.ranges)?g.ranges:[]).map(tgRangeRowHtml).join("")+"</div><button type='button' class='tg-radd' onclick='tgRangeAdd(this)'>+ Add dates</button></div>"+
       "<div class='field full tg-dateswrap'><label>Working dates <span style='color:var(--ink-soft);font-weight:400'>(tick the session dates this guide works)</span></label><div class='tg-dates'></div></div>"+
-      "<div class='field'><label>Session type</label><select class='input tg-stype' onchange='tgRecalc(this)'>"+SESSION_TYPES.map(function(st){return "<option "+(st===(g.sessionType||"Full day")?"selected":"")+">"+st+"</option>";}).join("")+"</select></div>"+
+      "<div class='field tg-stypewrap'><label>Session type</label><select class='input tg-stype' onchange='tgRecalc(this)'>"+SESSION_TYPES.map(function(st){return "<option "+(st===(g.sessionType||"Full day")?"selected":"")+">"+st+"</option>";}).join("")+"</select></div>"+
       "<div class='field'><label>Guide fee (₹) <span class='tg-hint' style='color:var(--ink-soft);font-weight:400'></span></label><input class='input mono tg-fee' type='number' min='0' value='"+((g.feeManual&&parseFloat(g.fee)>0)?g.fee:"")+"' "+(g.feeManual&&parseFloat(g.fee)>0?"data-manual='1'":"")+" oninput='this.dataset.manual=1;tgHint(this)' placeholder='auto from rate sheet'></div>"+
       "<div class='field'><label>Guide phone</label><input class='input tg-phone' value='"+esc(g.phone)+"' placeholder='+91 …'></div>"+
       "<div class='field'><label>Guide email</label><input class='input tg-email' value='"+esc(g.email)+"' placeholder='guide@example.com'></div>"+
     "</div>"+
-    (i?"<button type='button' class='tg-del' onclick='this.closest(\".tg-row\").remove()'>✕ Remove this guide</button>":"")+
+    (i?"<button type='button' class='tg-del' onclick='tgDelGuide(this)'>✕ Remove this guide</button>":"")+
   "</div>";
 }
 function tourGuidesFieldHtml(pre,t){
@@ -15493,7 +15537,48 @@ function tourGuidesFieldHtml(pre,t){
     "<label>Guides</label>"+
     "<div id='"+pre+"_guides'>"+list.map(function(g,i){return tgRowHtml(pre,g,i);}).join("")+"</div>"+
     "<button type='button' onclick=\"tgAdd('"+pre+"')\" style='padding:8px 13px;border:1px dashed var(--sea);border-radius:10px;background:#eef5fd;color:var(--sea);font-weight:700;font-size:12.5px;cursor:pointer'>+ Add guide</button>"+
+    "<div class='tg-plan' id='"+pre+"_guideplan' style='display:none'></div>"+
   "</div>";
+}
+/* build 422: one date range inside a guide box — from, to, role, session type and its rate-sheet amount */
+function tgRangeRowHtml(r){
+  r=r||{};var dv=function(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||"")?v:"";};var role=r.role==="Assistant"?"Assistant":"Lead",st=SESSION_TYPES.indexOf(r.sessionType)>=0?r.sessionType:"Full day";
+  return "<div class='tg-range'><div class='tg-rgrid'>"+
+    "<div><label>From</label><input type='date' class='input tg-rfrom' value='"+dv(r.from)+"' onchange='tgRecalc(this)'></div>"+
+    "<div><label>To</label><input type='date' class='input tg-rto' value='"+dv(r.to)+"' onchange='tgRecalc(this)'></div>"+
+    "<div class='tg-rc-r'><label>Role</label><select class='input tg-rrole' onchange='tgRecalc(this)'>"+GUIDE_ROLES.map(function(x){return "<option "+(x===role?"selected":"")+">"+x+"</option>";}).join("")+"</select></div>"+
+    "<div class='tg-rc-s'><label>Session type</label><select class='input tg-rstype' onchange='tgRecalc(this)'>"+SESSION_TYPES.map(function(x){return "<option "+(x===st?"selected":"")+">"+x+"</option>";}).join("")+"</select></div>"+
+  "</div><div class='tg-rfoot'><span class='tg-rcalc'></span><button type='button' class='tg-rdel' onclick='tgRangeDel(this)'>✕ Remove dates</button></div></div>";
+}
+/* First range: the whole tour in the guide's role and session type; a further range starts on the date the last one ends. */
+function tgRangeAdd(btn){
+  var row=btn.closest(".tg-row");if(!row)return;var pre=row.getAttribute("data-pre");var box=row.querySelector(".tg-ranges");
+  var st=(document.getElementById(pre+"_start")||{}).value||"",en=(document.getElementById(pre+"_end")||{}).value||st;
+  var all=box.querySelectorAll(".tg-range");var last=all.length?all[all.length-1]:null;var r;
+  if(last){var lt=(last.querySelector(".tg-rto")||{}).value||(last.querySelector(".tg-rfrom")||{}).value||"";var nx=lt||st;if(en&&nx>en)nx=en;
+    r={from:nx,to:(en&&en>=nx)?en:nx,role:(last.querySelector(".tg-rrole")||{}).value,sessionType:(last.querySelector(".tg-rstype")||{}).value};}
+  else r={from:st,to:en,role:(row.querySelector(".tg-role")||{}).value,sessionType:(row.querySelector(".tg-stype")||{}).value};
+  box.insertAdjacentHTML("beforeend",tgRangeRowHtml(r));tgRecalc(row);
+}
+function tgRangeDel(btn){var row=btn.closest(".tg-row");var r=btn.closest(".tg-range");if(r)r.remove();if(row)tgRecalc(row);}
+function tgDelGuide(btn){var row=btn.closest(".tg-row");if(!row)return;var pre=row.getAttribute("data-pre");row.remove();tgPlan(pre);}
+function tgRowName(row){var sel=row.querySelector(".tg-name");var n=sel?sel.value:"";if(n==="custom")n=((row.querySelector(".tg-custom")||{}).value||"").trim();return (n&&n!=="—")?n:"";}
+/* The ranges typed in a guide box, each with its days, rate and any problem to point out. */
+function tgRowRanges(pre,row){
+  if(((document.getElementById(pre+"_ttype")||{}).value==="session"))return [];
+  var cat=(document.getElementById(pre+"_cat")||{}).value;
+  var st=(document.getElementById(pre+"_start")||{}).value||"",en=(document.getElementById(pre+"_end")||{}).value||"";
+  var out=[];
+  row.querySelectorAll(".tg-range").forEach(function(el){
+    var f=(el.querySelector(".tg-rfrom")||{}).value||"",t=(el.querySelector(".tg-rto")||{}).value||f;
+    var role=((el.querySelector(".tg-rrole")||{}).value==="Assistant")?"Assistant":"Lead",stp=(el.querySelector(".tg-rstype")||{}).value||"Full day";
+    var d=gRangeDays({from:f,to:t});var rate=guideDayRate(cat,stp,role);var err="",warn="";
+    if(!f)err="pick the From date";else if(t<f)err="To is before From";
+    else{if((st&&f<st)||(en&&t>en))warn="outside the tour dates";
+      out.forEach(function(p){if(!warn&&p.from&&!p.err&&((f<p.to&&t>p.from)||(f===p.from&&t===p.to)))warn="overlaps the dates above";});}
+    out.push({el:el,from:f,to:t,role:role,sessionType:stp,days:err?0:d,rate:rate,err:err,warn:warn});
+  });
+  return out;
 }
 function tgAdd(pre){var box=document.getElementById(pre+"_guides");if(!box)return;box.insertAdjacentHTML("beforeend",tgRowHtml(pre,{},box.children.length));tgRefreshDates(pre);}
 function tgPick(sel){
@@ -15509,6 +15594,7 @@ function tgRefreshDates(pre){
   document.querySelectorAll("#"+pre+"_guides .tg-row").forEach(function(row){
     var wrap=row.querySelector(".tg-dateswrap");var box=row.querySelector(".tg-dates");if(!wrap||!box)return;
     wrap.style.display=(sess&&dates.length)?"block":"none";
+    var rw=row.querySelector(".tg-rangeswrap");if(rw)rw.style.display=sess?"none":"block";
     var was={};box.querySelectorAll("input").forEach(function(i){was[i.value]=i.checked;});
     var init=box.getAttribute("data-init");var pre_=row.getAttribute("data-pre");
     box.innerHTML=dates.map(function(d){var on=(d in was)?was[d]:(init?true:(row._initDates?row._initDates.indexOf(d)>=0:true));return "<label class='tg-chip'><input type='checkbox' value='"+d+"' "+(on?"checked":"")+" onchange='tgRecalc(this)'> "+dShort(d)+"</label>";}).join("");
@@ -15526,14 +15612,58 @@ function tgRecalc(el){
   var row=el.classList&&el.classList.contains("tg-row")?el:el.closest(".tg-row");if(!row)return;
   var pre=row.getAttribute("data-pre");
   var cat=(document.getElementById(pre+"_cat")||{}).value;
-  var rate=guideDayRate(cat,(row.querySelector(".tg-stype")||{}).value,(row.querySelector(".tg-role")||{}).value);
-  var days=tgDays(pre,row);
-  var fee=row.querySelector(".tg-fee");if(!fee)return;
-  row._rate=rate;row._days=days;
-  if(fee.dataset.manual!=="1")fee.value=rate*days?rate*days:"";
+  var rs=tgRowRanges(pre,row);
+  /* build 422: with date ranges, each range has its own role and session type, so the guide-wide ones step aside */
+  ["tg-rolewrap","tg-stypewrap"].forEach(function(c){var w=row.querySelector("."+c);if(w)w.style.display=rs.length?"none":"";});
+  var fee=row.querySelector(".tg-fee");
+  if(rs.length){
+    var tot=0,days=0;
+    rs.forEach(function(r){tot+=r.rate*r.days;days+=r.days;var c=r.el.querySelector(".tg-rcalc");if(!c)return;
+      c.innerHTML=(r.days?fmt(r.rate)+"/day × "+r.days+" = "+fmt(r.rate*r.days):"—")+(r.err?" <b class='bad'>· "+r.err+"</b>":(r.warn?" <b class='warn'>· "+r.warn+"</b>":""));});
+    if(!fee){tgPlan(pre);return;}
+    row._rate=days?Math.round(tot/days):0;row._days=days;row._ranges=rs.length;row._auto=tot;
+    if(fee.dataset.manual!=="1")fee.value=tot?tot:"";
+  }else{
+    var rate=guideDayRate(cat,(row.querySelector(".tg-stype")||{}).value,(row.querySelector(".tg-role")||{}).value);
+    var days1=tgDays(pre,row);
+    if(!fee){tgPlan(pre);return;}
+    row._rate=rate;row._days=days1;row._ranges=0;row._auto=null;
+    if(fee.dataset.manual!=="1")fee.value=rate*days1?rate*days1:"";
+  }
   tgHint(fee);
 }
-function tgHint(fee){var row=fee.closest(".tg-row");var h=row.querySelector(".tg-hint");if(!h)return;h.textContent=(fee.dataset.manual==="1")?"(typed — rate sheet "+fmt((row._rate||0)*(row._days||1))+")":"(rate sheet "+fmt(row._rate||0)+"/day × "+(row._days||1)+")";}
+function tgHint(fee){var row=fee.closest(".tg-row");var h=row.querySelector(".tg-hint");if(!h)return;
+  if(row._ranges){var auto=row._auto||0;h.textContent=(fee.dataset.manual==="1")?"(typed — rate sheet "+fmt(auto)+")":"(rate sheet "+(row._ranges>1?row._ranges+" date ranges":fmt(row._rate||0)+"/day × "+(row._days||0))+")";}
+  else h.textContent=(fee.dataset.manual==="1")?"(typed — rate sheet "+fmt((row._rate||0)*(row._days||1))+")":"(rate sheet "+fmt(row._rate||0)+"/day × "+(row._days||1)+")";
+  tgPlan(row.getAttribute("data-pre"));}
+/* build 422: "Who does what" under the guide boxes of a group tour — one line per
+   guide and date range: dates · role · session type · fee (rate/day × days). */
+function tgPlan(pre){
+  var box=document.getElementById(pre+"_guideplan");if(!box)return;
+  if(((document.getElementById(pre+"_ttype")||{}).value==="session")){box.style.display="none";box.innerHTML="";return;}
+  var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var st=(document.getElementById(pre+"_start")||{}).value||"",en=(document.getElementById(pre+"_end")||{}).value||"";
+  var lines=[],total=0,named=0;
+  document.querySelectorAll("#"+pre+"_guides .tg-row").forEach(function(row){
+    var name=tgRowName(row);if(!name)return;named++;
+    var fee=row.querySelector(".tg-fee");var typed=!!(fee&&fee.dataset.manual==="1"&&parseFloat(fee.value)>0);var feeV=parseFloat(fee&&fee.value)||0;total+=feeV;
+    var rs=tgRowRanges(pre,row);
+    if(rs.length){rs.forEach(function(r,i){
+      var amt=typed?(i===0?"<b>"+fmt(feeV)+"</b> <span class='m'>(typed, all dates)</span>":""):(r.days?"<b>"+fmt(r.rate*r.days)+"</b> <span class='m'>("+fmt(r.rate)+"/day × "+r.days+")</span>":"<span class='m'>—</span>");
+      lines.push("<div class='tg-pl'><b>"+esc(name)+"</b> · "+(r.from?dShort(r.from)+(r.to&&r.to!==r.from?" – "+dShort(r.to):""):"no dates")+" · "+r.role+" · "+esc(r.sessionType)+(amt?" · "+amt:"")+(r.err?" <b class='bad'>· "+r.err+"</b>":"")+"</div>");});}
+    else{var role=(row.querySelector(".tg-role")||{}).value||"Lead",stp=(row.querySelector(".tg-stype")||{}).value||"Full day";
+      lines.push("<div class='tg-pl'><b>"+esc(name)+"</b> · whole tour"+(st&&en?" ("+dShort(st)+" – "+dShort(en)+")":"")+" · "+esc(role)+" · "+esc(stp)+" · <b>"+fmt(feeV)+"</b> <span class='m'>("+(typed?"typed":fmt(row._rate||0)+"/day × "+(row._days||1))+")</span></div>");}
+  });
+  if(!named){box.style.display="none";box.innerHTML="";return;}
+  box.style.display="block";
+  box.innerHTML="<div class='tg-plan-h'><span>Who does what</span><span>Guides total "+fmt(total)+"</span></div>"+lines.join("");
+}
+/* A date range that cannot be counted stops the save, with the guide's name. */
+function tgRangesError(pre){
+  var msg="";
+  document.querySelectorAll("#"+pre+"_guides .tg-row").forEach(function(row){if(msg)return;var bad=tgRowRanges(pre,row).find(function(r){return r.err;});if(bad)msg="Guide "+(tgRowName(row)||"(no name)")+": a date range is not complete ("+bad.err+"). Fix it or remove it.";});
+  return msg;
+}
 function tgRecalcAll(pre){document.querySelectorAll("#"+pre+"_guides .tg-row").forEach(tgRecalc);}
 /* Wire the guide blocks to the fields they depend on (dates, tour type, category). */
 function tgInit(pre,t){
@@ -15555,9 +15685,13 @@ function collectTourGuides(pre){
     var sel=row.querySelector(".tg-name");var name=sel?sel.value:"";
     if(name==="custom")name=((row.querySelector(".tg-custom")||{}).value||"").trim();
     var fee=row.querySelector(".tg-fee");var manual=!!(fee&&fee.dataset.manual==="1"&&parseFloat(fee.value)>0);
-    out.push({name:name,role:((row.querySelector(".tg-role")||{}).value==="Assistant")?"Assistant":"Lead",sessionType:(row.querySelector(".tg-stype")||{}).value||"Full day",
+    var ent={name:name,role:((row.querySelector(".tg-role")||{}).value==="Assistant")?"Assistant":"Lead",sessionType:(row.querySelector(".tg-stype")||{}).value||"Full day",
       dates:Array.prototype.map.call(row.querySelectorAll(".tg-dates input:checked"),function(i){return i.value;}),
-      fee:manual?parseFloat(fee.value):0,feeManual:manual,phone:((row.querySelector(".tg-phone")||{}).value||"").trim(),email:((row.querySelector(".tg-email")||{}).value||"").trim()});
+      fee:manual?parseFloat(fee.value):0,feeManual:manual,phone:((row.querySelector(".tg-phone")||{}).value||"").trim(),email:((row.querySelector(".tg-email")||{}).value||"").trim()};
+    /* build 422: date ranges (group tours) — the guide's role is Lead if any range is Lead; session type from the first range */
+    var rgs=tgRowRanges(pre,row).filter(function(r){return r.from&&!r.err;}).map(function(r){return {from:r.from,to:r.to,role:r.role,sessionType:r.sessionType};});
+    if(rgs.length){ent.ranges=rgs;ent.role=rgs.some(function(r){return r.role==="Lead";})?"Lead":"Assistant";ent.sessionType=rgs[0].sessionType;}
+    out.push(ent);
   });
   out.forEach(function(g){var c=guideContact(g.name,g);g.phone=c.phone;g.email=c.email;});
   return out.filter(function(g,i){return i===0||g.name;});
@@ -15623,6 +15757,7 @@ function saveTour(){
     start=document.getElementById("nt_start").value;end=document.getElementById("nt_end").value;
     if(!name||!start||!end||end<start){alert("Enter a name and a valid start/end date.");return;}
   }
+  var _rgErr=tgRangesError("nt");if(_rgErr){alert(_rgErr);return;} /* build 422 */
   var nt={id:"T"+Date.now(),name,tourType:ttype,sessionDates:sessDates||undefined,activity:(document.getElementById("nt_activity")||{}).value||"Birding tour",cat:document.getElementById("nt_cat").value,start:start,end:end,
     cap:Math.max(parseInt(document.getElementById("nt_cap").value)||1,1),status:document.getElementById("nt_status").value,
     pickup:document.getElementById("nt_pickup").value||"—",startLoc:"—",stay:"—",
@@ -15689,6 +15824,7 @@ function saveEditTour(){
   const t=tours.find(x=>x.id===id);if(!t)return;
   var ttype=(document.getElementById("et_ttype")||{}).value==="session"?"session":"group";
   var start,end;
+  var _rgErr=tgRangesError("et");if(_rgErr){alert(_rgErr);return;} /* build 422 */
   if(ttype==="session"){
     var sd=collectSessDates();
     if(!sd.length){alert("Add at least one session date.");return;}
