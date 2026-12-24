@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 415</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 416</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 415</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 416</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -7987,13 +7987,14 @@ function viewBookings(){
     msgPanelMarkup()+
     "</div></details>"+
     "<div class='card'>"+
-      "<div class='bk-filterbar'><div class='bk-filters' id='bkFilters'></div><input class='input bk-search' id='bkSearch' placeholder='Search guest, tour, country…' oninput='bkSearch(this.value)'></div>"+
+      "<div id='bkDupCard'></div><div class='bk-filterbar'><div class='bk-filters' id='bkFilters'></div><input class='input bk-search' id='bkSearch' placeholder='Search guest, tour, country…' oninput='bkSearch(this.value)'></div>"+
       "<div class='tbl-wrap'><table class='bk-table'><thead><tr><th class='bk-guest'>Guest</th><th class='bk-tour'>Tour</th><th>Dates</th><th class='num'>Party</th><th>Country</th><th>Status</th><th class='num'>Total</th><th class='num'>Deposit</th><th class='num'>Pending</th><th class='bk-notes'>Notes</th><th class='bk-quick'></th><th></th></tr></thead><tbody id='bkBody'></tbody></table></div>"+
     "</div>"+
   "</section>";
 }
 function renderBookings(){
   const b=document.getElementById("bkBody");if(!b)return;
+  var _dc=document.getElementById("bkDupCard");if(_dc)try{_dc.innerHTML=bookingDupCard();}catch(err){_dc.innerHTML="";} /* build 416 */
   if(typeof ensureTourPocs==="function")ensureTourPocs();
   /* When a tour has a Point of Contact marked, only the POC shows here — the other
      team members who submitted forms stay in the Customer Database but drop off the
@@ -16086,18 +16087,42 @@ function deleteTrip(id){if(!confirm("Delete this trip record?"))return;tripLogs=
 
 /* Collapse accidental duplicate bookings (same source submission, or identical
    guest+tour+dates+party) that older builds could create. Keeps the first. */
-function dedupeBookings(){
-  var seen={},out=[],changed=false;
-  (bookings||[]).forEach(function(b){
-    var key=b.fromSub?("sub:"+b.fromSub):((b.guest||"").toLowerCase()+"|"+(b.tour||b.customTour||"")+"|"+(b.start||"")+"|"+(b.end||"")+"|"+(b.party||""));
-    if(seen[key]){changed=true;return;}
-    seen[key]=1;out.push(b);
-  });
-  if(changed){bookings=out;persistData();}
+/* build 416: duplicates are no longer removed by themselves at every load (they were
+   deleted without going to the Trash). They are listed on the Bookings page; the owner's
+   button moves the extra copies to the Trash. */
+function bookingDupKey(b){return b.fromSub?("sub:"+b.fromSub):((b.guest||"").toLowerCase()+"|"+(b.tour||b.customTour||"")+"|"+(b.start||"")+"|"+(b.end||"")+"|"+(b.party||""));}
+function bookingDupGroups(){
+  var g={},order=[];
+  (bookings||[]).forEach(function(b){if(!b)return;var k=bookingDupKey(b);if(!g[k]){g[k]=[];order.push(k);}g[k].push(b);});
+  return order.filter(function(k){return g[k].length>1;}).map(function(k){return g[k];});
+}
+function dedupeBookings(){ /* kept for older callers: only counts, never removes */
+  return bookingDupGroups().reduce(function(n,gr){return n+gr.length-1;},0);
+}
+function bookingDupCard(){
+  var gs=bookingDupGroups();if(!gs.length)return "";
+  var e=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  var extra=gs.reduce(function(n,gr){return n+gr.length-1;},0);
+  return "<div class='card card-pad' style='margin-bottom:12px;border-left:4px solid var(--amber,#d68910)'><div class='eyebrow'>Possible duplicate bookings</div>"+
+    "<ul style='margin:8px 0 8px 18px;font-size:12.5px'>"+gs.map(function(gr){var b=gr[0];var t=b.tour?(tours||[]).find(function(x){return x.id===b.tour;}):null;
+      return "<li><b>"+e(b.guest||"—")+"</b> · "+e(t?(tourCode(t)+" "+shortName(t)):(b.customTour||"—"))+" · "+e(b.start||"")+" · "+gr.length+" copies ("+gr.map(function(x){return e(x.id);}).join(", ")+")</li>";}).join("")+"</ul>"+
+    "<button class='btn btn-primary btn-sm' onclick='bookingDupTrash()'>Move the "+extra+" extra cop"+(extra===1?"y":"ies")+" to the Trash</button>"+
+    "<span style='font-size:12px;color:var(--ink-soft);margin-left:8px'>The first copy of each stays; the others can be restored from the Trash.</span></div>";
+}
+function bookingDupTrash(){
+  var gs=bookingDupGroups();if(!gs.length)return;
+  var mv=[];gs.forEach(function(gr){gr.slice(1).forEach(function(b){mv.push(b);});});
+  if(!confirm("Move "+mv.length+" duplicate booking cop"+(mv.length===1?"y":"ies")+" to the Trash?\n\n"+mv.map(function(b){return "• "+(b.guest||"—")+" · "+(b.start||"")+" ("+b.id+")";}).join("\n")+"\n\nThe first copy of each booking stays. They can be restored from Tours → Trash."))return;
+  var now=new Date().toISOString(),ids={};
+  mv.forEach(function(b,i){ids[b.id]=1;var _bt=b.tour?tours.find(function(t){return t.id===b.tour;}):null;
+    trash.unshift({id:"TR"+Date.now()+"d"+i,kind:"booking",at:now,label:(b.guest||"—")+" · "+(_bt?tourCode(_bt)+" · "+shortName(_bt):(b.customTour||"—"))+" (duplicate)",sub:(b.start?dRangeNice(b.start,b.end)+" · ":"")+(b.party||1)+" pax",data:JSON.parse(JSON.stringify(b))});
+    audit("booking","duplicate trashed",(b.guest||"")+" · "+b.id);});
+  bookings=bookings.filter(function(x){return !ids[x.id];});
+  persistData();renderBookings();if(typeof renderTours==="function")renderTours();if(typeof renderCalendar==="function")renderCalendar();
 }
 /* ===== BOOT ===== */
 function boot(keepView){
-  dedupeBookings();
+  /* build 416: duplicate bookings are only listed (Bookings page), never removed here */
   ensureTourCodes();
   if(typeof enrichAllOps==="function")try{enrichAllOps();}catch(e){}
   /* build 378: the Trash is never emptied automatically — only Delete / Empty trash do that */
