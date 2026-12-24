@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 412</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 413</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 412</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 413</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -10608,6 +10608,9 @@ function saveCurrentQuote(){
   if(typeof renderSavedQuotes==="function")renderSavedQuotes();
   var btn=document.getElementById("qSaveBtn");
   if(btn){var old=btn.textContent;btn.textContent="Saved ✓";btn.classList.add("btn-primary");setTimeout(function(){btn.textContent="Saved";},1400);}
+  /* build 413: check the quotation number with the cloud — warning only, never renumbered */
+  try{var _sq=(quotationLog||[]).find(function(x){return x.id===_curQuote.savedId;});
+    if(_sq&&_sq.qid&&_curQuote._claimed!==_sq.qid)docCheckAfterSave("quotation",_sq.id,_sq.qid,_sq.guest||_sq.title||"",_curQuote);}catch(e){}
 }
 /* Open a saved quotation read-only (with share / print). */
 function openSavedQuote(id){
@@ -10767,6 +10770,77 @@ function nextGstNum(kind,fy){
   (invoiceLog||[]).forEach(function(r){if(r)scan(r.invid);});
   (typeof trash!=="undefined"?trash:[]).forEach(function(t){if(t&&t.kind==="invoice"&&t.data)scan(t.data.invid);});
   return mx+1;
+}
+/* ===== build 413: one number per document across devices ======================
+   With doc-numbers.sql installed, a new invoice's number is reserved in the cloud
+   while its draft is open (claim_doc_number checks every invoice in the company copy,
+   the Trash and numbers given to other devices). If another device already has it,
+   the DRAFT moves to the next free number before saving. Saved documents are never
+   renumbered: a clash found after saving only raises a warning. Without the SQL file,
+   numbering stays as before (from this device's folder). */
+var _docClaimMissing=false;
+function docNumParts(no){var m=String(no||"").trim().match(/^(.*?)(\d+)$/);return m?{pre:m[1],n:parseInt(m[2],10),w:m[2].length}:null;}
+function docSeriesKey(pre){return String(pre||"").toUpperCase().replace(/-$/,"");}
+function docNextFree(no,used){
+  var p=docNumParts(no);if(!p)return "";
+  var key=docSeriesKey(p.pre),mx=p.n;
+  var see=function(u){var q=docNumParts(u);if(q&&docSeriesKey(q.pre)===key&&q.n>mx)mx=q.n;};
+  (used||[]).forEach(see);
+  (invoiceLog||[]).forEach(function(r){if(r)see(r.invid);});
+  (typeof trash!=="undefined"?trash:[]).forEach(function(t){if(t&&t.kind==="invoice"&&t.data)see(t.data.invid);});
+  var n=mx+1;
+  if(isGstNo(no)){var g=String(no).trim().match(/^[A-Za-z0-9]+\/(\d{2}-\d{2})\/(TI|PI)/i);if(g)return gstDocNo(g[2].toUpperCase(),n,g[1]);}
+  return p.pre+String(n).padStart(Math.max(2,p.w),"0");
+}
+function docReplaceNo(oldNo,newNo){
+  var body=document.getElementById("quotationBody");
+  if(body){var w=document.createTreeWalker(body,NodeFilter.SHOW_TEXT,null),t;while((t=w.nextNode())){if(t.nodeValue.indexOf(oldNo)>-1)t.nodeValue=t.nodeValue.split(oldNo).join(newNo);}}
+  if(typeof _invBodyHTML==="string")_invBodyHTML=_invBodyHTML.split(oldNo).join(newNo);
+  var h=document.getElementById("qhNo");if(h&&h.textContent===oldNo)h.textContent=newNo;
+}
+async function docClaim(kind,docid,no){
+  if(_docClaimMissing)return {state:"nosql"};
+  var cl=(typeof sbClient==="function")?sbClient():null;if(!cl||!no||!docid)return {state:"offline"};
+  try{
+    var r=await cl.rpc("claim_doc_number",{p_ws:(sbConfig().ws||"default"),p_kind:kind,p_docid:docid,p_number:no});
+    if(r&&r.error){var c=String(r.error.code||"");if(c==="PGRST202"||c==="42883"||/could not find the function/i.test(r.error.message||"")){_docClaimMissing=true;return {state:"nosql"};}return {state:"error",msg:r.error.message||""};}
+    var d=(r&&r.data)||{};
+    if(d.ok)return {state:"ok"};
+    if(d.taken)return {state:"taken",used:d.used||[],by:d.by||""};
+    return {state:"error",msg:d.error||""};
+  }catch(e){return {state:"offline"};}
+}
+async function invClaimDraft(inv){
+  if(!inv||inv.savedId||inv.uploaded||!inv.invid)return;
+  inv.claimKey=inv.claimKey||("D"+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  if(inv._claiming){inv._claimAgain=true;return;}
+  inv._claiming=true;var moved="";
+  try{
+    for(var i=0;i<8;i++){
+      var no=inv.invid,r=await docClaim("invoice",inv.claimKey,no);
+      if(inv.savedId)break; /* saved meanwhile: the check after saving takes over */
+      if(inv.invid!==no){i--;continue;} /* the number changed meanwhile: claim the new one */
+      if(r.state==="ok"){inv._claimed=no;break;}
+      if(r.state!=="taken")break;
+      var nx=docNextFree(no,r.used);if(!nx||nx===no)break;
+      inv.invid=nx;if(_curInvoice===inv)docReplaceNo(no,nx);if(!moved)moved=no;
+    }
+  }finally{inv._claiming=false;}
+  if(inv._claimAgain){inv._claimAgain=false;return invClaimDraft(inv);}
+  if(moved&&inv._claimed&&!inv.savedId){
+    audit("invoice","number moved before saving",moved+" → "+inv._claimed+" (already given on another device)");
+    setTimeout(function(){alert(moved+" was already given to an invoice on another device.\n\nThis new invoice is now "+inv._claimed+". Nothing else was changed.");},30);
+  }
+}
+async function docCheckAfterSave(kind,docid,no,label,holder){
+  if(!no||!docid)return "";
+  var r=await docClaim(kind,docid,no);
+  if(r.state==="ok"&&holder)holder._claimed=no;
+  if(r.state==="taken"){
+    audit(kind==="invoice"?"invoice":"quotation","number also used elsewhere",no+" · "+(label||"")+(r.by?" · also on: "+r.by:""));persistData();
+    setTimeout(function(){alert(no+" is also the number of another "+(kind==="invoice"?"invoice":"quotation")+(r.by?" ("+r.by+")":"")+", saved on another device.\n\nNothing was changed. Open one of the two, change its number in Edit text, and save it again.");},60);
+  }
+  return r.state;
 }
 function nextGstDocNo(kind,dateISO){var fy=fyToken(dateISO);return gstDocNo(kind,nextGstNum(kind,fy),fy);}
 function peekInvoiceNo(stage){
@@ -11383,6 +11457,7 @@ function invToggleStage(){
     }
     /* not saved yet: the number follows the kind of document */
     _curInvoice.invid=nextGstDocNo(_to==="proforma"?"PI":"TI",todayISO);setDocHeaderNo(_curInvoice.invid);
+    invClaimDraft(_curInvoice); /* build 413 */
   }
   _curInvoice.stage=_to;
   /* a freshly generated invoice re-renders from its data; a saved one (opened from the folder) is patched in place */
@@ -11414,6 +11489,7 @@ function showInvoiceModal(editLines){
   var qb=document.getElementById("quotationBody");if(qb)qb.innerHTML=_invBodyHTML;
   openScrim();
   _docPrev=null;docPrimeMath();
+  if(!inv.savedId)invClaimDraft(inv); /* build 413 */
 }
 /* ===== Data-driven invoice document (editable / deletable line items) ===== */
 var _invEditLines=false;
@@ -11700,6 +11776,7 @@ function saveCurrentInvoice(){
       feeInRate:_curInvoice.feeInRate||0, roundOff:_curInvoice.roundOff||0, grandSet:(_curInvoice.grandSet!=null?_curInvoice.grandSet:undefined), grandSetExact:(_curInvoice.grandSetExact!=null?_curInvoice.grandSetExact:undefined), sessDates:_curInvoice.sessDates||undefined, sessPlan:_curInvoice.sessPlan||undefined,
       html:docHtml, savedAt:new Date().toISOString()
     });
+    if(_curInvoice.claimKey)_rec.claimKey=_curInvoice.claimKey; /* build 413 */
     if(_old>=0){_rec.reissuedAt=new Date().toISOString();invoiceLog.splice(_old,1,_rec);audit("invoice","re-issued",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));}
     else{invoiceLog.unshift(_rec);audit("invoice","saved",_curInvoice.invid+" · "+(_curInvoice.title||"")+" · "+fmt(_curInvoice.grandTotal||_curInvoice.total));
       if(_curInvoice.fromProformaId){var _pf=(invoiceLog||[]).find(function(x){return x.id===_curInvoice.fromProformaId;});if(_pf){_pf.convertedTo=_curInvoice.invid;_pf.updatedAt=new Date().toISOString();audit("invoice","converted",_pf.invid+" → "+_curInvoice.invid);}delete _curInvoice.fromProformaId;}}
@@ -11717,6 +11794,9 @@ function saveCurrentInvoice(){
   }
   var btn=document.getElementById("qSaveBtn");
   if(btn){btn.textContent="Saved ✓";setTimeout(function(){btn.textContent="Saved";},1400);}
+  /* build 413: a number not yet confirmed by the cloud (typed by hand, or made offline) is checked now — warning only */
+  try{var _sv=(invoiceLog||[]).find(function(x){return x.id===_curInvoice.savedId;});
+    if(_sv&&!_sv.uploaded&&_sv.invid&&_curInvoice._claimed!==_sv.invid)docCheckAfterSave("invoice",_sv.claimKey||_sv.id,_sv.invid,_sv.guest||_sv.title||"",_curInvoice);}catch(e){}
 }
 function openSavedInvoice(id){
   var rec=invoiceLog.find(function(x){return x.id===id;});if(!rec)return;
