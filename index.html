@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 408</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 409</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 408</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 409</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -5742,7 +5742,7 @@ function invoiceTodo(){
   var seenPI={};
   (typeof receivables==="function"?receivables():[]).forEach(function(r){
     var b=r.b,t=r.t;if(!r.due)return;
-    var since=gstFromISO()||new Date(new Date(r.due+"T00:00:00").getTime()-60*864e5).toISOString().slice(0,10);
+    var since=gstFromISO()||isoAddDays(r.due,-60);
     var docs=invDocsFor(b,t,since);
     var ti=docs.filter(function(x){return x.stage!=="proforma"&&!invIsNonGst(x);});
     var pis=docs.filter(function(x){return x.stage==="proforma";});
@@ -6141,7 +6141,7 @@ function tourChecklist(t){
   var chk=t.chk||{done:{},extra:[]};var done=chk.done||{};
   var start=t.start||"";
   var mk=function(def,custom){
-    var due=start?(function(){var d=new Date(start+"T00:00:00");d.setDate(d.getDate()-(+def.offset||0));return d.toISOString().slice(0,10);})():"";
+    var due=start?isoAddDays(start,-(+def.offset||0)):"";
     var manual=!!done[def.k];
     var auto=(!custom&&typeof def.auto==="function")?!!def.auto(t):false;
     var isDone=manual||auto;
@@ -6315,9 +6315,23 @@ function checklistMarkup(t){
    links / mailto (no API needed). Bookings → "Message a guest" panel. */
 function msgCompany(){return (window.APP_CONFIG&&window.APP_CONFIG.brand&&window.APP_CONFIG.brand.company)||"Island Explorer Birding Tours";}
 function msgSignature(){return "\n\nSumit Kumar · +91 99332 02175 · info@islandexplorer.in";}
+/* build 409: calendar-date maths with no time zone. new Date("YYYY-MM-DDT00:00:00") is local
+   midnight, and toISOString() turns it into UTC, which in India is the day before. These add or
+   subtract whole days on the date itself. */
+function isoAddDays(iso,n){
+  var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||""));if(!m)return "";
+  var x=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+(+n||0)));return isNaN(x)?"":x.toISOString().slice(0,10);
+}
+/* The date of day i of a tour's itinerary, from the tour's own dates (so a stored date that is
+   wrong, or out of date after the tour moved, is never shown). Falls back to the stored date. */
+function itinDayDate(t,i,stored){
+  if(!t)return stored||"";
+  if(t.tourType==="session")return ((t.sessionDates||[t.start])[i])||stored||"";
+  return (t.start&&isoAddDays(t.start,i))||stored||"";
+}
 function itineraryText(t){
   var it=(t&&t.itinerary)||[];if(!it.length)return "";
-  return it.map(function(d,i){return "Day "+(i+1)+(d.date?" ("+dShort(d.date)+")":"")+(d.title?" — "+d.title:"")+(d.plan?"\n"+d.plan:"");}).join("\n\n");
+  return it.map(function(d,i){var dd=itinDayDate(t,i,d.date);return "Day "+(i+1)+(dd?" ("+dShort(dd)+")":"")+(d.title?" — "+d.title:"")+(d.plan?"\n"+d.plan:"");}).join("\n\n");
 }
 var MSG_TEMPLATES=[
   {id:"advance",label:"Advance received — booking confirmed",subject:"Booking confirmed",body:function(b,t){
@@ -6385,7 +6399,7 @@ function msgPanelMarkup(){
 function itineraryDays(t){
   var n=(t.tourType==="session")?((t.sessionDates||[t.start]).length):(durNights(t)+1);
   n=Math.max(1,Math.min(n||1,45));
-  var out=[];for(var i=0;i<n;i++){var d=(t.tourType==="session")?((t.sessionDates||[t.start])[i]||""):(t.start?(function(){var x=new Date(t.start+"T00:00:00");x.setDate(x.getDate()+i);return x.toISOString().slice(0,10);})():"");var cur=(t.itinerary||[])[i]||{};out.push({date:d,title:cur.title||"",plan:cur.plan||""});}
+  var out=[];for(var i=0;i<n;i++){var d=itinDayDate(t,i,"");var cur=(t.itinerary||[])[i]||{};out.push({date:d,title:cur.title||"",plan:cur.plan||""});}
   return out;
 }
 function openItinerary(id){
@@ -6412,7 +6426,7 @@ function saveItinerary(id){
 function itineraryHTML(t){
   var esc=function(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");};
   var all=t.itinerary||[];var it=all.filter(function(d){return d.title||d.plan;});if(!it.length)return "";
-  return it.map(function(d){var idx=all.indexOf(d);return "<div class='itin-view'><div class='itin-view-d'>Day "+(idx+1)+(d.date?"<span>"+dShort(d.date)+"</span>":"")+"</div><div><b>"+esc(d.title)+"</b>"+(d.plan?"<div class='itin-view-p'>"+esc(d.plan).replace(/\n/g,"<br>")+"</div>":"")+"</div></div>";}).join("");
+  return it.map(function(d){var idx=all.indexOf(d),dd=itinDayDate(t,idx,d.date);return "<div class='itin-view'><div class='itin-view-d'>Day "+(idx+1)+(dd?"<span>"+dShort(dd)+"</span>":"")+"</div><div><b>"+esc(d.title)+"</b>"+(d.plan?"<div class='itin-view-p'>"+esc(d.plan).replace(/\n/g,"<br>")+"</div>":"")+"</div></div>";}).join("");
 }
 function printItinerary(id){
   var t=tours.find(function(x){return x.id===id;});if(!t)return;
