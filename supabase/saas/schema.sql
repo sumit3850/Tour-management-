@@ -40,27 +40,22 @@ create table if not exists org_members (
 alter table orgs        enable row level security;
 alter table org_members enable row level security;
 
--- A signed-in user may register their own company (always as pending) …
+-- Members read their own org. Companies are created only by the signup step
+-- below and changed only through the admin functions; nobody adds themselves to
+-- a company — the owner invites them (org-join-lock.sql). The old browser rules
+-- "user creates own org", "owner updates own profile" and "create own membership"
+-- let any account join any company and are removed (here too, so re-running this
+-- file never reopens them).
 drop policy if exists "user creates own org" on orgs;
-create policy "user creates own org" on orgs for insert to authenticated
-  with check (owner_id = auth.uid() and status = 'pending');
-
--- … read their own org, and update its profile (but not its status).
 drop policy if exists "members read own org" on orgs;
 create policy "members read own org" on orgs for select to authenticated
   using (id in (select org_id from org_members where user_id = auth.uid()));
-
 drop policy if exists "owner updates own profile" on orgs;
-create policy "owner updates own profile" on orgs for update to authenticated
-  using (owner_id = auth.uid())
-  with check (owner_id = auth.uid() and status = (select status from orgs o where o.id = orgs.id));
 
 drop policy if exists "read own membership" on org_members;
 create policy "read own membership" on org_members for select to authenticated
   using (user_id = auth.uid());
 drop policy if exists "create own membership" on org_members;
-create policy "create own membership" on org_members for insert to authenticated
-  with check (user_id = auth.uid());
 
 -- ---- Auto-create the org when a user signs up -------------------------------
 -- The signup page passes the company profile as user metadata; this trigger
@@ -71,17 +66,8 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare md jsonb; ws text; oid uuid;
 begin
-  -- If an org was pre-created for this email (e.g. seeded/migrated by the owner)
-  -- and has no owner yet, CLAIM it instead of creating a duplicate: link the new
-  -- user as owner and keep the pre-filled company profile as-is.
-  select id into oid from orgs where lower(email) = lower(new.email) and owner_id is null limit 1;
-  if oid is not null then
-    update orgs set owner_id = new.id where id = oid;
-    insert into org_members (org_id, user_id, role) values (oid, new.id, 'owner')
-      on conflict do nothing;
-    return new;
-  end if;
-
+  -- (A signup no longer takes over a company that has no owner just because the
+  --  email matches — see org-join-lock.sql. Set an owner in SQL if ever needed.)
   md := coalesce(new.raw_user_meta_data, '{}'::jsonb);
   if coalesce(md->>'company','') = '' then return new; end if;      -- non-company signups: ignore
   ws := trim(both '-' from regexp_replace(lower(md->>'company'), '[^a-z0-9]+', '-', 'g'));

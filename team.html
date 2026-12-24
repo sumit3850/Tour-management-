@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Team access · Operation Console</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  :root{--ink:#1b2a4a;--soft:#5a6a86;--sea:#0a6ed1;--line:#e2e8f1;--ok:#1f8a4c;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--ink);background:#eef4fc;min-height:100dvh}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:16px}.brand img{height:30px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(27,42,74,.06)}
+  h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+  p.sub{color:var(--soft);margin:0 0 14px;line-height:1.5;font-size:14px}
+  label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
+  input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+  .btn{border:0;border-radius:9px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;background:var(--sea);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.bad{background:#fff;color:var(--bad);border:1px solid #f0c9c4}
+  .btn:disabled{opacity:.6}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .msg{display:none;margin:10px 0;padding:10px 12px;border-radius:9px;font-size:14px;line-height:1.5}
+  .msg.show{display:block}.msg.err{background:#fdecea;color:var(--bad)}.msg.ok{background:#e8f6ee;color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:14px}td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:middle}
+  .pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e7f1fb;color:var(--sea)}
+  .link{word-break:break-all;background:#f5f8fc;border:1px dashed var(--line);border-radius:9px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+  .hide{display:none}a{color:var(--sea)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="assets/favicon.png" alt="">Operation Console · Team access</div>
+
+  <div class="card" id="signin">
+    <h1 id="siTitle">Sign in</h1>
+    <p class="sub" id="siSub">Sign in with your console email and password.</p>
+    <div class="msg" id="siMsg"></div>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@email.com">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Your password" onkeydown="if(event.key==='Enter')signIn()">
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="siBtn" onclick="signIn()">Sign in</button>
+      <button class="btn ghost hide" id="suBtn" onclick="signUp()">Create my login</button>
+      <a href="#" onclick="forgot();return false" style="font-size:13px">Forgot password?</a>
+    </div>
+  </div>
+
+  <div class="card hide" id="joinCard">
+    <h1>Join a company</h1>
+    <div class="msg" id="joinMsg"></div>
+    <div class="row"><a class="btn hide" id="openConsole" href="index.html" style="text-decoration:none">Open the console</a><button class="btn ghost" onclick="signOut()">Sign out</button></div>
+  </div>
+
+  <div class="hide" id="teamView">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div><h1 id="coName">Team access</h1><p class="sub" style="margin:0">Everyone who can open this company's console.</p></div>
+      <div class="row"><button class="btn ghost" onclick="loadTeam()">Refresh</button><button class="btn ghost" onclick="signOut()">Sign out</button></div></div>
+      <div class="msg" id="teamMsg"></div>
+      <table id="members"></table>
+    </div>
+    <div class="card">
+      <h2>Invite a team member</h2>
+      <p class="sub">The link works once and expires after 7 days. If you enter an email, only that email can use it. The link is shown only now, so copy it or send it straight away.</p>
+      <label for="invEm">Their email (recommended)</label><input id="invEm" type="email" placeholder="name@email.com">
+      <div class="row" style="margin-top:12px"><button class="btn" id="invBtn" onclick="makeInvite()">Create invite link</button></div>
+      <div class="hide" id="invOut" style="margin-top:12px">
+        <div class="link" id="invLink"></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="copyInvite()">Copy link</button><a class="btn ghost" id="invWa" target="_blank" rel="noopener" style="text-decoration:none">Send on WhatsApp</a></div>
+      </div>
+      <h2 style="margin-top:18px">Open invites</h2>
+      <table id="invites"></table>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+try{if(location.protocol==="http:"&&/islandexplorer\.in$/i.test(location.hostname))location.replace(String(location.href).replace(/^http:/,"https:"));}catch(e){}
+var C=(window.APP_CONFIG&&window.APP_CONFIG.supabase)||{};
+var sb=null;try{sb=window.supabase.createClient(C.url,C.key);}catch(e){}
+var $=function(id){return document.getElementById(id);};
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function msg(id,kind,text){var e=$(id);e.className="msg show "+kind;e.textContent=text;}
+function clearMsg(id){$(id).className="msg";}
+function show(id,on){$(id).classList.toggle("hide",!on);}
+function fmtD(iso){var s=String(iso||"").slice(0,10).split("-");return s.length===3?s[2]+"-"+s[1]+"-"+s[0]:"";}
+/* invite code from the link (#code=...), letters and digits only */
+var CODE=(function(){var m=/[#&?]code=([A-Za-z0-9]{16,64})/.exec(location.hash+"&"+location.search);return m?m[1]:"";})();
+if(CODE){$("siTitle").textContent="Join a company";$("siSub").textContent="You were invited to a company's Operation Console. Sign in, or create your login with the email you were invited on.";show("suBtn",true);}
+
+async function signIn(){
+  if(!sb){msg("siMsg","err","Cannot reach the server.");return;}
+  var b=$("siBtn");b.disabled=true;
+  var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  b.disabled=false;
+  if(r.error){msg("siMsg","err",r.error.message);return;}
+  enter();
+}
+async function signUp(){
+  if(!sb){msg("siMsg","err","Cannot reach the server.");return;}
+  var em=$("em").value.trim(),pw=$("pw").value;
+  if(!em||pw.length<6){msg("siMsg","err","Enter your email and a password of at least 6 characters.");return;}
+  var r=await sb.auth.signUp({email:em,password:pw});
+  if(r.error){msg("siMsg","err",r.error.message);return;}
+  if(r.data&&r.data.session){enter();return;}
+  msg("siMsg","ok","Login created. Confirm it from the email we sent, then open the invite link again and sign in.");
+}
+async function forgot(){
+  var em=$("em").value.trim();if(!em){msg("siMsg","err","Enter your email first.");return;}
+  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split("#")[0].replace(/team\.html.*$/,"index.html")});
+  if(r.error){msg("siMsg","err",r.error.message);return;}
+  msg("siMsg","ok","A password reset link was sent to "+em+".");
+}
+async function signOut(){try{await sb.auth.signOut();}catch(e){}location.href=location.pathname;}
+function enter(){show("signin",false);if(CODE)acceptInvite();else loadTeam();}
+
+var JOIN_ERR={
+  no_invite:"This invite link is not valid. It may have been cancelled. Ask the owner for a new one.",
+  used:"This invite link has already been used. Ask the owner for a new one.",
+  expired:"This invite link has expired. Ask the owner for a new one.",
+  other_email:"This invite is for a different email. Sign out and sign in with the email you were invited on.",
+  in_other_company:"This login already belongs to another company. Use a different email for this company.",
+  company_not_active:"This company's console is not active.",
+  not_signed_in:"Please sign in first."
+};
+async function acceptInvite(){
+  show("joinCard",true);
+  var r=await sb.rpc("accept_org_invite",{p_code:CODE});
+  if(r.error){msg("joinMsg","err",/function|does not exist|not find/i.test(r.error.message||"")?"Invites are not switched on yet. Ask the owner.":r.error.message);return;}
+  var d=r.data||{};
+  if(d.ok){msg("joinMsg","ok","You now have access to "+(d.company||"the company")+". Open the console and sign in with this email.");show("openConsole",true);try{history.replaceState(null,"",location.pathname);}catch(e){}return;}
+  msg("joinMsg","err",JOIN_ERR[d.error]||("Could not join: "+(d.error||"unknown")));
+}
+
+var UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, HEX12=/^[0-9a-f]{12}$/;
+var _team=null;
+async function loadTeam(){
+  show("teamView",true);clearMsg("teamMsg");
+  var r=await sb.rpc("list_org_team");
+  if(r.error){msg("teamMsg","err",/function|does not exist|not find/i.test(r.error.message||"")?"Team access is not switched on yet (org-join-lock.sql has not been run).":r.error.message);return;}
+  var d=r.data||{};
+  if(d.error==="not_owner"){msg("teamMsg","err","Only the owner of an approved company can manage team access.");$("members").innerHTML="";$("invites").innerHTML="";return;}
+  _team=d;$("coName").textContent=(d.company||"Company")+" · team";
+  var h="";(d.members||[]).forEach(function(m){
+    var act=m.owner?"<span class='pill'>Owner</span>":(UUID.test(m.user_id)?"<button class='btn bad' data-uid='"+esc(m.user_id)+"' onclick='removeMember(this.dataset.uid)'>Remove access</button>":"");
+    h+="<tr><td>"+esc(m.email||"(no email)")+"</td><td>"+esc(m.role||"")+"</td><td style='text-align:right'>"+act+"</td></tr>";
+  });
+  $("members").innerHTML=h||"<tr><td>No members.</td></tr>";
+  var iv="";(d.invites||[]).forEach(function(i){
+    iv+="<tr><td>"+(i.email?esc(i.email):"<i>anyone with the link</i>")+"</td><td>expires "+esc(fmtD(i.expires_at))+"</td><td style='text-align:right'>"+(HEX12.test(i.id)?"<button class='btn ghost' data-id='"+esc(i.id)+"' onclick='cancelInvite(this.dataset.id)'>Cancel invite</button>":"")+"</td></tr>";
+  });
+  $("invites").innerHTML=iv||"<tr><td style='color:var(--soft)'>No open invites.</td></tr>";
+}
+async function makeInvite(){
+  var b=$("invBtn");b.disabled=true;
+  var em=$("invEm").value.trim();
+  var r=await sb.rpc("create_org_invite",{p_email:em||null,p_days:7});
+  b.disabled=false;
+  if(r.error){msg("teamMsg","err",r.error.message);return;}
+  var d=r.data||{};
+  if(!d.ok){msg("teamMsg","err",{not_owner:"Only the owner can invite.",bad_email:"That email does not look right.",too_many_open_invites:"There are already 20 open invites. Cancel some first."}[d.error]||d.error);return;}
+  if(!/^[A-Za-z0-9]{16,64}$/.test(d.code||"")){msg("teamMsg","err","Unexpected answer from the server.");return;}
+  var link=location.origin+location.pathname+"#code="+d.code;
+  $("invLink").textContent=link;show("invOut",true);
+  $("invWa").href="https://wa.me/?text="+encodeURIComponent("You're invited to "+(d.company||"our")+" Operation Console. Open this link to join (it works once, for 7 days): "+link);
+  $("invEm").value="";loadTeam();
+}
+function copyInvite(){var t=$("invLink").textContent;try{navigator.clipboard.writeText(t);msg("teamMsg","ok","Invite link copied.");}catch(e){prompt("Copy this link:",t);}}
+async function cancelInvite(id){
+  if(!HEX12.test(id))return;
+  if(!confirm("Cancel this invite? Its link will stop working."))return;
+  var r=await sb.rpc("cancel_org_invite",{p_id:id});
+  if(r.error||(r.data&&r.data.error)){msg("teamMsg","err",(r.error&&r.error.message)||r.data.error);return;}
+  loadTeam();
+}
+async function removeMember(uid){
+  if(!UUID.test(uid))return;
+  var m=((_team&&_team.members)||[]).find(function(x){return x.user_id===uid;});
+  if(!confirm("Remove console access for "+((m&&m.email)||"this login")+"?\n\nThey will no longer be able to open this company's console. Nothing in the company's data is changed."))return;
+  var r=await sb.rpc("remove_org_member",{p_user:uid});
+  if(r.error||(r.data&&r.data.error)){msg("teamMsg","err",(r.error&&r.error.message)||r.data.error);return;}
+  msg("teamMsg","ok","Access removed.");loadTeam();
+}
+if(sb){sb.auth.getSession().then(function(r){if(r&&r.data&&r.data.session)enter();});}
+else msg("siMsg","err","Cannot reach the server.");
+</script>
+</body>
+</html>
