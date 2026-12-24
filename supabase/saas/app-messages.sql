@@ -165,7 +165,11 @@ begin
   if ws is null then return jsonb_build_object('ok',false,'error','no_match'); end if;
   -- the reservation keeps only a fingerprint (SHA-256) of its link code, never the code itself
   r := (select x from jsonb_array_elements(coalesce(ws->'reservations','[]'::jsonb)) x
-         where x->>'id' = p_rid and coalesce(x->>'tokenHash','') = encode(sha256(convert_to(p_token,'UTF8')),'hex') limit 1);
+         where x->>'id' = p_rid
+           and (coalesce(x->>'tokenHash','') = encode(sha256(convert_to(p_token,'UTF8')),'hex')
+                -- build 420: a link sent earlier from another device keeps working
+                or (jsonb_typeof(x->'tokenHashes') = 'array' and x->'tokenHashes' ? encode(sha256(convert_to(p_token,'UTF8')),'hex')))
+         limit 1);
   if r is null then return jsonb_build_object('ok',false,'error','no_match'); end if;
   mid := 'S' || floor(extract(epoch from nowt) * 1000)::bigint || lpad(floor(random() * 100000)::int::text, 5, '0');
   rec := jsonb_build_object('id', mid, 'type', 'reservation_response', 'status', 'new',
