@@ -31,8 +31,11 @@ function fnSource(name) {
   }
   throw new Error("unbalanced " + name);
 }
-const sheetLine = script.match(/const SHEET_DATA_DEFAULT=(\{[\s\S]*?\});\n/);
-assert.ok(sheetLine, "SHEET_DATA_DEFAULT literal");
+/* Rate rows come from a made-up sample card. Since build 409d the page carries no
+   real rate card: each company's prices live only in its own cloud copy. */
+const SAMPLE_CARD = fs.readFileSync(path.join(__dirname, "rate-card-sample.json"), "utf8");
+const pageCard = script.match(/const SHEET_DATA_DEFAULT=(\(function\(\)\{[\s\S]*?\}\)\(\));\n/);
+assert.ok(pageCard, "SHEET_DATA_DEFAULT built in the page");
 
 function sandbox(extra) {
   const ctx = Object.assign({
@@ -42,7 +45,7 @@ function sandbox(extra) {
     Math, Date, JSON, parseInt, parseFloat, isFinite, String, Number, Object, Array,
   }, extra || {});
   vm.createContext(ctx);
-  vm.runInContext("var SHEET_DATA=" + sheetLine[1] + ";", ctx);
+  vm.runInContext("var SHEET_DATA=" + SAMPLE_CARD + ";", ctx);
   ["quotedTotal", "isIndianCountry", "bookingTotalCost", "bookingDeposit", "bookingPending", "bookingDueDate",
    "applyGqOverrides", "daysBetween", "billableBookings", "receivables",
    "durNights", "tourRevenue", "tourPaxBooked", "tourRateKey", "tourRateKeyAuto", "estimateTourCost", "breakEvenPax", "pad2", "dShort"
@@ -64,6 +67,18 @@ test("quoted total is price-per-person × pax for every rate-sheet row, never be
     }
   }
   assert.ok(rows > 100, "rate rows checked: " + rows);
+});
+
+test("the page carries no prices: every built-in rate card is blank", () => {
+  const card = vm.runInNewContext("(" + pageCard[1] + ")", { Math, String, Object });
+  const keys = Object.keys(card);
+  assert.ok(keys.length >= 8, "built-in tours: " + keys.length);
+  let rows = 0;
+  for (const k of keys) for (const type of ["indian", "foreign"]) for (const n of Object.keys(card[k][type])) {
+    const d = card[k][type][n]; rows++;
+    for (const f of ["accommodation", "vehicle", "guide", "entry", "food", "total", "perPerson", "ship"]) assert.equal(d[f], 0, `${k}/${type}/${n}.${f}`);
+  }
+  assert.equal(rows, keys.length * 20);
 });
 
 test("the ₹300 case: South Andaman 5N, 4 Indian pax → 33,800 × 4 = 1,35,200", () => {
