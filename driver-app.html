@@ -135,7 +135,8 @@ var sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){}
 function ensureSb(){if(!sb&&window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){}}return sb;}
 var myDriver=null,myPhone="",myCode="",allOps=[],myVehicles=[];
 var mySavedTrips=null,_savedLoading=false; /* null = not fetched yet */
-var todayISO=new Date().toISOString().slice(0,10);
+/* build 409: the phone's own date (toISOString gave yesterday before 05:30 in India) */
+var todayISO=(function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
 /* "Add to Home Screen" support — only shown on the sign-in screen, so this
    never gets confused with the main console app's own install prompt.
    The button is always visible in the HTML/CSS (no browser reliably fires
