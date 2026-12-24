@@ -447,13 +447,17 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 
 .ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .op-card{padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
-.op-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.op-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .op-head{min-width:0;font-size:12.5px}
-.op-code{display:inline-block;font-size:11.5px;font-weight:700;color:#0c5760;background:var(--sea-soft);border:1px solid var(--sea);border-radius:6px;padding:1px 7px;margin-bottom:4px}
-.op-name{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
-.op-date{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.op-code{display:inline-block;font-size:11.5px;font-weight:700;color:#0c5760;background:var(--sea-soft);border:1px solid var(--sea);border-radius:6px;padding:1px 7px;line-height:17px}
+/* build 421: title and dates use the card's full width (under the code and status), one line each */
+.op-name{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--sea);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-date{font-size:12.5px;font-weight:600;color:#8b1c2c;margin:2px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dark .op-date{color:#f0a3ad}
+.op-name.full{white-space:normal;overflow:visible}
 .op-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
-.op-status-sel{font-size:11.5px;font-weight:700;padding:4px 8px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;flex-shrink:0}
+/* build 421: the status menu is the same height, font, border and corners as the tour-code badge beside it */
+.op-status-sel{-webkit-appearance:none;appearance:none;box-sizing:border-box;height:21px;line-height:19px;font-size:11.5px;font-weight:700;padding:0 19px 0 7px;margin:0;border:1px solid var(--line);border-radius:6px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.6.6 4 4 7.4.6' fill='none' stroke='%238a94a6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 6px center/8px 5px;cursor:pointer;flex-shrink:0;width:auto;min-width:0}
 .op-fee{font-size:12px;font-weight:700;color:#0c5760;background:var(--sea-soft);border:1px solid var(--sea);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .op-rows{display:grid;grid-template-columns:max-content 8px minmax(0,1fr);gap:6px 6px;font-size:12.5px;line-height:1.45;align-items:start}
 .op-rows .k{color:var(--ink-soft);font-weight:500;white-space:nowrap;padding-right:6px}
@@ -1267,7 +1271,7 @@ button,.btn,.tab,.iconbtn,.tbl-actions button,.tour-del,.tc-chip[onclick],.chk-h
   .stat-strip .s .v{font-size:21px}.stat-strip .s .l{font-size:11px}
   .modal-head h2{font-size:17px !important}.modal-body{padding:14px 16px;font-size:13px}
   .m-cards td{font-size:12.5px}.m-cards td:first-child{font-size:14px}
-  .op-name{font-size:13.5px}.op-date{font-size:12px}.op-rows{font-size:12px;gap:5px 6px}.op-status-sel{font-size:11px}
+  .op-name{font-size:13.5px}.op-date{font-size:12px}.op-rows{font-size:12px;gap:5px 6px}
   .md-k b{font-size:13px}.td-tag{font-size:10px}
   .chk-item{font-size:12.5px}.gs-box input{font-size:14px}
   .empty{font-size:12.5px}
@@ -2266,6 +2270,8 @@ body{font-family:var(--font-body);font-size:var(--fs-md);font-weight:400}
 .op-sg select.input{padding-right:24px!important;text-overflow:ellipsis}
 :where(body) .op-sg-n,:where(body) .op-sg-n span{font-size:var(--fs-sm)!important}
 :where(body) .op-sg-h span{font-size:var(--fs-xs)!important}
+/* build 421: the Operations card's status menu uses the tour-code badge's text size */
+:where(body) .op-status-sel{font-size:11.5px!important}
 @media(max-width:600px){
   .op-sess-row{padding:10px 10px 8px}
   .op-sess-row .input{padding:8px 10px!important}
@@ -2542,7 +2548,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 420</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 421</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2557,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 420</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 421</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -12467,9 +12473,11 @@ function opCard(o){
   if(t&&t.pocId){var pb=bookings.find(function(b){return b.id===t.pocId;});if(pb)poc=pb.guest+(pb.phone?" · "+pb.phone:"");}
   var row=function(k,val){return "<span class='k'>"+k+"</span><span class='c'>:</span><span class='v'>"+(val||"—")+"</span>";};
   var _stc=(o.status==="Completed")?"#1b7a4d":((o.status==="Withdrawn"||o.status==="Declined"||o.status==="Cancelled")?"#c0392b":((o.status==="Transferred")?"#b8860b":((o.status==="In progress")?"#0a6ed1":"#5a6a86")));
-  return "<div class='op-card'><div class='op-top'><div class='op-head'>"+(o.tourId?"<div class='op-code'>"+o.tourId+"</div>":"")+"<div class='op-name'>"+o.tour+"</div><div class='op-date'>"+o.start+" – "+o.end+"</div></div>"+
+  var _tn=String(o.tour||"").replace(/&/g,"&amp;").replace(/'/g,"&#39;").replace(/</g,"&lt;"); /* build 421: full name on hover */
+  return "<div class='op-card'><div class='op-top'><div class='op-head'>"+(o.tourId?"<div class='op-code'>"+o.tourId+"</div>":"")+"</div>"+
       "<div class='op-side'><select class='op-status-sel' style='border-color:"+_stc+";color:"+_stc+"' onclick='event.stopPropagation()' onchange=\"setOpStatusQuick('"+o.id+"',this.value)\">"+["Scheduled","In progress","Completed","Withdrawn","Declined","Transferred","Cancelled"].map(function(st){return "<option "+(st===(o.status||"Scheduled")?"selected":"")+">"+st+"</option>";}).join("")+"</select>"+
       "</div></div>"+
+    "<div class='op-name' title='"+_tn+"' onclick=\"this.classList.toggle('full')\">"+o.tour+"</div><div class='op-date'>"+o.start+" – "+o.end+"</div>"+
     "<div class='op-rows'>"+(poc?row("POC",poc):"")+row("Pax",o.pax)+row("Vehicle",o.veh)+row("Reg. No.",v.reg)+row("Driver",o.driver)+row("Driver No.",d.phone)+row("Tour type",opTypeLabel(o.opType))+row("Guide",o.guide+(o.guideRole?" ("+o.guideRole+")":"")+((o.guideDates&&o.guideDates.length&&o.opType!=="group")?" · "+o.guideDates.length+" date"+(o.guideDates.length===1?"":"s"):""))+row("Guide ID",g.gid)+row("Guide phone",g.phone||o.guidePhone)+((o.guides&&o.guides.length)?row("Other guides",o.guides.map(function(x){var xg=(externalGuides||[]).find(function(y){return y.name===x.name;})||{};var st=(o.guideStatuses||{})[x.name];var own=(st&&st.status&&st.base===(o.status||""))?st.status:"";return x.name+" ("+x.role+(xg.gid?" · "+xg.gid:"")+((x.dates&&x.dates.length&&o.opType!=="group")?" · "+x.dates.length+" date"+(x.dates.length===1?"":"s"):"")+")"+(own?" <span style='color:#7a5a00;font-weight:600'>· "+own+"</span>":"");}).join("<br>")):"")+((o.sessions&&o.sessions.length)?row("Sessions",o.sessions.map(function(x){var names=(x.guides||[]).map(function(g){return g.name+" ("+(g.role||"Lead")[0]+")";}).join(", ");return dShort(x.date)+(names?" — "+names:"");}).join("<br>")):"")+row("Pickup Date",dShort(o.pickupDate))+row("Pickup Location",o.pickupLoc||o.pickup)+row("Drop Date",dShort(o.dropDate))+row("Drop Location",o.dropLoc)+((o.stays&&o.stays.length)?"":row("Stay",o.stay))+"</div>"+
     opLegsSummaryHtml(o)+
     opStaysSummaryHtml(o)+
