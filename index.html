@@ -1014,6 +1014,20 @@ body.ruler-drag{cursor:col-resize}body.ruler-drag *{user-select:none}
 .topbar .iconbtn.gsbtn kbd{position:absolute;right:-4px;bottom:-6px;font-family:var(--font-mono);font-size:9px;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 @media(max-width:768px){.topbar .iconbtn.gsbtn kbd{display:none}}
 
+/* build 408: "Saved to cloud" sign in the top bar */
+.cloud-pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.cloud-pill .cp-d{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+.cloud-pill .cp-s{display:none}
+.cloud-pill.ok{color:#17804f}
+.cloud-pill.busy{color:#9a6b00}
+.cloud-pill.busy .cp-d{animation:cpPulse 1s ease-in-out infinite}
+.cloud-pill.err{color:#b42318;border-color:#f0b3ab;background:#fff3f1}
+html.dark .cloud-pill.ok{color:#5fd39b}
+html.dark .cloud-pill.busy{color:#f2c45a}
+html.dark .cloud-pill.err{color:#ff8a80;border-color:#5c2a27;background:#2a1715}
+@keyframes cpPulse{50%{opacity:.3}}
+@media(max-width:768px){.cloud-pill{height:30px;padding:0 9px}.cloud-pill .cp-t{display:none}.cloud-pill .cp-s{display:inline}}
+
 /* ===== Dark mode: html.dark (Settings → Appearance, or OS setting on "auto") ===== */
 html.dark{color-scheme:dark;
   --ink:#e8eef8;--ink-soft:#9fb0c8;--forest:#8ab8ff;--forest-deep:#b1ccff;
@@ -2528,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 407</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 408</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2537,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 407</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 408</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -2549,6 +2563,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
       <button class="hamburger" onclick="toggleNav(true)" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       <button class="backbtn" id="backBtn" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
       <div class="page-title" style="flex:1"><span id="crumb">Overview</span><b id="ptitle">Dashboard</b></div>
+      <button type="button" class="cloud-pill" id="cloudPill" style="display:none" onclick="cloudSaveNow()" aria-live="polite"><span class="cp-d"></span><span class="cp-t">Saved to cloud</span><span class="cp-s">Saved</span></button>
       <button class="iconbtn rulerbtn" id="rulerBtn" onclick="toggleRuler()" title="Column ruler — drag to resize table columns" aria-label="Toggle column ruler"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg></button>
       <button class="iconbtn bellbtn" id="bellBtn" onclick="go('reminders')" title="Reminders" aria-label="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-n" id="bellN" hidden>0</span></button>
       <button class="iconbtn themebtn" id="themeBtn" onclick="cycleTheme()" title="Theme: day" aria-label="Switch theme"><svg id="themeIco" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -3157,8 +3172,10 @@ var _syncBooting=true;
 var _localDirty=false,_pushInFlight=false;
 function persistData(){
   if(window.__DEMO__)return; /* demo sandbox: never write to disk or cloud — resets fresh each load */
+  var _pjs="";
   try{
-    localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));
+    _pjs=JSON.stringify(collectStore());
+    localStorage.setItem(DATA_KEY,_pjs);
     if(!_syncBooting)localStorage.setItem("ieo_updated",new Date().toISOString());
   }catch(e){}
   if(typeof enrichAllOps==="function")enrichAllOps();
@@ -3171,6 +3188,7 @@ function persistData(){
        otherwise pulls unconditionally and overwrites the new/edited record in memory
        before it was ever pushed (e.g. a manually added vehicle silently vanishing). */
     try{localStorage.setItem("ieo_record_pending","1");}catch(e){}
+    try{if(!_pjs||_saveState!=="saved"||syncStrSig(_pjs)!==_savedSig)saveStatePending();}catch(e){}
   }
   cloudAutoPush();
   if(typeof scheduleRecordPush==="function")scheduleRecordPush();
@@ -4426,10 +4444,75 @@ function syncApplyLocal(d,ts){
   try{sbApply(d,ts,true);localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));}catch(e){}
   _sbApplying=was;
 }
+/* ===== build 408: every save goes to the cloud one record at a time ================
+   After the three-way merge, the console no longer uploads its whole copy. It works
+   out which records differ from the cloud copy it has just read and sends only those
+   to the database function ws_save_changes (supabase/saas/records-save.sql): new,
+   edited and removed records, and changed settings — each edit together with the
+   record as this device saw it in the cloud. The cloud applies them itself and only
+   if those records are still as this device saw them; if another device changed one
+   in between, nothing is saved and this device downloads, merges and tries again.
+   A record this device does not mention is never touched by its save. Until that
+   function is installed, the earlier whole-copy save (build 406) is used.
+   The top bar shows "Saved to cloud" / "Saving…" / "Not saved yet" at all times. */
+var _recSaveMissing=false,_lastSaveMode="";
+/* a record whose only difference is its "last changed" stamp has not changed (the console re-stamps derived copies on load) */
+function syncJR(r){if(r&&typeof r==="object"&&!Array.isArray(r)&&("updatedAt" in r)){var o={};Object.keys(r).forEach(function(k){if(k!=="updatedAt")o[k]=r[k];});return syncJ(o);}return syncJ(r);}
+function syncRecIdOf(r,key){return (key.indexOf("#")<0&&r&&typeof r==="object"&&!Array.isArray(r)&&r.id!=null&&r.id!=="")?String(r.id):null;}
+function syncChanges(merged,cloud){
+  var out=[],keys={};
+  syncKeysOf(merged).concat(syncKeysOf(cloud)).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+    if(k.charAt(0)==="_")return;
+    var M=merged?merged[k]:undefined,C=cloud?cloud[k]:undefined;
+    if(M===undefined)return; /* never removes a whole list or setting */
+    if(Array.isArray(M)&&(Array.isArray(C)||C===undefined)){
+      var mi=syncIndex(M),ci=syncIndex(C||[]);
+      ci.order.forEach(function(key){if(!(key in mi.m))out.push({k:k,op:"del",id:syncRecIdOf(ci.m[key],key),before:ci.m[key]});});
+      mi.order.forEach(function(key,pos){var m=mi.m[key];
+        if(key in ci.m){if(syncJR(m)!==syncJR(ci.m[key]))out.push({k:k,op:"chg",id:syncRecIdOf(m,key),before:ci.m[key],after:m});}
+        else out.push({k:k,op:"add",id:syncRecIdOf(m,key),pos:pos,after:m});
+      });
+    }else if(syncJ(M)!==syncJ(C)){var o={k:k,op:"set",after:M};if(C!==undefined)o.before=C;out.push(o);}
+  });
+  return out;
+}
+function syncRpcMissing(err){var m=String((err&&err.message)||"");return !!err&&(err.code==="PGRST202"||err.code==="42883"||/could not find the function|ws_save_changes.*does not exist/i.test(m));}
+var _saveState="",_saveRetryT=null,_pushBusy=false,_pushAgain=false,_savedSig="";
+function syncStrSig(str){var h=5381,i=str.length;while(i)h=((h*33)^str.charCodeAt(--i))|0;return (h>>>0).toString(36)+"."+str.length.toString(36);}
+function saveMarkClean(){try{_savedSig=syncStrSig(JSON.stringify(collectStore()));}catch(e){_savedSig="";}}
+function saveStateSet(st,msg){
+  _saveState=st;
+  var el=document.getElementById("cloudPill");if(!el)return;
+  if(window.__DEMO__||!st){el.style.display="none";return;}
+  var t={saved:["Saved to cloud","Saved","ok"],pending:["Saving…","Saving…","busy"],saving:["Saving…","Saving…","busy"],
+         offline:["Not saved yet · offline","Not saved","err"],error:["Not saved yet · retrying","Not saved","err"],local:["Not saved to cloud","Not saved","err"]}[st];
+  if(!t){el.style.display="none";return;}
+  var tip={saved:"Everything on this device is saved in the cloud"+(_lastSaveMode==="copy"?" (whole-copy save: the one-record save is not installed yet)":"")+" · "+new Date().toLocaleTimeString(),
+           pending:"Sending your change to the cloud",saving:"Sending your change to the cloud",
+           offline:"You are offline. Your change is on this device only; it is sent to the cloud as soon as the connection is back. Don't sign out or clear this browser until it says Saved to cloud.",
+           error:"Your change is on this device only and has not reached the cloud yet. Trying again every 20 seconds.",
+           local:"Cloud saving is not connected on this device, so changes stay on this device only. Settings → Sync."}[st];
+  el.style.display="";el.className="cloud-pill "+t[2];
+  el.querySelector(".cp-t").textContent=t[0];el.querySelector(".cp-s").textContent=t[1];
+  el.title=tip+(msg?"\n"+msg:"")+(st==="saved"?"":"\nClick to try now.");
+}
+function saveStatePending(){var c=sbConfig();if(!sbClient()||!c||!c.auto)saveStateSet("local");else saveStateSet("pending");}
+function saveRetryLater(){clearTimeout(_saveRetryT);_saveRetryT=setTimeout(function(){if(_saveState!=="saved")cloudPush(true);},20000);}
+function cloudSaveNow(){if(_saveState==="local"){try{go("settings");}catch(e){}return;}if(_saveState!=="saved")cloudPush(true);else{try{cloudResync();}catch(e){}}}
+window.addEventListener("online",function(){if(_saveState==="offline"||_saveState==="error")cloudPush(true);});
+window.addEventListener("beforeunload",function(e){if(window.__DEMO__)return;if(_saveState==="pending"||_saveState==="saving"||_saveState==="offline"||_saveState==="error"){e.preventDefault();e.returnValue="";return "";}});
 async function cloudPush(silent){
+  if(_pushBusy){_pushAgain=true;return;}
+  _pushBusy=true;clearTimeout(_saveRetryT);
+  try{await cloudPushRun(silent);}finally{_pushBusy=false;}
+  if(_pushAgain){_pushAgain=false;cloudAutoPush();}
+}
+async function cloudPushRun(silent){
   var c=sbConfig(),cl=sbClient();
-  if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");return;}
+  if(!cl){if(!silent)sbStatus("Not connected — enter Project URL + anon key and Save first.","err");saveStateSet("local");return;}
   if(silent&&_lastKnownCloudTotal>=30&&totalRecordCount()<_lastKnownCloudTotal*0.2){
+    saveStateSet("error","This device's copy looks incomplete, so it was not uploaded; the cloud copy is being loaded again.");
     console.warn("Auto-push skipped: local data ("+totalRecordCount()+" records) looks drastically smaller than the last known cloud copy ("+_lastKnownCloudTotal+"). Re-pulling instead.");
     try{localStorage.removeItem("ieo_updated");}catch(e){} /* build 382: take the cloud copy back, even if this device's clock says it is newer */
     cloudPull(true);
@@ -4437,10 +4520,11 @@ async function cloudPush(silent){
   }
   var wiped=wipedCollections();
   if(wiped.length){
-    if(silent){console.warn("Auto-push skipped: no "+wiped.join(", ")+" on this device while the cloud copy has some. Re-pulling instead.");try{localStorage.removeItem("ieo_updated");}catch(e){}cloudPull(true);return;}
+    if(silent){saveStateSet("error","This device has no "+wiped.join(", ")+" while the cloud copy has some, so nothing was uploaded; the cloud copy is being loaded again.");console.warn("Auto-push skipped: no "+wiped.join(", ")+" on this device while the cloud copy has some. Re-pulling instead.");try{localStorage.removeItem("ieo_updated");}catch(e){}cloudPull(true);return;}
     if(!confirm("This device has no "+wiped.join(", ")+" but the cloud copy has some. Pushing would erase them on every device. Push anyway?"))return;
   }
   if(!silent)sbStatus("Pushing to cloud…","");
+  if(_saveState!=="saved")saveStateSet("saving");
   try{
     var ts=new Date().toISOString();
     var _tp=performance.now();
@@ -4460,11 +4544,26 @@ async function cloudPush(silent){
         await cloudPull(true,true);continue;
       }
       merged=syncMerge(local,cur.data.data||{},base);merged._syncv=SYNC_V;
-      if(syncSame(merged,cur.data.data||{})){ /* nothing of ours to add: just take the cloud copy */
+      var chs=syncChanges(merged,cur.data.data||{}); /* build 408 */
+      if(!chs.length){ /* nothing of ours to add: just take the cloud copy */
         syncApplyLocal(merged,cur.data.updated_at);syncBaseSave(syncBaseOf(cur.data.data||{}));setLocalUpdated(cur.data.updated_at||ts);
         ts=cur.data.updated_at||ts;done=true;merged=null;break;
       }
       ts=new Date().toISOString();
+      saveStateSet("saving");
+      if(!_recSaveMissing){ /* build 408: only the records that changed */
+        var rpc=await cl.rpc("ws_save_changes",{p_ws:ws,p_changes:chs});
+        if(rpc.error&&syncRpcMissing(rpc.error))_recSaveMissing=true;
+        else{
+          if(rpc.error)throw rpc.error;
+          if(!rpc.data||typeof rpc.data!=="object")throw new Error("no answer from the cloud — will try again");
+          var rr=rpc.data;
+          if(rr.ok){done=true;_lastSaveMode="records";if(rr.updated_at)ts=rr.updated_at;}
+          else if(rr.conflicts)console.warn("sync: changed on another device meanwhile — merging again",rr.conflicts);
+          continue; /* saved, or another device changed one of these records: fetch, merge and try again */
+        }
+      }
+      _lastSaveMode="copy";
       var upd=await cl.from("workspaces").update({data:merged,updated_at:ts}).eq("id",ws).eq("updated_at",cur.data.updated_at).select("updated_at");
       if(upd.error)throw upd.error;
       if(upd.data&&upd.data.length){done=true;if(upd.data[0].updated_at)ts=upd.data[0].updated_at;}
@@ -4479,8 +4578,13 @@ async function cloudPush(silent){
     setLocalUpdated(ts);
     _lastKnownCloudTotal=totalRecordCount();
     if(!_perRecordActive){_localDirty=false;try{localStorage.removeItem("ieo_record_pending");}catch(e){}} /* blob mode: this push carried the change up */
-    if(!silent)sbStatus("Pushed to cloud ✓ "+new Date().toLocaleTimeString(),"ok");
-  }catch(e){if(!silent)sbStatus("Push failed: "+(e.message||e),"err");}
+    if(!silent)sbStatus("Pushed to cloud ✓ "+new Date().toLocaleTimeString()+(_lastSaveMode==="records"?" (one record at a time)":""),"ok");
+    saveMarkClean();saveStateSet("saved");
+  }catch(e){
+    if(!silent)sbStatus("Push failed: "+(e.message||e),"err");
+    saveStateSet(navigator.onLine===false?"offline":"error",String((e&&e.message)||e||""));
+    saveRetryLater();
+  }
 }
 /* Returns a status so callers (cloudInit especially) can tell whether it's actually
    safe to push afterwards: 'applied' | 'kept-local' | 'empty' | 'failed'. Never
@@ -4537,7 +4641,7 @@ async function cloudPull(silent,force){
       });
     }
     else{try{stashLocalData("sync-v2");}catch(e){}merged=Object.assign({},cd);}
-    var ours=!syncSame(merged,cd);
+    var ours=syncChanges(merged,cd).length>0; /* build 408: a re-stamped "last changed" time alone is not a change of ours */
     _sbApplying=true;
     sbApply(merged,cloudTs,true);
     try{localStorage.setItem(DATA_KEY,JSON.stringify(collectStore()));}catch(e){}
@@ -4545,7 +4649,8 @@ async function cloudPull(silent,force){
     setLocalUpdated(cloudTs||new Date().toISOString());
     refreshUI();
     _sbApplying=false;
-    if(ours){_localDirty=true;try{localStorage.setItem("ieo_record_pending","1");}catch(e){}}
+    if(ours){_localDirty=true;try{localStorage.setItem("ieo_record_pending","1");}catch(e){}try{saveStateSet("pending");}catch(e){}}
+    else saveMarkClean();
     if(!silent)sbStatus("Pulled from cloud ✓ "+new Date().toLocaleTimeString(),"ok");
     return ours?"merged":"applied";
   }catch(e){_sbApplying=false;if(!silent)sbStatus("Pull failed: "+(e.message||e),"err");return "failed";}
@@ -4636,8 +4741,11 @@ async function cloudInit(){
       else cloudEmptyNotice(c.ws||"default");
     }
     if(_perRecordActive)pushAllRecords();
+    if(result==="failed")saveStateSet(navigator.onLine===false?"offline":"error","The cloud copy could not be read.");
+    else if(!_localDirty&&_saveState!=="error")saveStateSet("saved");
   }else{
     _syncBooting=false;
+    if(c&&sbClient())saveStateSet("local");
   }
   _sbReady=true;
   /* Pull + auto-process incoming form submissions right away, so a driver/guide who
