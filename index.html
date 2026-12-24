@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 413</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 414</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 413</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 414</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -13419,8 +13419,11 @@ function subSourceLabel(s){
   if(v==="messenger")return "Messenger";
   return "Web form";
 }
+/* build 414: a record made from a form gets an id taken from the form's own id, so two
+   devices that process the same new form make the SAME record (merged by sync), not two. */
+function subFixedId(list,pre,s,extra){var id=pre+String((s&&s.id)||"")+(extra||"");return (s&&s.id&&!(list||[]).some(function(x){return x&&x.id===id;}))?id:"";}
 function leadFromSub(s){
-  return {id:"L"+Date.now()+Math.floor(Math.random()*100),name:s.name||"—",country:s.country||"—",
+  return {id:subFixedId(leads,"LF-",s)||("L"+Date.now()+Math.floor(Math.random()*100)),name:s.name||"—",country:s.country||"—",
     phone:s.phone||"",email:s.email||"",tour:s.tour||"—",date:(s.start_date||"").slice(0,7)||"—",
     notes:(s.data&&s.data.message)||"",stage:"New",src:subSourceLabel(s),fromSub:s.id};
 }
@@ -13448,7 +13451,7 @@ function addOrUpdateCustomer(s){
   if(!s.name)return;
   var d=s.data||{};
   var c=findCustomer(s.name,s.email,s.phone);
-  if(!c){c={name:s.name,tours:0,repeat:false,pay:"Deposit"};ensureClientId(c);customers.unshift(c);}
+  if(!c){c={name:s.name,tours:0,repeat:false,pay:"Deposit"};var _fx=subFixedId(customers,"CF-",s);if(_fx)c.id=_fx;ensureClientId(c);customers.unshift(c);}
   ensureClientId(c);
   c.type=(s.type==="interest"?"Lead":"Client");
   c.tours=(c.tours||0)+1;c.repeat=(c.tours>1);
@@ -13465,7 +13468,7 @@ function addOrUpdateCustomer(s){
   });
   pushCustomer(c);
   /* every additional participant on the form gets a record with their own details */
-  subParticipants(s).forEach(function(p){if(p.name)ensureCustomer(p.name,{email:p.email,phone:p.phone,country:s.country,gender:p.gender,hotel:p.hotel,ebird:p.ebird,tourId:d.tourId||"",tour:s.tour||"",start:s.start_date||"",end:s.end_date||""});});
+  subParticipants(s).forEach(function(p,pi){if(p.name)ensureCustomer(p.name,{fixId:subFixedId(customers,"CF-",s,"-"+(pi+1)),email:p.email,phone:p.phone,country:s.country,gender:p.gender,hotel:p.hotel,ebird:p.ebird,tourId:d.tourId||"",tour:s.tour||"",start:s.start_date||"",end:s.end_date||""});});
 }
 /* Make sure a person exists in the Customer Database (by name), filling in any
    details we have. Used for booking POCs and every listed party member. */
@@ -13473,7 +13476,7 @@ function ensureCustomer(name,opts){
   name=(name||"").trim();if(!name||name==="—")return null;
   opts=opts||{};
   var c=findCustomer(name,opts.email,opts.phone);
-  if(!c){c={name:name,tours:1,repeat:false,pay:"Deposit",type:"Client"};ensureClientId(c);customers.unshift(c);}
+  if(!c){c={name:name,tours:1,repeat:false,pay:"Deposit",type:"Client"};if(opts.fixId&&!customers.some(function(x){return x&&x.id===opts.fixId;}))c.id=opts.fixId;ensureClientId(c);customers.unshift(c);}
   ensureClientId(c);if(!c.type)c.type="Client";
   if(opts.country)c.country=opts.country;
   if(opts.email)c.email=opts.email;
@@ -13594,7 +13597,7 @@ function makeBookingFromSub(s){
           bookings.find(function(b){return (b.guest||"").toLowerCase()===(s.name||"").toLowerCase()&&b.tour===(t?t.id:"")&&b.start===(s.start_date||(t?t.start:""));});
   if(!dup){
     var start=s.start_date||(t?t.start:"");var end=s.end_date||(t?t.end:start);
-    var nb={id:"B"+Date.now()+Math.floor(Math.random()*100),fromSub:s.id,bookingDate:dShort(new Date()),tour:t?t.id:"",customTour:t?"":(s.tour||""),guest:s.name||"—",members:(s.data&&Array.isArray(s.data.participants)?s.data.participants.map(function(p){return p&&p.name;}).filter(Boolean).join(", "):""),participants:subParticipants(s),party:s.party||1,country:s.country||"—",address:(s.data&&s.data.address)||"",city:(s.data&&s.data.city)||"",state:(s.data&&s.data.state)||"",email:s.email||"",phone:s.phone||"",status:"Confirmed",pay:"Deposit",notes:(s.data&&(s.data.message||s.data.medical))||"",start:start,end:end,deposit:0,lastPendingDate:"",documents:(s.data&&Array.isArray(s.data.documents)?s.data.documents:[])};
+    var nb={id:subFixedId(bookings,"BF-",s)||("B"+Date.now()+Math.floor(Math.random()*100)),fromSub:s.id,bookingDate:dShort(new Date()),tour:t?t.id:"",customTour:t?"":(s.tour||""),guest:s.name||"—",members:(s.data&&Array.isArray(s.data.participants)?s.data.participants.map(function(p){return p&&p.name;}).filter(Boolean).join(", "):""),participants:subParticipants(s),party:s.party||1,country:s.country||"—",address:(s.data&&s.data.address)||"",city:(s.data&&s.data.city)||"",state:(s.data&&s.data.state)||"",email:s.email||"",phone:s.phone||"",status:"Confirmed",pay:"Deposit",notes:(s.data&&(s.data.message||s.data.medical))||"",start:start,end:end,deposit:0,lastPendingDate:"",documents:(s.data&&Array.isArray(s.data.documents)?s.data.documents:[])};
     if(!nb.lastPendingDate)nb.lastPendingDate=autoDueFor(!!(t&&t.tourType==="session"),start)||"";
     bookings.unshift(nb);
     addOrUpdateCustomer(s);
@@ -13638,6 +13641,12 @@ function autoProcessSubmissions(){
        already there), so re-running on each sync is safe and can't double-count.
        Deleting the record retires its submission (see deleteBooking /
        retireSourceSub), so this never resurrects a deliberate delete. */
+    /* build 414: a guest or interest form makes its records ONCE — the first time any device
+       sees it after the switch-over (subCutover, build 410). A record that is missing later
+       (deleted, or never made) is not rebuilt by itself: the Inbox's "Create booking" /
+       "Add to CRM" buttons do that when the owner presses them. */
+    if((s.type==="client"||s.type==="interest")&&(!subCutover||subApplied(s))){markSubProcessed(s.id);return;}
+    if(s.type==="client"||s.type==="interest")markSubApplied(s.id);
     if(s.type==="client"){
       if(!bookings.some(function(b){return b.fromSub===s.id;})){makeBookingFromSub(s);changed=true;}
       if(s.status!=="booked"){s.status="booked";saveSubmissionRow(s);changed=true;}
@@ -13656,7 +13665,7 @@ function autoProcessSubmissions(){
         else if(!findCustomer(s.name,s.email,s.phone)){addOrUpdateCustomer(s);changed=true;}
       }
       else if(!findCustomer(s.name,s.email,s.phone)){addOrUpdateCustomer(s);changed=true;}
-      if(!leads.find(function(l){return (l.name||"").toLowerCase()===(s.name||"").toLowerCase()&&l.tour===(s.tour||"—");})){
+      if(!leads.find(function(l){return l.fromSub===s.id||((l.name||"").toLowerCase()===(s.name||"").toLowerCase()&&l.tour===(s.tour||"—"));})){
         leads.unshift(leadFromSub(s));changed=true;}
       var want=isForm?"booked":"lead-added";
       if(s.status!==want){s.status=want;saveSubmissionRow(s);changed=true;}
