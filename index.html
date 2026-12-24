@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 409</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 409b</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 409</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 409b</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -6640,7 +6640,7 @@ function viewDashboard(){
     "<div class='grid-2' style='margin-top:16px'>"+
       "<div class='card card-pad'>"+
         "<div class='h-sec' style='margin-bottom:8px;font-size:15px'>Pending follow-ups</div>"+
-        leads.filter(l=>["New","Contacted","FollowUp"].includes(l.stage)).slice(0,4).map(l=>"<div class='list-row'><div class='ic'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M22 16.92v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.6-1.6a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2z'/></svg></div><div class='meta'><div class='t'>"+l.name+" · "+l.country+"</div><div class='s'>"+l.tour+"</div></div><span class='pill plain'>"+STAGES.find(s=>s[0]===l.stage)[1]+"</span><button class='del-btn' data-action='deleteLead' data-arg='"+l.id+"' title='Delete' style='width:32px;height:32px;border-radius:7px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--coral);flex-shrink:0'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div>").join("")+
+        leads.filter(l=>["New","Contacted","FollowUp"].includes(l.stage)).slice(0,4).map(l=>"<div class='list-row'><div class='ic'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M22 16.92v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.7.6 2.5a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.6-1.6a2 2 0 0 1 2.1-.5c.8.3 1.6.5 2.5.6a2 2 0 0 1 1.7 2z'/></svg></div><div class='meta'><div class='t'>"+escH(l.name)+" · "+escH(l.country)+"</div><div class='s'>"+escH(l.tour)+"</div></div><span class='pill plain'>"+STAGES.find(s=>s[0]===l.stage)[1]+"</span><button class='del-btn' data-action='deleteLead' data-arg='"+l.id+"' title='Delete' style='width:32px;height:32px;border-radius:7px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--coral);flex-shrink:0'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div>").join("")+
       "</div>"+
       "<div class='card card-pad'>"+
         "<div class='h-sec' style='margin-bottom:8px;font-size:15px'>Vehicle status</div>"+
@@ -12997,7 +12997,74 @@ function clearReqFilter(){
   if(f)f.value="";if(t)t.value="";if(c)c.style.display="none";
   renderRequests();
 }
-function saveSubmissionRow(s){var cl=sbClient();if(cl&&s&&s._rowid)cl.from("workspaces").update({data:s,updated_at:new Date().toISOString()}).eq("id",s._rowid).then(function(){});}
+/* ===== build 409b: text from outside is made harmless before the console uses it =====
+   Website forms, the lead intake, the guide/driver apps and reservation reply links all arrive
+   as form messages, typed by people outside the company. Each message is cleaned as it is
+   loaded, before it is shown or turned into a booking, customer or lead: < > " ' ` \ become
+   look-alike characters (‹ › ” ’ ’ /), an & that could start an HTML code becomes ＆, control
+   characters are dropped, and a link is kept only if it is http(s) or a data file that cannot
+   run code. Names that exactly match the console's own guides, drivers, team or tours are kept
+   as they are. The stored message itself is never changed: a status change writes back the
+   original text with only the new status. */
+function escH(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function subTrustedNames(){
+  var m={},add=function(n){if(typeof n==="string"&&n)m[n]=1;};
+  try{(externalGuides||[]).forEach(function(x){if(x)add(x.name);});}catch(e){}
+  try{(drivers||[]).forEach(function(x){if(x)add(x.name);});}catch(e){}
+  try{(typeof operators!=="undefined"?operators:[]).forEach(function(x){if(x)add(x.name);});}catch(e){}
+  try{(tours||[]).forEach(function(x){if(x){add(x.name);add(x.code);}});}catch(e){}
+  return m;
+}
+function subCleanText(s){
+  return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u2028\u2029]/g,"")
+    .replace(/</g,"\u2039").replace(/>/g,"\u203A").replace(/"/g,"\u201D").replace(/'/g,"\u2019").replace(/`/g,"\u2019").replace(/\\/g,"/")
+    .replace(/&(?=[#A-Za-z0-9])/g,"\uFF06");
+}
+var SUB_URL_RE=/^(javascript|vbscript|livescript|data|mhtml|file|blob):/i;
+function subCleanUrl(s){
+  var v=String(s).trim().replace(/[\u0000-\u001F\u007F\u2028\u2029]/g,"");
+  var pct=function(c){return "%"+("0"+c.charCodeAt(0).toString(16).toUpperCase()).slice(-2);};
+  if(/^data:/i.test(v)){
+    if(/^data:\s*(text\/html|image\/svg|application\/xhtml|text\/xml|application\/xml|text\/javascript|application\/(x-)?javascript|application\/ecmascript|text\/ecmascript)/i.test(v))return "";
+    return v.replace(/[\s"'<>`\\]/g,function(c){return /\s/.test(c)?"":pct(c);});
+  }
+  if(/^https?:\/\//i.test(v))return v.replace(/[\s"'<>`\\]/g,pct).replace(/&(?=#|[A-Za-z]+;)/g,"%26");
+  return ""; /* javascript:, vbscript:, file:, blob: … are dropped */
+}
+function subCleanVal(v,key,depth,T){
+  if(v==null||typeof v==="number"||typeof v==="boolean")return v;
+  if(depth>8)return null;
+  if(typeof v==="string"){
+    if(T[v])return v;
+    if(key==="segKey"){var m=/^([0-9-]*)\|(.*)$/.exec(v);if(v==="primary"||(m&&T[m[2]]&&/^(\d{4}-\d{2}-\d{2})?$/.test(m[1])))return v;}
+    var bare=v.replace(/[\s\u0000-\u001F]/g,"");
+    if(/^data:[\w.+-]+\/[\w.+-]+[;,]/i.test(bare))return subCleanUrl(v);  /* an attached file */
+    if(/^https?:\/\/\S+$/i.test(v.trim()))return subCleanUrl(v);       /* a single web link */
+    var t=subCleanText(v);
+    if(SUB_URL_RE.test(t.replace(/[\s\u0000-\u001F]/g,"")))t=t.replace(":","\u2236"); /* "javascript:…" can never act as a link */
+    return t;
+  }
+  if(Array.isArray(v))return v.slice(0,500).map(function(x){return subCleanVal(x,key,depth+1,T);});
+  if(typeof v==="object"){var o={};Object.keys(v).slice(0,300).forEach(function(k){var nk=subCleanText(k).replace(/\s+/g," ").slice(0,80);if(!nk||nk==="__proto__"||nk==="constructor"||nk==="prototype")return;o[nk]=subCleanVal(v[k],nk,depth+1,T);});return o;}
+  return null;
+}
+function subCleanId(v){return String(v==null?"":v).replace(/[^A-Za-z0-9_.:\-]/g,"").slice(0,120);}
+function subClean(raw,T){
+  raw=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+  var o=subCleanVal(raw,"",0,T)||{};
+  if(raw.id!=null)o.id=subCleanId(raw.id);
+  if(raw.type!=null)o.type=String(raw.type).replace(/[^A-Za-z0-9_\-]/g,"").slice(0,40);
+  if(raw.status!=null)o.status=String(raw.status).replace(/[^A-Za-z0-9_\-]/g,"").slice(0,40);
+  if(raw.created_at!=null){var t=String(raw.created_at);o.created_at=/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(t)?t:"";}
+  return o;
+}
+/* rows from the cloud: {id,data} → same rows with cleaned data (the original stays in _subRowCache) */
+function subCleanRows(rows){var T=subTrustedNames();return (rows||[]).map(function(row){return row?{id:row.id,data:subClean(row.data,T)}:row;});}
+function subCleanLegacy(res){try{var d=res&&res.data&&res.data.data;if(d&&Array.isArray(d.list)){var T=subTrustedNames();d.list=d.list.map(function(x){return subClean(x,T);});}}catch(e){}}
+function saveSubmissionRow(s){var cl=sbClient();if(!(cl&&s&&s._rowid))return;
+  /* build 409b: write back the ORIGINAL message with only the new status — never the cleaned copy */
+  var c=_subRowCache[s._rowid],out=(c&&c.data&&typeof c.data==="object")?Object.assign({},c.data,{status:s.status}):s;
+  cl.from("workspaces").update({data:out,updated_at:new Date().toISOString()}).eq("id",s._rowid).then(function(){});}
 /* Locally-persisted guard so a submission is auto-processed exactly once on this
    device, even for legacy rows that can't write their status back to the cloud.
    Without this, legacy submissions (no _rowid) were re-converted on every load,
@@ -13050,7 +13117,7 @@ function loadSubmissions(force){
       if(body)body.innerHTML="<div class='empty' style='line-height:1.7'><b>Couldn't load submissions</b><br>"+String(err.message||err.code||"permission denied").replace(/</g,"&lt;")+"<br><br>This is a one-time database permission that needs enabling. In your <b>Supabase dashboard → SQL Editor</b>, run <code>supabase/saas/fix-inbox.sql</code> from the repo once, then tap Refresh. It only sets read permission for your own inbox — it changes no data.</div>";
       return;
     }
-    var rows=(r[0]&&r[0].data)||[];
+    var rows=subCleanRows((r[0]&&r[0].data)||[]);subCleanLegacy(r[1]); /* build 409b */
     var list=rows.map(function(row){var o=Object.assign({},row.data);o._rowid=row.id;return o;});
     var legacy=(r[1]&&r[1].data&&r[1].data.data&&r[1].data.data.list)||[];
     _submissions=list.concat(legacy).filter(function(s){return !subDeleted(s.id);}).sort(function(a,b){return (b.created_at||"").localeCompare(a.created_at||"");});
@@ -13087,37 +13154,37 @@ function renderRequests(){
       if(k==="licenseDoc"||k==="idDoc"||(typeof v==="string"&&/^(data:|https?:\/\/)/.test(v))){
         html="<a href='#' onclick=\"event.preventDefault();openSubDocKey('"+s.id+"','"+k+"')\">View document ↗</a>"; /* opened via blob URL — data: URIs are blocked as direct links */
       }else if(Array.isArray(v)){
-        if(k==="vehicles")html=v.map(function(x){return x&&(x.name||"")+(x.reg?" ("+x.reg+")":"")+(x.seats?" · "+x.seats+" seats":"");}).filter(Boolean).join(", ")||"—";
-        else if(k==="participants")html=v.map(function(x){if(!x)return "";var bits=[x.gender,x.phone,x.email,x.hotel].filter(Boolean).join(" · ");return (x.name||"—")+(bits?" ("+bits+")":"");}).filter(Boolean).join("<br>")||"—";
-        else html=v.map(function(x){return (x&&typeof x==="object")?(x.name||"item"):String(fmtVal(x));}).join(", ");
+        if(k==="vehicles")html=v.map(function(x){return x&&escH((x.name||"")+(x.reg?" ("+x.reg+")":"")+(x.seats?" · "+x.seats+" seats":""));}).filter(Boolean).join(", ")||"—";
+        else if(k==="participants")html=v.map(function(x){if(!x)return "";var bits=[x.gender,x.phone,x.email,x.hotel].filter(Boolean).join(" · ");return escH((x.name||"—")+(bits?" ("+bits+")":""));}).filter(Boolean).join("<br>")||"—";
+        else html=v.map(function(x){return escH((x&&typeof x==="object")?(x.name||"item"):String(fmtVal(x)));}).join(", ");
       }else if(typeof v==="object"){
-        html=(v.name||JSON.stringify(v));
+        html=escH(v.name||JSON.stringify(v));
       }else if(v===true){
         html="Yes";
       }else{
-        html=String(fmtVal(v));if(html.length>140)html=html.slice(0,140)+"…";
+        html=String(fmtVal(v));if(html.length>140)html=html.slice(0,140)+"…";html=escH(html);
       }
-      rows+="<div class='kv'><span>"+(LBL[k]||k)+"</span><em>:</em><b>"+html+"</b></div>";
+      rows+="<div class='kv'><span>"+escH(LBL[k]||k)+"</span><em>:</em><b>"+html+"</b></div>";
     });
     if(d.documents&&d.documents.length){
       rows+="<div class='kv' style='grid-column:1/-1'><span>Documents</span><em>:</em><b>"+d.documents.map(function(doc,di){
         var nm=(typeof doc==="string")?"file":(doc.name||"file");
         var has=(typeof doc==="string")?doc:doc.url;
-        if(has)return "<a href='#' onclick=\"event.preventDefault();openSubDocIdx('"+s.id+"',"+di+")\">"+nm+"</a>";
-        return nm+(doc.note?" ("+doc.note+")":"");
+        if(has)return "<a href='#' onclick=\"event.preventDefault();openSubDocIdx('"+escH(s.id)+"',"+di+")\">"+escH(nm)+"</a>";
+        return escH(nm+(doc.note?" ("+doc.note+")":""));
       }).join(" · ")+"</b></div>";
     }
     var dates=(s.start_date?dDash(s.start_date)+(s.end_date?" – "+dDash(s.end_date):""):"");
-    var statusPill="<span class='pill "+(s.status==="accepted"?"completed":s.status==="declined"?"full":"open")+"'>"+(s.status||"new")+"</span>";
+    var statusPill="<span class='pill "+(s.status==="accepted"?"completed":s.status==="declined"?"full":"open")+"'>"+escH(s.status||"new")+"</span>";
     var acts="";
     if(s.type==="interest")acts="<button class='btn btn-primary btn-sm' onclick=\"convertToLead('"+s.id+"')\">Add as lead</button><button class='btn btn-sea btn-sm' onclick=\"convertToBooking('"+s.id+"')\">Create booking</button>";
     else if(s.type==="client")acts="<button class='btn btn-primary btn-sm' onclick=\"convertToBooking('"+s.id+"')\">Create / update booking</button>";
     else if(s.type==="guide")acts="<button class='btn btn-sea btn-sm' onclick=\"setSubStatus('"+s.id+"','accepted')\">Accept</button><button class='btn btn-ghost btn-sm' onclick=\"setSubStatus('"+s.id+"','declined')\">Decline</button>";
     if(s.phone)acts+="<button class='btn btn-ghost btn-sm' onclick=\"replySub('"+s.id+"','wa')\">WhatsApp</button>";
     if(s.email)acts+="<button class='btn btn-ghost btn-sm' onclick=\"replySub('"+s.id+"','email')\">Email</button>";
-    return "<div class='card req-card'><div class='req-top'><div><span class='req-type'>"+(TYPEN[s.type]||s.type)+"</span> "+statusPill+"<div class='req-name'>"+(s.name||"—")+"</div>"+
-      "<div class='req-sub'>"+[s.phone,s.email,s.country].filter(Boolean).join(" · ")+"</div></div>"+
-      "<div class='req-meta'>"+(s.tour?"<div>"+s.tour+"</div>":"")+(dates?"<div>"+dates+"</div>":"")+(s.party?"<div>"+s.party+" pax</div>":"")+"</div></div>"+
+    return "<div class='card req-card'><div class='req-top'><div><span class='req-type'>"+escH(TYPEN[s.type]||s.type)+"</span> "+statusPill+"<div class='req-name'>"+escH(s.name||"—")+"</div>"+
+      "<div class='req-sub'>"+escH([s.phone,s.email,s.country].filter(Boolean).join(" · "))+"</div></div>"+
+      "<div class='req-meta'>"+(s.tour?"<div>"+escH(s.tour)+"</div>":"")+(dates?"<div>"+escH(dates)+"</div>":"")+(s.party?"<div>"+escH(s.party)+" pax</div>":"")+"</div></div>"+
       (rows?"<div class='req-kv'>"+rows+"</div>":"")+
       "<div class='req-acts'>"+acts+"<button class='btn btn-ghost btn-sm' onclick=\"deleteSub('"+s.id+"')\" style='color:var(--coral)'>Delete</button></div></div>";
   }).join("");
