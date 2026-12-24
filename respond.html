@@ -63,25 +63,39 @@ const LINKCODE=new URLSearchParams(location.search).get("k")||""; /* build 412: 
 var sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){}
 function showErr(m){var b=document.getElementById("err");b.textContent=m;b.style.display="block";}
 function dmy(s){if(!s)return "—";var d=new Date(s);if(isNaN(d))return s;function p(n){return(n<10?"0":"")+n;}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();}
-function fmt(n){return "₹"+Math.round(n||0).toLocaleString("en-IN");}
+function fmt(n){return "₹"+Math.round(Number(n)||0).toLocaleString("en-IN");}
+function esc(v){return String(v==null?"":v).replace(/[&<>"'`]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c];});}
+/* build 420: the request is shown only to a link with its code (reply-link-lock.sql); before that SQL is run,
+   the number-only lookup is still used */
+async function fetchRequest(){
+  if(LINKCODE){
+    var r3=await sb.rpc("get_reservation_public",{p_ws:WORKSPACE,p_rid:rid,p_token:LINKCODE});
+    if(!r3.error)return r3; /* the code-checked lookup answered (a request, or "not found") */
+  }
+  var r1=await sb.rpc("get_reservation_public",{p_rid:rid}); /* before reply-link-lock.sql is run */
+  if(r1.error&&(String(r1.error.code||"")==="PGRST202"||/could not find the function|does not exist/i.test(r1.error.message||"")))
+    return LINKCODE?{data:{error:"not_found"}}:{old:true};
+  return r1;
+}
 var chosen="";
 function pick(v){chosen=v;document.querySelectorAll(".opt").forEach(function(o){o.classList.toggle("sel",o.dataset.v===v);});}
 
 async function load(){
   if(!sb||!rid){showErr("This link is invalid or the service is unavailable.");return;}
   try{
-    var res=await sb.rpc("get_reservation_public",{p_rid:rid});
+    var res=await fetchRequest();
+    if(res.old){document.getElementById("detail").innerHTML="";showErr("This is an older link and no longer opens, to keep the request private. Please ask for the link to be sent again.");return;}
     var r=res.data;
-    if(res.error||!r||r.error){showErr("This request could not be found. It may have been withdrawn.");return;}
+    if(res.error||!r||r.error){showErr("This request could not be found. It may have been withdrawn, or a newer link was sent.");return;}
     document.getElementById("detail").innerHTML=
       "<div class='det'>"+
-        "<div class='row'><span>Tour</span><b>"+(r.tour||"—")+"</b></div>"+
-        "<div class='row'><span>Dates</span><b>"+dmy(r.date)+(r.endDate?" – "+dmy(r.endDate):"")+"</b></div>"+
-        "<div class='row'><span>Location</span><b>"+(r.location||"—")+"</b></div>"+
-        (r.guideName?"<div class='row'><span>Guide Name</span><b>"+r.guideName+"</b></div>":"")+
+        "<div class='row'><span>Tour</span><b>"+esc(r.tour||"—")+"</b></div>"+
+        "<div class='row'><span>Dates</span><b>"+esc(dmy(r.date)+(r.endDate?" – "+dmy(r.endDate):""))+"</b></div>"+
+        "<div class='row'><span>Location</span><b>"+esc(r.location||"—")+"</b></div>"+
+        (r.guideName?"<div class='row'><span>Guide Name</span><b>"+esc(r.guideName)+"</b></div>":"")+
         "<div class='row'><span>Guide fee</span><b>"+fmt(r.guideFee)+"</b></div>"+
         "<div class='row'><span>Referral commission</span><b>"+fmt(r.referral)+"</b></div>"+
-        (r.notes?"<div class='row'><span>Notes</span><b>"+r.notes+"</b></div>":"")+
+        (r.notes?"<div class='row'><span>Notes</span><b>"+esc(r.notes)+"</b></div>":"")+
       "</div>"+
       "<label>Your name</label><input id='gname' placeholder='Your name / organisation'>"+
       "<label>Your response</label>"+

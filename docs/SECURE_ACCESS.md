@@ -393,26 +393,33 @@ end;
 $$;
 grant execute on function public.driver_trips(text,text) to anon, authenticated;
 
-create or replace function public.get_reservation_public(p_rid text)
+-- The reply page shows a request only to a link that carries its code (build 420;
+-- the same as supabase/saas/reply-link-lock.sql). A number-only lookup must not exist:
+-- reservation numbers are "R" + a time and can be guessed.
+create or replace function public.get_reservation_public(p_ws text, p_rid text, p_token text)
 returns jsonb
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  ws jsonb; r jsonb;
+language plpgsql stable security definer set search_path = public as $$
+declare ws jsonb; r jsonb; wsid text; h text;
 begin
-  select data into ws from workspaces where id = 'island-explorer';
+  if length(coalesce(p_token,'')) < 12 or coalesce(p_rid,'') = '' then return jsonb_build_object('error','not_found'); end if;
+  wsid := coalesce(nullif(p_ws,''),'island-explorer');
+  if wsid like 'sub\_%' escape '\' or wsid = 'ieo_submissions' then return jsonb_build_object('error','not_found'); end if;
+  ws := (select data from public.workspaces where id = wsid and data ? 'tours');
   if ws is null then return jsonb_build_object('error','not_found'); end if;
-  select x into r from jsonb_array_elements(coalesce(ws->'reservations','[]'::jsonb)) x
-    where x->>'id' = p_rid limit 1;
+  h := encode(sha256(convert_to(p_token,'UTF8')),'hex');
+  r := (select x from jsonb_array_elements(coalesce(ws->'reservations','[]'::jsonb)) x
+         where x->>'id' = p_rid
+           and (coalesce(x->>'tokenHash','') = h
+                or (jsonb_typeof(x->'tokenHashes') = 'array' and x->'tokenHashes' ? h))
+         limit 1);
   if r is null then return jsonb_build_object('error','not_found'); end if;
   return jsonb_build_object('tour',r->'tour','date',r->'date','endDate',r->'endDate',
     'location',r->'location','guideName',r->'guideName','guideFee',r->'guideFee',
     'referral',r->'referral','notes',r->'notes');
-end;
-$$;
-grant execute on function public.get_reservation_public(text) to anon, authenticated;
+end $$;
+revoke all on function public.get_reservation_public(text, text, text) from public;
+grant execute on function public.get_reservation_public(text, text, text) to anon, authenticated;
+drop function if exists public.get_reservation_public(text);
 ```
 
 ## If Guide/Driver sign-in is slow (10+ seconds)
