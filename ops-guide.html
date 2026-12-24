@@ -199,7 +199,7 @@ input,textarea,select{border-radius:6px;border-color:var(--line);font-size:14px}
     <div class="g-title">Sign in</div>
     <div class="g-sub">Your phone number and the login code from Island Explorer.</div>
     <label for="gatePhone">Phone number</label><div class="g-field"><input id="gatePhone" type="tel" autocomplete="tel" placeholder="Registered phone number" onkeydown="if(event.key==='Enter')document.getElementById('gateCode').focus()"></div>
-    <label for="gateCode">Login code</label><div class="g-field"><input id="gateCode" inputmode="numeric" autocomplete="one-time-code" placeholder="4-digit code" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <label for="gateCode">Login code</label><div class="g-field"><input id="gateCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Your login code" onkeydown="if(event.key==='Enter')doLogin()"></div>
     <button class="btn" id="loginBtn" onclick="doLogin()"><span class="spin"></span><span class="lbl">View my operations</span></button>
     <div class="g-saved" id="gateSaved"><span class="tick">✓</span><span id="gateSavedTxt">Saved on this phone — works offline</span></div>
     <div class="g-alt">
@@ -326,6 +326,7 @@ async function backgroundRefresh(){
     if(res&&!res.error&&res.data&&!res.data.error){
       _netOk=true;
       myGuide=res.data.guide;allOps=res.data.ops||[];myWs=res.data.workspace||myWs;
+      if(myGuide&&myGuide.code)myCode=String(myGuide.code);
       allOps.forEach(function(o){if(o.legs&&o.legs.length)o.legs.sort(function(a,b){if(!a.start)return b.start?1:0;if(!b.start)return -1;return a.start.localeCompare(b.start);});});
       allVehicles=res.data.vehicles||[];allDrivers=res.data.drivers||[];
       saveSession();renderList();updateNet();
@@ -369,6 +370,12 @@ window.addEventListener("load",async function(){
 });
 function rpcTimed(name,args,ms){return Promise.race([sb.rpc(name,args),new Promise(function(r){setTimeout(function(){r({error:{message:"timeout — no connection"}});},ms||7000);})]);}
 
+function appLoginErr(d){d=d||{};
+  if(d.error==="locked"){var t="";try{t=new Date(d.until).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}catch(e){}
+    return "Too many wrong codes, so sign-in is paused"+(t?" until "+t:"")+". If this wasn't you, ask Island Explorer to lift the pause.";}
+  if(d.error==="code_changed")return "Your login code has changed. Ask Island Explorer for your new code.";
+  return "Phone number or code didn't match."+(d.tries_left!=null&&d.tries_left<=2?" "+d.tries_left+" more wrong "+(d.tries_left===1?"try":"tries")+" and sign-in pauses for a while.":"");
+}
 async function doLogin(){
   showErr("");showOk("");
   var phone=normPhone(document.getElementById("gatePhone").value);
@@ -392,9 +399,10 @@ async function doLogin(){
     if(res.error){_netOk=false;if(await offlineRestore(phone,code)){done();return;}
       if(netLikeErr(res.error.message))return failOffline(OFFLINE_MSG);
       return fail("Sign-in service error: "+(res.error.message||"unknown")+".");}
-    if(!res.data||res.data.error){_netOk=true;return fail("Phone number or code didn't match.");}
+    if(!res.data||res.data.error){_netOk=true;return fail(appLoginErr(res.data));}
     _netOk=true;
     myGuide=res.data.guide;myPhone=phone;myCode=code;myWs=res.data.workspace||myWs;
+    if(myGuide&&myGuide.code)myCode=String(myGuide.code); /* an old code still accepted → keep the new one */
     allOps=res.data.ops||[];
     allOps.forEach(function(o){if(o.legs&&o.legs.length)o.legs.sort(function(a,b){if(!a.start)return b.start?1:0;if(!b.start)return -1;return a.start.localeCompare(b.start);});});
     allVehicles=res.data.vehicles||[];allDrivers=res.data.drivers||[];

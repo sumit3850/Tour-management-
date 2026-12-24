@@ -37,13 +37,44 @@ $$;
 revoke all on function public.app_message_check_since() from public, anon;
 grant execute on function public.app_message_check_since() to authenticated;
 
+-- ---- Sign-in checks, plugged in (login-codes.sql) ---------------------------
+-- The sign-in functions below check a code and record a wrong one through four
+-- small helpers. Here they are created in their plain form (exact code match, no
+-- limit on tries) ONLY if they do not exist yet; login-codes.sql replaces them
+-- with the stricter form (a pause after repeated wrong codes, an old code still
+-- accepted for a short time after it was replaced). Re-running this file never
+-- replaces the stricter form.
+do $$
+begin
+  if to_regprocedure('public._app_code_match(jsonb,text)') is null then
+    create function public._app_code_match(x jsonb, p_code text) returns boolean
+      language sql stable as $f$ select coalesce(p_code,'') <> '' and coalesce(x->>'code','') = p_code $f$;
+  end if;
+  if to_regprocedure('public._app_login_gate(text)') is null then
+    create function public._app_login_gate(p_key text) returns jsonb
+      language sql stable as $f$ select null::jsonb $f$;
+  end if;
+  if to_regprocedure('public._app_login_fail(text,text,jsonb)') is null then
+    create function public._app_login_fail(p_key text, p_code text, p_err jsonb) returns jsonb
+      language sql as $f$ select p_err $f$;
+  end if;
+  if to_regprocedure('public._app_login_ok(text)') is null then
+    create function public._app_login_ok(p_key text) returns void
+      language sql as $f$ select $f$;
+  end if;
+end $$;
+revoke execute on function public._app_code_match(jsonb,text)       from public, anon, authenticated;
+revoke execute on function public._app_login_gate(text)             from public, anon, authenticated;
+revoke execute on function public._app_login_fail(text,text,jsonb)  from public, anon, authenticated;
+revoke execute on function public._app_login_ok(text)               from public, anon, authenticated;
+
 -- A guide's or driver's status update / trip log / trip-delete request, checked.
 create or replace function public.submit_app_message(p_phone text, p_code text, p_rec jsonb)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   ph text; w record; who jsonb; kind text; wsid text; ws jsonb; nm text; typ text; mid text;
-  opid text; op jsonb; d jsonb; rec jsonb;
+  opid text; op jsonb; d jsonb; rec jsonb; lk jsonb;
 begin
   if p_rec is null or jsonb_typeof(p_rec) <> 'object' then return jsonb_build_object('ok',false,'error','bad_message'); end if;
   if pg_column_size(p_rec) > 20000 then return jsonb_build_object('ok',false,'error','too_big'); end if;
@@ -55,6 +86,7 @@ begin
   if mid is null or mid !~ '^S[0-9A-Za-z]{6,40}$' then return jsonb_build_object('ok',false,'error','bad_id'); end if;
   ph := regexp_replace(coalesce(p_phone,''),'\D','','g');
   if length(ph) < 6 or coalesce(p_code,'') = '' then return jsonb_build_object('ok',false,'error','no_match'); end if;
+  lk := _app_login_gate(right(ph,10)); if lk is not null then return jsonb_build_object('ok',false) || lk; end if;
 
   -- find the person exactly as guide_login / driver_login do (last 10 digits + code)
   for w in select x.id, x.data from public.workspaces x
@@ -62,28 +94,29 @@ begin
               and (x.id = 'island-explorer' or exists (select 1 from orgs o where o.workspace = x.id))
             order by (x.id = 'island-explorer') desc, x.updated_at desc loop
     who := (select jsonb_build_object('name', g->>'name') from jsonb_array_elements(coalesce(w.data->'externalGuides','[]'::jsonb)) g
-             where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and coalesce(g->>'code','') = p_code limit 1);
+             where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and _app_code_match(g, p_code) limit 1);
     if who is not null then kind := 'guide'; end if;
     if who is null then
       who := (select jsonb_build_object('name', g->>'name') from jsonb_array_elements(coalesce(w.data->'operators','[]'::jsonb)) g
-               where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and coalesce(g->>'code','') = p_code
+               where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and _app_code_match(g, p_code)
                  and lower(coalesce(g->>'role','')) = 'guide' limit 1);
       if who is not null then kind := 'guide'; end if;
     end if;
     if who is null then
       who := (select jsonb_build_object('name', g->>'name') from jsonb_array_elements(coalesce(w.data->'drivers','[]'::jsonb)) g
-               where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and coalesce(g->>'code','') = p_code limit 1);
+               where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and _app_code_match(g, p_code) limit 1);
       if who is not null then kind := 'driver'; end if;
     end if;
     if who is null then
       who := (select jsonb_build_object('name', g->>'name') from jsonb_array_elements(coalesce(w.data->'operators','[]'::jsonb)) g
-               where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and coalesce(g->>'code','') = p_code
+               where right(regexp_replace(coalesce(g->>'phone',''),'\D','','g'),10) = right(ph,10) and _app_code_match(g, p_code)
                  and lower(coalesce(g->>'role','')) = 'driver' limit 1);
       if who is not null then kind := 'driver'; end if;
     end if;
     if who is not null then wsid := w.id; ws := w.data; exit; end if;
   end loop;
-  if who is null then return jsonb_build_object('ok',false,'error','no_match'); end if;
+  if who is null then return _app_login_fail(right(ph,10), p_code, jsonb_build_object('ok',false,'error','no_match')); end if;
+  perform _app_login_ok(right(ph,10));
   nm := who->>'name';
   d := coalesce(p_rec->'data','{}'::jsonb);
   if jsonb_typeof(d) <> 'object' then return jsonb_build_object('ok',false,'error','bad_message'); end if;

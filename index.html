@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 418</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 419</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 418</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 419</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -12491,9 +12491,9 @@ function opCard(o){
 function renderLog(t="Vehicles & Drivers"){
   const b=document.getElementById("logBody");if(!b)return;
   if(t==="Vehicles & Drivers"){
-    b.innerHTML="<div class='section-head'><div class='h-sec'>Drivers</div><div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn btn-ghost btn-sm' onclick='forceResyncVehicles()' title='Re-check every driver registration for a vehicle that never got added'>Re-sync vehicles</button><button class='btn btn-ghost btn-sm' onclick='shareDriverRegLink()'>Share registration link</button><button class='btn btn-primary btn-sm' onclick='openAddDriver()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Driver</button></div></div>"+
+    b.innerHTML="<div class='section-head'><div class='h-sec'>Drivers</div><div style='display:flex;gap:8px;flex-wrap:wrap'>"+appCodeBtn()+"<button class='btn btn-ghost btn-sm' onclick='forceResyncVehicles()' title='Re-check every driver registration for a vehicle that never got added'>Re-sync vehicles</button><button class='btn btn-ghost btn-sm' onclick='shareDriverRegLink()'>Share registration link</button><button class='btn btn-primary btn-sm' onclick='openAddDriver()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Driver</button></div></div>"+
     "<div class='card'><div class='tbl-wrap'><table><thead><tr><th>Driver</th><th>Phone</th><th>Login Code</th><th>Driver License No.</th><th></th></tr></thead><tbody>"+
-    (drivers.map((d,di)=>{if(!d.code)d.code=String(Math.floor(1000+Math.random()*9000));var hasDoc=d.licenseDoc||(d.documents&&d.documents[0]&&d.documents[0].url);return "<tr><td class='strong'>"+d.name+"</td><td class='mono'>"+d.phone+"</td><td class='mono'>"+d.code+"</td><td>"+(d.license||"—")+(hasDoc?" <a href='#' onclick='event.preventDefault();openDriverDoc("+di+")' style='color:var(--sea);font-size:11px;font-weight:600'>📄 doc</a>":"")+"</td><td><div class='tbl-actions'><button class='edit-btn' onclick=\"shareDriverAppLink('"+d.name.replace(/'/g,"&#39;")+"')\" title='Share driver app link'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13'/></svg></button><button class='edit-btn' data-action='editDriver' data-arg='"+d.name+"' title='Edit'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></button><button class='del-btn' data-action='deleteDriver' data-arg='"+d.name+"' title='Delete'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div></td></tr>"}).join("")||"<tr><td colspan='5' class='empty'>No drivers yet.</td></tr>")+
+    (drivers.map((d,di)=>{if(!d.code)d.code=newAppCode();var hasDoc=d.licenseDoc||(d.documents&&d.documents[0]&&d.documents[0].url);return "<tr><td class='strong'>"+d.name+"</td><td class='mono'>"+d.phone+"</td><td class='mono'>"+d.code+"</td><td>"+(d.license||"—")+(hasDoc?" <a href='#' onclick='event.preventDefault();openDriverDoc("+di+")' style='color:var(--sea);font-size:11px;font-weight:600'>📄 doc</a>":"")+"</td><td><div class='tbl-actions'><button class='edit-btn' onclick=\"shareDriverAppLink('"+d.name.replace(/'/g,"&#39;")+"')\" title='Share driver app link'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13'/></svg></button><button class='edit-btn' data-action='editDriver' data-arg='"+d.name+"' title='Edit'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></button><button class='del-btn' data-action='deleteDriver' data-arg='"+d.name+"' title='Delete'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div></td></tr>"}).join("")||"<tr><td colspan='5' class='empty'>No drivers yet.</td></tr>")+
     "</tbody></table></div></div>"+
     "<div class='section-head' style='margin-top:22px'><div class='h-sec'>Vehicles</div><button class='btn btn-primary btn-sm' onclick='openAddVehicle()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Vehicle</button></div>"+
     "<div class='card'><div class='tbl-wrap'><table><thead><tr><th>Vehicle</th><th>Reg. No.</th><th>Type</th><th class='num'>Seats</th><th>Driver</th><th>Status</th><th></th></tr></thead><tbody>"+
@@ -12519,7 +12519,7 @@ function renderLog(t="Vehicles & Drivers"){
     "</tbody></table></div></div>"+
     "<p style='font-size:12.5px;color:var(--ink-soft);margin-top:12px'>Synced from driver app. Saved on this device so entries persist between sessions.</p>";
   }else if(t==="External Guides"){
-    b.innerHTML="<div class='section-head'><div><div class='eyebrow'>Directory</div><div class='h-sec'>External Guides</div></div><div style='display:flex;gap:8px'><button class='btn btn-ghost btn-sm' onclick=\"shareGuideRegLink()\">Share registration link</button><button class='btn btn-primary btn-sm' onclick='openAddGuide()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add guide</button></div></div>"+
+    b.innerHTML="<div class='section-head'><div><div class='eyebrow'>Directory</div><div class='h-sec'>External Guides</div></div><div style='display:flex;gap:8px'>"+appCodeBtn()+"<button class='btn btn-ghost btn-sm' onclick=\"shareGuideRegLink()\">Share registration link</button><button class='btn btn-primary btn-sm' onclick='openAddGuide()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add guide</button></div></div>"+
       "<div class='card'><div class='tbl-wrap'><table><thead><tr><th>Guide ID</th><th>Name</th><th>Expertise</th><th>WhatsApp / Phone</th><th>Code</th><th>Email</th><th>ID No.</th><th>Address</th><th></th></tr></thead><tbody id='guideBody'></tbody></table></div></div>";
     renderGuides();
   }else if(t==="Guide payments"){
@@ -12628,19 +12628,24 @@ function saveNewOp(){
 function editVehicle(name){const v=vehicles.find(x=>x.name===name);if(!v)return;modalForm("Edit vehicle","Update vehicle","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='ev_name' value='"+v.name+"'></div><div class='field'><label>Reg. No.</label><input class='input' id='ev_reg' value='"+v.reg+"'></div><div class='field'><label>Type</label><input class='input' id='ev_type' value='"+v.type+"'></div><div class='field'><label>Capacity</label><input class='input mono' type='number' id='ev_cap' value='"+v.cap+"'></div><div class='field'><label>Driver</label><input class='input' id='ev_driver' value='"+v.driver+"'></div><div class='field'><label>Status</label><select class='input' id='ev_avail'><option "+(v.avail==="Available"?"selected":"")+">Available</option><option "+(v.avail==="On Tour"?"selected":"")+">On Tour</option><option "+(v.avail==="Maintenance"?"selected":"")+">Maintenance</option></select></div></div>","saveEditVehicle","Update");document.getElementById("modal").dataset.vname=name;}
 function saveEditVehicle(){const name=document.getElementById("modal").dataset.vname;const v=vehicles.find(x=>x.name===name);if(!v)return;v.name=document.getElementById("ev_name").value;v.reg=document.getElementById("ev_reg").value;v.type=document.getElementById("ev_type").value;v.cap=parseInt(document.getElementById("ev_cap").value)||0;v.driver=document.getElementById("ev_driver").value;v.avail=document.getElementById("ev_avail").value;v.adminLocked=true;persistData();closeModal();renderLog("Vehicles & Drivers");}
 function deleteVehicle(name){if(!confirm("Delete "+name+"?"))return;vehicles=vehicles.filter(v=>v.name!==name);renderLog("Vehicles & Drivers");}
-function openAddVehicle(){modalForm("New vehicle","Add vehicle","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='nv_name' placeholder='e.g. Scorpio'></div><div class='field'><label>Reg. No.</label><input class='input' id='nv_reg' placeholder='AN01 XXXXX'></div><div class='field'><label>Type</label><input class='input' id='nv_type' placeholder='e.g. SUV'></div><div class='field'><label>Capacity</label><input class='input mono' type='number' id='nv_cap' value='7'></div><div class='field'><label>Driver name</label><input class='input' id='nv_driver' placeholder='Driver name'></div><div class='field'><label>Driver phone</label><input class='input' id='nv_dphone' placeholder='+91 …'></div><div class='field'><label>Driver login code <span style='color:var(--ink-soft);font-weight:400'>(auto · editable)</span></label><input class='input mono' id='nv_dcode' value='"+String(Math.floor(1000+Math.random()*9000))+"'></div><div class='field'><label>Status</label><select class='input' id='nv_avail'><option>Available</option><option>On Tour</option><option>Maintenance</option></select></div></div>","saveNewVehicle","Add vehicle");}
+function openAddVehicle(){modalForm("New vehicle","Add vehicle","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='nv_name' placeholder='e.g. Scorpio'></div><div class='field'><label>Reg. No.</label><input class='input' id='nv_reg' placeholder='AN01 XXXXX'></div><div class='field'><label>Type</label><input class='input' id='nv_type' placeholder='e.g. SUV'></div><div class='field'><label>Capacity</label><input class='input mono' type='number' id='nv_cap' value='7'></div><div class='field'><label>Driver name</label><input class='input' id='nv_driver' placeholder='Driver name'></div><div class='field'><label>Driver phone</label><input class='input' id='nv_dphone' placeholder='+91 …'></div><div class='field'><label>Driver login code <span style='color:var(--ink-soft);font-weight:400'>(auto · editable)</span></label><input class='input mono' "+(function(){var c=newAppCode();return "id='nv_dcode' value='"+c+"' data-auto='"+c+"'";})()+"></div><div class='field'><label>Status</label><select class='input' id='nv_avail'><option>Available</option><option>On Tour</option><option>Maintenance</option></select></div></div>","saveNewVehicle","Add vehicle");}
 function saveNewVehicle(){
   var name=document.getElementById("nv_name").value||"—";
   var driver=document.getElementById("nv_driver").value.trim();
+  if(driver){var _e=document.getElementById("nv_dcode"),_x=drivers.find(function(x){return (x.name||"").toLowerCase()===driver.toLowerCase();});
+    if(_e&&!(_x&&_x.code&&_e.value.trim()===(_e.getAttribute("data-auto")||""))&&appCodeShort(_e.value,_x?_x.code:""))return;}
   vehicles.push({name:name,reg:document.getElementById("nv_reg").value||"—",type:document.getElementById("nv_type").value||"—",cap:parseInt(document.getElementById("nv_cap").value)||0,driver:driver||"—",avail:document.getElementById("nv_avail").value});
   /* a driver name here creates/links the driver with a login code + this vehicle */
   if(driver){
     var dphone=document.getElementById("nv_dphone").value.trim();
-    var dcode=document.getElementById("nv_dcode").value.trim();
+    var _dcEl=document.getElementById("nv_dcode"),dcode=_dcEl.value.trim();
     var drv=drivers.find(function(x){return (x.name||"").toLowerCase()===driver.toLowerCase();});
+    /* build 419: an existing driver keeps their login code unless it was changed here */
+    if(drv&&drv.code&&dcode===(_dcEl.getAttribute("data-auto")||""))dcode="";
+    var _ocV=drv?drv.code:"";
     if(!drv){drv={name:driver};drivers.unshift(drv);}
     drv.phone=dphone||drv.phone||"";
-    drv.code=dcode||drv.code||String(Math.floor(1000+Math.random()*9000));
+    drv.code=dcode||drv.code||newAppCode();appCodeChanged(drv,_ocV);
     drv.veh=name;
   }
   closeModal();renderLog("Vehicles & Drivers");
@@ -12651,8 +12656,8 @@ function vehicleSelectOptions(sel){
   var known=(vehicles||[]).some(function(v){return v.name===sel;});
   return "<option value=''>— none —</option>"+(vehicles||[]).map(function(v){return "<option value='"+String(v.name).replace(/'/g,"&#39;")+"' "+(v.name===sel?"selected":"")+">"+v.name+(v.reg?" ("+v.reg+")":"")+"</option>";}).join("")+((sel&&!known)?"<option value='"+String(sel).replace(/'/g,"&#39;")+"' selected>"+sel+"</option>":"");
 }
-function editDriver(name){const d=drivers.find(x=>x.name===name);if(!d)return;modalForm("Edit driver","Update driver","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='ed_name' value='"+d.name+"'></div><div class='field'><label>Phone</label><input class='input' id='ed_phone' value='"+d.phone+"'></div><div class='field'><label>Login code</label><input class='input mono' id='ed_code' value='"+(d.code||String(Math.floor(1000+Math.random()*9000)))+"'></div><div class='field'><label>Driver licence no.</label><input class='input' id='ed_license' value='"+((d.license||"")).replace(/'/g,"&#39;")+"'></div><div class='field'><label>Assigned vehicle</label><select class='input' id='ed_veh'>"+vehicleSelectOptions(d.veh)+"</select></div></div>","saveEditDriver","Update");document.getElementById("modal").dataset.dname=name;}
-function saveEditDriver(){const name=document.getElementById("modal").dataset.dname;const d=drivers.find(x=>x.name===name);if(!d)return;d.name=document.getElementById("ed_name").value;d.phone=document.getElementById("ed_phone").value;d.code=document.getElementById("ed_code").value.trim();d.license=document.getElementById("ed_license").value;d.veh=document.getElementById("ed_veh").value;d.adminLocked=true;persistData();closeModal();renderLog("Vehicles & Drivers");}
+function editDriver(name){const d=drivers.find(x=>x.name===name);if(!d)return;modalForm("Edit driver","Update driver","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='ed_name' value='"+d.name+"'></div><div class='field'><label>Phone</label><input class='input' id='ed_phone' value='"+d.phone+"'></div><div class='field'><label>Login code</label><input class='input mono' id='ed_code' value='"+(d.code||newAppCode())+"'></div><div class='field'><label>Driver licence no.</label><input class='input' id='ed_license' value='"+((d.license||"")).replace(/'/g,"&#39;")+"'></div><div class='field'><label>Assigned vehicle</label><select class='input' id='ed_veh'>"+vehicleSelectOptions(d.veh)+"</select></div></div>","saveEditDriver","Update");document.getElementById("modal").dataset.dname=name;}
+function saveEditDriver(){const name=document.getElementById("modal").dataset.dname;const d=drivers.find(x=>x.name===name);if(!d)return;var _oc=d.code;if(appCodeShort(document.getElementById("ed_code").value,_oc))return;d.name=document.getElementById("ed_name").value;d.phone=document.getElementById("ed_phone").value;d.code=document.getElementById("ed_code").value.trim();appCodeChanged(d,_oc);d.license=document.getElementById("ed_license").value;d.veh=document.getElementById("ed_veh").value;d.adminLocked=true;persistData();closeModal();renderLog("Vehicles & Drivers");}
 /* Deleting a registration-created record must also retire its source submission,
    otherwise the self-healing re-affirm would bring the row straight back. */
 function retireSourceSub(fromSub){
@@ -12662,8 +12667,8 @@ function retireSourceSub(fromSub){
   var cl=sbClient();if(cl)cl.from("workspaces").delete().eq("id","sub_"+fromSub).then(function(){});
 }
 function deleteDriver(name){if(!confirm("Delete "+name+"?"))return;var d=drivers.find(function(x){return x.name===name;});if(d)retireSourceSub(d.fromSub);drivers=drivers.filter(d=>d.name!==name);renderLog("Vehicles & Drivers");}
-function openAddDriver(){modalForm("New driver","Add driver","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='nd_name' placeholder='Full name'></div><div class='field'><label>Phone</label><input class='input' id='nd_phone' placeholder='+91 ...'></div><div class='field'><label>Login code</label><input class='input mono' id='nd_code' value='"+String(Math.floor(1000+Math.random()*9000))+"'></div><div class='field'><label>Driver licence no.</label><input class='input' id='nd_license' placeholder='Licence no.'></div><div class='field'><label>Assigned vehicle</label><select class='input' id='nd_veh'>"+vehicleSelectOptions("")+"</select></div></div>","saveNewDriver","Add driver");}
-function saveNewDriver(){drivers.push({name:document.getElementById("nd_name").value||"—",phone:document.getElementById("nd_phone").value||"—",code:document.getElementById("nd_code").value.trim(),license:document.getElementById("nd_license").value||"",veh:document.getElementById("nd_veh").value||"—"});closeModal();renderLog("Vehicles & Drivers");}
+function openAddDriver(){modalForm("New driver","Add driver","<div class='form-grid'><div class='field'><label>Name</label><input class='input' id='nd_name' placeholder='Full name'></div><div class='field'><label>Phone</label><input class='input' id='nd_phone' placeholder='+91 ...'></div><div class='field'><label>Login code</label><input class='input mono' id='nd_code' value='"+newAppCode()+"'></div><div class='field'><label>Driver licence no.</label><input class='input' id='nd_license' placeholder='Licence no.'></div><div class='field'><label>Assigned vehicle</label><select class='input' id='nd_veh'>"+vehicleSelectOptions("")+"</select></div></div>","saveNewDriver","Add driver");}
+function saveNewDriver(){if(appCodeShort(document.getElementById("nd_code").value,""))return;drivers.push({name:document.getElementById("nd_name").value||"—",phone:document.getElementById("nd_phone").value||"—",code:document.getElementById("nd_code").value.trim(),license:document.getElementById("nd_license").value||"",veh:document.getElementById("nd_veh").value||"—"});closeModal();renderLog("Vehicles & Drivers");}
 
 /* ===== CRM ===== */
 function leadSrcIcon(src){return src==="WhatsApp"?"💬":(src==="Email"?"✉":(src==="Facebook"?"📘":(src==="Instagram"?"📸":(src==="Messenger"?"💬":"🔗"))));}
@@ -13119,6 +13124,74 @@ function testGateway(){
   };
   step(0);
 }
+/* ===== build 419: guide & driver app codes =====
+   Codes are now 6 digits (the database pauses sign-in after repeated wrong codes,
+   login-codes.sql). Short codes are replaced only when the owner presses "Give new
+   codes" in App codes; the old code then keeps working until prevCodeUntil (14 days)
+   and an app that signs in with it is handed the new one. A code changed by hand
+   stops the old one at once. */
+var APP_CODE_GRACE_DAYS=14;
+function newAppCode(){
+  var used={};try{(externalGuides||[]).concat(drivers||[],operators||[]).forEach(function(p){if(p&&p.code)used[String(p.code)]=1;if(p&&p.prevCode)used[String(p.prevCode)]=1;});}catch(e){}
+  for(var i=0;i<60;i++){var n;try{var a=new Uint32Array(1);crypto.getRandomValues(a);n=a[0]%900000;}catch(e){n=Math.floor(Math.random()*900000);}var c=String(100000+n);if(!used[c])return c;}
+  return String(100000+Math.floor(Math.random()*900000));
+}
+/* a code typed by hand must be at least 6 characters (an unchanged old code is left alone) */
+function appCodeShort(nc,oc){nc=String(nc==null?"":nc).trim();if(!nc||nc===String(oc==null?"":oc).trim())return false;
+  if(nc.length<6){alert("Login codes need at least 6 digits now, so they cannot be guessed.\n\nUse the suggested code, or type a longer one.");return true;}return false;}
+function appCodeChanged(p,oc){if(p&&String(p.code==null?"":p.code)!==String(oc==null?"":oc)){delete p.prevCode;delete p.prevCodeUntil;}}
+function appCodePeople(){
+  var L=[];
+  (externalGuides||[]).forEach(function(g){if(g&&g.code)L.push({p:g,kind:"Guide",app:"guide"});});
+  (drivers||[]).forEach(function(d){if(d&&d.code)L.push({p:d,kind:"Driver",app:"driver"});});
+  (operators||[]).forEach(function(o){var r=String(o&&o.role||"").toLowerCase();if(o&&o.code&&(r==="guide"||r==="driver"))L.push({p:o,kind:"Team ("+o.role+")",app:r});});
+  return L;
+}
+function appPrevValid(p){return !!(p&&p.prevCode&&p.prevCodeUntil&&new Date(p.prevCodeUntil)>new Date());}
+function acDate(iso){var s=String(iso||"").slice(0,10).split("-");return s.length===3?s[2]+"-"+s[1]+"-"+s[0]:"";}
+function appCodeBtn(){var n=appCodePeople().filter(function(x){return String(x.p.code).length<6;}).length;
+  return "<button class='btn btn-ghost btn-sm' onclick='openAppCodes()' title='Guide and driver app sign-in codes'>App codes"+(n?" <span class='pill full' style='font-size:10px;margin-left:4px'>"+n+" short</span>":"")+"</button>";}
+function openAppCodes(){
+  var L=appCodePeople();
+  var row=function(x,i,send){return "<tr><td class='strong'>"+escH(x.p.name||"\u2014")+"</td><td>"+escH(x.kind)+"</td><td class='mono'>"+escH(x.p.phone||"\u2014")+"</td><td class='mono'>"+escH(x.p.code)+
+    (appPrevValid(x.p)?"<div style='color:var(--ink-soft);font-size:11px'>old "+escH(x.p.prevCode)+" works until "+escH(acDate(x.p.prevCodeUntil))+"</div>":"")+"</td><td>"+
+    (send?"<button class='btn btn-ghost btn-sm' onclick='sendAppCode("+i+")'>Send on WhatsApp</button>":"")+"</td></tr>";};
+  var tbl=function(rows){return "<div class='tbl-wrap'><table><thead><tr><th>Name</th><th>Who</th><th>Phone</th><th>Code</th><th></th></tr></thead><tbody>"+rows+"</tbody></table></div>";};
+  var shortRows="",movedRows="",nShort=0,nMoved=0;
+  L.forEach(function(x,i){if(String(x.p.code).length<6){shortRows+=row(x,i,false);nShort++;}else if(appPrevValid(x.p)){movedRows+=row(x,i,true);nMoved++;}});
+  var body="<p style='font-size:13px;line-height:1.55;margin-top:0'>Guides and drivers sign in to their apps with their phone number and this code. Codes now have 6 digits, and the apps pause sign-in after repeated wrong codes.</p>"+
+    (nShort?"<p style='font-size:13px;margin:12px 0 6px'><b>"+nShort+(nShort===1?" person still has":" people still have")+" a short code:</b></p>"+tbl(shortRows)+
+      "<button class='btn btn-primary' style='margin-top:10px' onclick='giveAppCodes()'>Give "+(nShort===1?"this person a new 6-digit code":"these "+nShort+" people new 6-digit codes")+"</button>"+
+      "<p style='font-size:12px;color:var(--ink-soft);margin:6px 0 0'>Their old codes keep working for "+APP_CODE_GRACE_DAYS+" days. An app opened in that time switches to the new code by itself.</p>"
+     :"<p style='font-size:13px;margin:12px 0'>Everyone has a 6-digit code \u2713</p>")+
+    (nMoved?"<p style='font-size:13px;margin:16px 0 6px'><b>New codes \u2014 send each person theirs:</b></p>"+tbl(movedRows):"")+
+    "<div class='field' style='margin-top:16px'><label>Lift a sign-in pause (after too many wrong codes)</label><div style='display:flex;gap:8px'><input class='input' id='ac_unlock' placeholder='Phone number'><button class='btn btn-ghost' onclick='unlockAppLogin()'>Lift pause</button></div></div>";
+  modalForm("Guide & driver apps","App sign-in codes",body,"closeModal","Done");
+}
+function giveAppCodes(){
+  var L=appCodePeople().filter(function(x){return String(x.p.code).length<6;});if(!L.length)return;
+  var until=new Date(Date.now()+APP_CODE_GRACE_DAYS*864e5);
+  if(!confirm("Give new 6-digit login codes to these "+L.length+" people?\n\n"+L.map(function(x){return "\u2022 "+(x.p.name||"\u2014")+" ("+x.kind+")";}).join("\n")+
+    "\n\nTheir old codes keep working until "+acDate(until.toISOString())+". An app opened before then switches to the new code by itself. You can send each person their new code on the next screen."))return;
+  L.forEach(function(x){x.p.prevCode=String(x.p.code);x.p.prevCodeUntil=until.toISOString();x.p.code=newAppCode();x.p.codeChangedAt=new Date().toISOString();});
+  audit("settings","gave new app codes",L.length+": "+L.map(function(x){return x.p.name;}).join(", "));
+  persistData();
+  try{renderGuides();}catch(e){}
+  openAppCodes();
+}
+function sendAppCode(i){var x=appCodePeople()[i];if(!x)return;
+  var msg="Island Explorer \u2014 your new login code for the "+(x.app==="driver"?"driver":"guide")+" app is "+x.p.code+"."+
+    (appPrevValid(x.p)?" Your old code stops working on "+acDate(x.p.prevCodeUntil)+".":"")+" Please keep it private.";
+  waShare(msg,x.p.phone||"");}
+function unlockAppLogin(){var ph=((document.getElementById("ac_unlock")||{}).value||"").trim();
+  if(ph.replace(/\D/g,"").length<6){alert("Enter the full phone number.");return;}
+  var cl=sbClient();if(!cl){alert("Not connected to the cloud.");return;}
+  cl.rpc("clear_app_login_lock",{p_phone:ph}).then(function(r){
+    if(r.error){alert(/function|does not exist|not find/i.test(r.error.message||"")?"Lifting a pause needs login-codes.sql to be run first.":r.error.message);return;}
+    var d=r.data||{};
+    if(d.error){alert({not_member:"Sign in to the console first.",bad_phone:"Enter the full phone number.",not_your_team:"That number is not one of your guides, drivers or team.",other_company:"That number is also on another company's list, so its pause cannot be lifted from a console. It ends by itself (15 minutes after the 5th wrong code, longer after more)."}[d.error]||d.error);return;}
+    alert(d.was_paused?"Pause lifted for "+ph+". They can sign in again now.":"There was no pause on "+ph+".");
+  });}
 function shareGuideOpsLink(guideName){
   var g=externalGuides.find(function(x){return x.name===guideName;});
   if(!g){alert("Add this guide to the External Guides directory first (with a phone number).");return;}
@@ -13134,7 +13207,7 @@ function shareGuideOpsLink(guideName){
 function shareDriverAppLink(driverName){
   var d=drivers.find(function(x){return x.name===driverName;});
   if(!d){alert("Add this driver first.");return;}
-  if(!d.code){d.code=String(Math.floor(1000+Math.random()*9000));persistData();}
+  if(!d.code){d.code=newAppCode();persistData();}
   var base=location.href.split("#")[0].replace(/[^/]*$/,"");
   var url=base+"driver-app.html";
   if(navigator.clipboard)navigator.clipboard.writeText(url);
@@ -13782,7 +13855,7 @@ function addOrUpdateDriver(s){
   var drv=drivers.find(function(x){return x.fromSub===s.id;})
     ||drivers.find(function(x){return (x.name||"").toLowerCase()===s.name.toLowerCase()||(s.phone&&x.phone===s.phone);});
   var created=false;
-  if(!drv){drv={name:s.name,code:String(Math.floor(1000+Math.random()*9000))};drivers.unshift(drv);changed=true;created=true;}
+  if(!drv){drv={name:s.name,code:newAppCode()};drivers.unshift(drv);changed=true;created=true;}
   drv.fromSub=drv.fromSub||s.id;
   if(!drv.adminLocked){
     if(created){drv.name=s.name;drv.phone=s.phone||"";}
@@ -13792,7 +13865,7 @@ function addOrUpdateDriver(s){
     if(!drv.licenseDoc)drv.licenseDoc=d.licenseDoc||((d.documents&&d.documents[0]&&d.documents[0].url)||"");
     if(!drv.documents&&d.documents&&d.documents.length)drv.documents=d.documents;
   }
-  if(!drv.code)drv.code=String(Math.floor(1000+Math.random()*9000));
+  if(!drv.code)drv.code=newAppCode();
   /* Vehicle identity is the REG. NO., not the name — two different physical
      vehicles can share a generic name (e.g. two "Xylo"s). Matching by name only
      (the old bug) treated a newly-registered vehicle as "already exists" whenever
@@ -13867,18 +13940,18 @@ function viewReservations(){
     "<div class='kanban' id='resKanban'></div>"+
   "</section>";
 }
-function guideId(g){if(g&&!g.gid){var max=0;externalGuides.forEach(function(x){var m=/^G(\d+)$/.exec(x.gid||"");if(m&&+m[1]>max)max=+m[1];});g.gid="G"+(max+1);}if(g&&!g.code)g.code=String(Math.floor(1000+Math.random()*9000));return g?g.gid:"";}
+function guideId(g){if(g&&!g.gid){var max=0;externalGuides.forEach(function(x){var m=/^G(\d+)$/.exec(x.gid||"");if(m&&+m[1]>max)max=+m[1];});g.gid="G"+(max+1);}if(g&&!g.code)g.code=newAppCode();return g?g.gid:"";}
 function renderGuides(){var b=document.getElementById("guideBody");if(!b)return;b.innerHTML=externalGuides.map(function(g,i){guideId(g);return "<tr><td class='mono strong'>"+g.gid+"</td><td class='strong'>"+(g.name||"")+"</td><td>"+(g.expertise||"—")+"</td><td class='nowrap'>"+(g.phone||"—")+"</td><td class='mono'>"+(g.code||"—")+"</td><td class='nowrap'>"+(g.email||"—")+"</td><td>"+(g.idNo||"—")+((g.idDoc||(g.documents&&g.documents[0]))?" <a href='#' onclick='event.preventDefault();openGuideDoc("+i+")' style='color:var(--sea);font-size:11px;font-weight:600'>📄</a>":"")+"</td><td style='color:var(--ink-soft)'>"+(g.address||"—")+"</td><td><div class='tbl-actions'><button class='edit-btn' onclick=\"testGuideBackend('"+(g.name||"").replace(/'/g,"&#39;")+"')\" title='Test what the Guide Ops app receives for this guide' style='width:auto;padding:0 8px;font-size:11px;font-weight:700'>Test app</button><button class='edit-btn' onclick=\"shareGuideOpsLink('"+(g.name||"").replace(/'/g,"&#39;")+"')\" title='Share ops link'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13'/></svg></button><button class='edit-btn' data-action='editGuide' data-arg='"+i+"' title='Edit'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'/></svg></button><button class='del-btn' data-action='deleteGuide' data-arg='"+i+"' title='Delete'><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/></svg></button></div></td></tr>";}).join("")||"<tr><td colspan='9' class='empty'>No external guides yet. Add one to use it in tours & reservations.</td></tr>";}
 function guideForm(g){g=g||{};return "<div class='form-grid'>"+
   "<div class='field'><label>Guide name</label><input class='input' id='g_name' value='"+(g.name||"").replace(/'/g,"&#39;")+"'></div>"+
   "<div class='field'><label>Expertise</label><input class='input' id='g_exp' value='"+(g.expertise||"").replace(/'/g,"&#39;")+"' placeholder='e.g. Endemics, waders'></div>"+
   "<div class='field'><label>WhatsApp / Phone</label><input class='input' id='g_phone' value='"+(g.phone||"")+"'></div>"+
-  "<div class='field'><label>Login code <span style='color:var(--ink-soft);font-weight:400'>(for the ops link)</span></label><input class='input mono' id='g_code' value='"+(g.code||String(Math.floor(1000+Math.random()*9000)))+"'></div>"+
+  "<div class='field'><label>Login code <span style='color:var(--ink-soft);font-weight:400'>(for the ops link)</span></label><input class='input mono' id='g_code' value='"+(g.code||newAppCode())+"'></div>"+
   "<div class='field'><label>Email</label><input class='input' type='email' id='g_email' value='"+(g.email||"")+"'></div>"+
   "<div class='field full'><label>Full residential address</label><input class='input' id='g_addr' value='"+(g.address||"").replace(/'/g,"&#39;")+"'></div>"+
 "</div>";}
 function openAddGuide(){modalForm("New external guide","Add guide",guideForm(),"saveNewGuide","Add guide");}
-function saveNewGuide(){var n=document.getElementById("g_name").value.trim();if(!n){alert("Enter the guide name.");return;}var g={name:n,expertise:document.getElementById("g_exp").value,phone:document.getElementById("g_phone").value,code:document.getElementById("g_code").value.trim(),email:document.getElementById("g_email").value,address:document.getElementById("g_addr").value};guideId(g);externalGuides.push(g);persistData();closeModal();renderGuides();}
+function saveNewGuide(){var n=document.getElementById("g_name").value.trim();if(!n){alert("Enter the guide name.");return;}if(appCodeShort(document.getElementById("g_code").value,""))return;var g={name:n,expertise:document.getElementById("g_exp").value,phone:document.getElementById("g_phone").value,code:document.getElementById("g_code").value.trim(),email:document.getElementById("g_email").value,address:document.getElementById("g_addr").value};guideId(g);externalGuides.push(g);persistData();closeModal();renderGuides();}
 function editGuide(i){var g=externalGuides[i];if(!g)return;modalForm("Edit guide","Update guide",guideForm(g),"saveEditGuide","Update");document.getElementById("modal").dataset.gi=i;}
 /* A guide's NAME is the key that links them to tours, operations (and the copy
    filed under them for the guide app), per-date allotments and reservations —
@@ -13903,7 +13976,7 @@ function renameGuideEverywhere(oldName,newName){
   if(n)audit("guide","renamed",oldName+" → "+newName+" ("+n+" link"+(n===1?"":"s")+")");
   return n;
 }
-function saveEditGuide(){var i=parseInt(document.getElementById("modal").dataset.gi);var g=externalGuides[i];if(!g)return;var _old=g.name;g.name=document.getElementById("g_name").value.trim();var _n=renameGuideEverywhere(_old,g.name);g.expertise=document.getElementById("g_exp").value;g.phone=document.getElementById("g_phone").value.trim();g.code=document.getElementById("g_code").value.trim();g.email=document.getElementById("g_email").value.trim();g.address=document.getElementById("g_addr").value;g.adminLocked=true;persistData();closeModal();renderGuides();pushGuideNow(g);if(_n){if(typeof renderTours==="function")renderTours();if(typeof renderDashOps==="function")renderDashOps();}}
+function saveEditGuide(){var i=parseInt(document.getElementById("modal").dataset.gi);var g=externalGuides[i];if(!g)return;var _oc=g.code;if(appCodeShort(document.getElementById("g_code").value,_oc))return;var _old=g.name;g.name=document.getElementById("g_name").value.trim();var _n=renameGuideEverywhere(_old,g.name);g.expertise=document.getElementById("g_exp").value;g.phone=document.getElementById("g_phone").value.trim();g.code=document.getElementById("g_code").value.trim();appCodeChanged(g,_oc);g.email=document.getElementById("g_email").value.trim();g.address=document.getElementById("g_addr").value;g.adminLocked=true;persistData();closeModal();renderGuides();pushGuideNow(g);if(_n){if(typeof renderTours==="function")renderTours();if(typeof renderDashOps==="function")renderDashOps();}}
 /* A changed phone / login code must reach the cloud before the guide tries the
    app, so push straight away (not after the auto-push delay) and say when it is live. */
 function pushGuideNow(g){
@@ -15312,9 +15385,9 @@ function opNamePick(){
 }
 function opNameValue(){var sel=document.getElementById("op_namesel");if(sel&&sel.value!=="custom")return sel.value;var n=document.getElementById("op_name");return n?n.value.trim():"";}
 function openAddOperator(){modalForm("New operator","Add operator",opForm(),"saveNewOperator","Add operator");}
-function saveNewOperator(){var n=opNameValue();var ph=document.getElementById("op_phone").value.trim();var c=document.getElementById("op_code").value.trim();if(!n||!ph||!c){alert("Name, phone and code are required.");return;}operators.push({name:n,phone:ph,code:c,email:(document.getElementById("op_email")||{}).value||"",role:document.getElementById("op_role").value});audit("user","added",n+" ("+document.getElementById("op_role").value+")");persistData();closeModal();renderOperators();applyRoleNav();}
+function saveNewOperator(){var n=opNameValue();var ph=document.getElementById("op_phone").value.trim();var c=document.getElementById("op_code").value.trim();if(!n||!ph||!c){alert("Name, phone and code are required.");return;}if(/^(guide|driver)$/i.test(document.getElementById("op_role").value)&&appCodeShort(c,""))return;operators.push({name:n,phone:ph,code:c,email:(document.getElementById("op_email")||{}).value||"",role:document.getElementById("op_role").value});audit("user","added",n+" ("+document.getElementById("op_role").value+")");persistData();closeModal();renderOperators();applyRoleNav();}
 function editOperator(i){var o=operators[i];if(!o)return;modalForm("Edit operator","Update operator",opForm(o),"saveEditOperator","Update");document.getElementById("modal").dataset.opi=i;}
-function saveEditOperator(){var i=parseInt(document.getElementById("modal").dataset.opi);var o=operators[i];if(!o)return;o.name=opNameValue();o.phone=document.getElementById("op_phone").value.trim();o.code=document.getElementById("op_code").value.trim();o.email=(document.getElementById("op_email")||{}).value||"";o.role=document.getElementById("op_role").value;audit("user","edited",o.name+" ("+o.role+")");persistData();closeModal();renderOperators();applyRoleNav();}
+function saveEditOperator(){var i=parseInt(document.getElementById("modal").dataset.opi);var o=operators[i];if(!o)return;var _oc=o.code;if(/^(guide|driver)$/i.test(document.getElementById("op_role").value)&&appCodeShort(document.getElementById("op_code").value,_oc))return;o.name=opNameValue();o.phone=document.getElementById("op_phone").value.trim();o.code=document.getElementById("op_code").value.trim();appCodeChanged(o,_oc);o.email=(document.getElementById("op_email")||{}).value||"";o.role=document.getElementById("op_role").value;audit("user","edited",o.name+" ("+o.role+")");persistData();closeModal();renderOperators();applyRoleNav();}
 function deleteOperator(i){if(!confirm("Remove this operator?"))return;audit("user","removed",(operators[i]||{}).name||"");operators.splice(i,1);persistData();renderOperators();applyRoleNav();}
 /* ===== Role-based access ===== ROLE_ACCESS names what each role may open; this
    map enforces it on the sidebar. The signed-in user is matched to a Users-table
