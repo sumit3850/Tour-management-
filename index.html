@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 417</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 418</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 417</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 418</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -13679,6 +13679,7 @@ function convertToBooking(id){
 }
 /* Guest-detail submissions auto-create a booking + customer; interest submissions auto-create a lead.
    Idempotent via status, and the snapshot-clear stops phantom sample data. */
+var _regRecheck=false; /* build 418: set only by the owner's "re-check registrations" button */
 function autoProcessSubmissions(){
   var changed=false;
   (_submissions||[]).forEach(function(s){
@@ -13688,6 +13689,11 @@ function autoProcessSubmissions(){
        missing from the Drivers / External Guides tables. If the record already
        exists nothing changes (no push spam); if it was lost, it's recreated. The
        submission is the source of truth — delete the submission to remove the entry. */
+    /* build 418: a driver or guide registration is applied ONCE (first device to see it after the
+       switch-over of build 410). Someone removed from the directory is no longer added back by
+       itself at the next load (with a new sign-in code); the owner's re-check button still re-runs them. */
+    if((s.type==="driver"||s.type==="guidedir")&&!_regRecheck&&(!subCutover||subApplied(s))){markSubProcessed(s.id);return;}
+    if(s.type==="driver"||s.type==="guidedir")markSubApplied(s.id);
     if(s.type==="driver"){
       if(addOrUpdateDriver(s))changed=true;
       if(s.status!=="booked"){s.status="booked";saveSubmissionRow(s);changed=true;}
@@ -13746,8 +13752,8 @@ function autoProcessSubmissions(){
    untouched; this only lets already-processed submissions be re-evaluated. */
 function forceResyncVehicles(){
   drivers.forEach(function(d){d.vehKeysSynced=[];});
-  if(typeof loadSubmissions==="function")loadSubmissions(true);
-  else if(typeof autoProcessSubmissions==="function"){autoProcessSubmissions();renderLog("Vehicles & Drivers");}
+  /* build 418: this owner button re-runs every registration once, on purpose */
+  _regRecheck=true;try{if(typeof autoProcessSubmissions==="function"){autoProcessSubmissions();renderLog("Vehicles & Drivers");}}finally{_regRecheck=false;}
   alert("Re-checked every driver's registration for a missing vehicle.");
 }
 /* Registration-number identity: strips spaces/punctuation and case so "AN01 P9577",
