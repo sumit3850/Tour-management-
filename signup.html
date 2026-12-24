@@ -172,9 +172,11 @@ $("f").addEventListener("submit", async function(e){
     //    URL can travel with the signup metadata.
     var logoUrl=null, file=$("logo").files[0];
     if(file){
-      var ext=(file.name.split(".").pop()||"png").toLowerCase();
+      /* the file type, not the file name, decides the extension (a crafted name could carry quotes into the logo address) */
+      var ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/svg+xml":"svg","image/gif":"gif"}[String(file.type||"").toLowerCase()];
+      if(!ext)throw new Error("The logo must be a PNG, JPG, WebP or SVG picture.");
       var path="signup/"+Date.now()+"-"+rnd()+"."+ext;
-      var upres=await sb.storage.from("logos").upload(path, file, { upsert:true, contentType:file.type });
+      var upres=await sb.storage.from("logos").upload(path, file, { upsert:true, contentType:String(file.type).toLowerCase() });
       if(!upres.error){ logoUrl = sb.storage.from("logos").getPublicUrl(path).data.publicUrl; }
     }
 
