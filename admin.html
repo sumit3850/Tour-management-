@@ -159,7 +159,20 @@ try{if(location.protocol==="http:"&&/islandexplorer\.in$/i.test(location.hostnam
 var C=(window.APP_CONFIG&&window.APP_CONFIG.supabase)||{};
 var sb=null;try{sb=window.supabase.createClient(C.url,C.key);}catch(e){}
 var $=function(id){return document.getElementById(id);};
-function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
+/* Escape for HTML text AND attribute values (quotes too — the old version left quotes, so a
+   company's logo address or name could break out of an attribute and run code here). */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+/* A company logo is shown only if it is a real image address: an https:// web address, or an
+   embedded PNG / JPG / GIF / WebP picture. Anything else (javascript:, HTML, other data) is not
+   used and the default icon is shown instead. */
+function safeLogo(u){
+  u=String(u==null?'':u).trim();if(!u||u.length>3000000)return '';
+  if(/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=\s]+$/i.test(u))return u.replace(/\s+/g,'');
+  if(/^https:\/\/\S+$/i.test(u)){try{if(new URL(u).protocol!=='https:')return '';}catch(e){return '';}
+    return u.replace(/["'<>`\\()]/g,function(c){return '%'+('0'+c.charCodeAt(0).toString(16).toUpperCase()).slice(-2);});}
+  return '';
+}
+var UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, _orgName={};
 function showErr(id,m){var e=$(id);e.className=(id==='lerr')?'lg-err show':'msg err';e.textContent=m;setTimeout(function(){e.className=(id==='lerr')?'lg-err':'msg';},7000);}
 function showOk(m){var e=$('lok');e.className='lg-ok show';e.textContent=m;}
 
@@ -229,25 +242,28 @@ async function loadOrgs(){
   if(d&&d.error==='not_admin'){backToLogin('This account is not a platform admin.');await sb.auth.signOut();return;}
   var orgs=Array.isArray(d)?d:[];
   $('count').textContent=orgs.filter(function(o){return o.status==='pending';}).length+' pending · '+orgs.length+' total';
-  var h='';
+  var h='';_orgName={};
   orgs.forEach(function(o){
-    var sub=subEndOf(o);
+    if(!o||!UUID_RE.test(String(o.id||'')))return;   /* every company id is a database id; anything else is skipped */
+    _orgName[o.id]=String(o.company||'');
+    var sub=subEndOf(o),lg=safeLogo(o.logo_url),st=/^(pending|approved|rejected)$/.test(o.status)?o.status:'pending';
     h+='<div class="row">'
-      +'<img class="logo" src="'+(o.logo_url?esc(o.logo_url):'assets/favicon.png')+'" alt="" onerror="this.onerror=null;this.src=\'assets/favicon.png\'">'
-      +'<div class="meta"><b>'+esc(o.company)+'</b><span class="pill '+esc(o.status)+'">'+esc(o.status)+'</span><br>'
+      +'<img class="logo" src="'+esc(lg||'assets/favicon.png')+'" alt="" onerror="this.onerror=null;this.src=\'assets/favicon.png\'">'
+      +'<div class="meta"><b>'+esc(o.company)+'</b><span class="pill '+st+'">'+esc(o.status)+'</span>'
+      +(o.logo_url&&!lg?'<span class="pill rejected" title="The saved logo address is not an image address, so it is not shown">logo hidden</span>':'')+'<br>'
       +esc(o.contact_person||o.username||'')+' · '+esc(o.email)+' · '+esc(o.phone||'—')+'<br>'
       +'CIN: '+esc(o.cin||'—')+(o.website?' · '+esc(o.website):'')+(o.domain?' · '+esc(o.domain):'')+'<br>'
       +esc(o.address||'')+'<br><span style="font-size:11.5px">Workspace: '+esc(o.workspace)+' · Registered: '+fmtDMY(o.created_at)+'</span>'
       +'<div class="subrow"><label style="margin:0;font-size:11.5px">Subscription ends</label>'
-        +'<input type="date" class="subinput" value="'+esc(sub)+'" onchange="saveSubEnd(\''+o.id+'\',this.value)">'
+        +'<input type="date" class="subinput" value="'+esc(sub)+'" data-id="'+o.id+'" onchange="saveSubEnd(this.dataset.id,this.value)">'
         +subBadge(o.id,sub)
         +'<span class="subok" id="subok_'+o.id+'"></span></div>'
       +'</div>'
       +'<div class="acts">'
-      +(o.status!=='approved'?'<button class="btn btn-ok" onclick="setStatus(\''+o.id+'\',\'approved\')">Approve</button>':'')
-      +(o.status!=='rejected'?'<button class="btn btn-no" onclick="setStatus(\''+o.id+'\',\'rejected\')">Reject</button>':'')
-      +(o.status!=='pending'?'<button class="btn btn-ghost" onclick="setStatus(\''+o.id+'\',\'pending\')">Set pending</button>':'')
-      +'<button class="btn btn-del" onclick="deleteOrg(\''+o.id+'\',\''+esc((o.company||'').replace(/\\/g,"").replace(/\x27/g,"\\x27"))+'\')">Delete</button>'
+      +(o.status!=='approved'?'<button class="btn btn-ok" data-id="'+o.id+'" onclick="setStatus(this.dataset.id,\'approved\')">Approve</button>':'')
+      +(o.status!=='rejected'?'<button class="btn btn-no" data-id="'+o.id+'" onclick="setStatus(this.dataset.id,\'rejected\')">Reject</button>':'')
+      +(o.status!=='pending'?'<button class="btn btn-ghost" data-id="'+o.id+'" onclick="setStatus(this.dataset.id,\'pending\')">Set pending</button>':'')
+      +'<button class="btn btn-del" data-id="'+o.id+'" onclick="deleteOrg(this.dataset.id)">Delete</button>'
       +'</div></div>';
   });
   $('rows').innerHTML=h||'<div class="empty">No companies registered yet.</div>';
@@ -257,7 +273,9 @@ async function setStatus(id,st){
   if(r.error||(r.data&&r.data.error)){showErr('err',(r.error&&r.error.message)||r.data.error);return;}
   loadOrgs();
 }
-async function deleteOrg(id,name){
+async function deleteOrg(id){
+  if(!UUID_RE.test(String(id||'')))return;
+  var name=_orgName[id]||'this company';
   if(!confirm('Delete "'+name+'"?\n\nThis permanently removes the company, its console data and its inbox submissions. The account\u2019s email stays in Auth (remove it in the Supabase dashboard if needed). This cannot be undone.'))return;
   var r=await sb.rpc('admin_delete_org',{p_org:id});
   if(r.error){
