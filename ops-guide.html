@@ -292,11 +292,20 @@ function updateNet(){
   if(pend){b.style.display="block";b.style.background="#e7f1fb";b.style.color="var(--blue)";b.innerHTML=pend+" change"+(pend>1?"s":"")+" waiting to sync · <span style='cursor:pointer;text-decoration:underline' onclick='syncNow()'>Sync now</span>";return;}
   b.style.display="none";
 }
+/* build 412: send through the cloud check of this guide's phone + code; if that check is not set up
+   (or refuses), fall back to the plain message, which then waits in the console's Inbox for a check. */
+async function sendChecked(rec){
+  if(myPhone&&myCode){
+    var ck=await sb.rpc("submit_app_message",{p_phone:myPhone,p_code:myCode,p_rec:rec});
+    if(ck&&!ck.error&&ck.data&&ck.data.ok)return {error:null};
+  }
+  return await sb.from("workspaces").insert({id:"sub_"+rec.id,data:rec,updated_at:rec.created_at});
+}
 async function flushQueue(){
   ensureSb();
   if(!sb||!syncQueue.length)return;
   var still=[],anyOk=false,anyFail=false;
-  for(var i=0;i<syncQueue.length;i++){var rec=syncQueue[i];try{var up=await sb.from("workspaces").insert({id:"sub_"+rec.id,data:rec,updated_at:rec.created_at});if(up&&up.error){still.push(rec);anyFail=true;}else anyOk=true;}catch(e){still.push(rec);anyFail=true;}}
+  for(var i=0;i<syncQueue.length;i++){var rec=syncQueue[i];try{var up=await sendChecked(rec);if(up&&up.error){still.push(rec);anyFail=true;}else anyOk=true;}catch(e){still.push(rec);anyFail=true;}}
   syncQueue=still;
   if(anyFail)_netOk=false;else if(anyOk)_netOk=true;
   saveQueue();
