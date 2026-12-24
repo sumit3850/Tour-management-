@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 414</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 415</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 414</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 415</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -5106,7 +5106,63 @@ function tourLabel(t){if(!t)return "—";return TOUR_CODE[t.id]?TOUR_CODE[t.id]:
 /* Sequential Tour IDs starting at T1, numbered by creation order (the id timestamp).
    Stable: existing tours keep their position; a new tour always gets the next number. */
 function _tnum(id){var m=/^T(\d+)$/.exec(id||"");return m?parseInt(m[1]):0;}
-function ensureTourCodes(){(tours||[]).slice().sort(function(a,b){return _tnum(a.id)-_tnum(b.id);}).forEach(function(t,i){t.code="T"+(i+1);});}
+/* build 415: a tour keeps its code for good. Before, every load renumbered all tours T1…Tn,
+   so deleting a tour shifted the code of every later tour (operations kept the old codes).
+   Now only a tour WITHOUT a code gets one: the next number after every code in use (tours,
+   tours in the Trash, operations). Existing codes are never changed by themselves. */
+function _tcodeNum(c){var m=/^T(\d+)$/i.exec(String(c||"").trim());return m?parseInt(m[1],10):0;}
+function ensureTourCodes(){
+  var mx=0,see=function(c){var n=_tcodeNum(c);if(n>mx)mx=n;};
+  (tours||[]).forEach(function(t){if(t)see(t.code);});
+  (typeof trash!=="undefined"?trash:[]).forEach(function(e){if(e&&e.kind==="tour"&&e.data)see(e.data.code);});
+  (typeof ops!=="undefined"?ops:[]).forEach(function(o){if(o)see(o.tourId);});
+  (tours||[]).filter(function(t){return t&&!t.code;}).sort(function(a,b){return _tnum(a.id)-_tnum(b.id);}).forEach(function(t){mx++;t.code="T"+mx;t.updatedAt=new Date().toISOString();});
+}
+/* Operations whose stored tour code no longer matches their tour, operations whose tour is in
+   the Trash, and tours sharing a code: listed on the Operations Board with owner buttons. */
+function opCodeIssues(){
+  var byId={};(tours||[]).forEach(function(t){if(t)byId[t.id]=t;});
+  var inTrash={};(typeof trash!=="undefined"?trash:[]).forEach(function(e){if(e&&e.kind==="tour"&&e.data)inTrash[e.data.id]=e.data;});
+  var stale=[],gone=[];
+  realOps().forEach(function(o){if(!o||!o.fromTour)return;var t=byId[o.fromTour];
+    if(t){if(t.code&&o.tourId&&o.tourId!==t.code)stale.push({o:o,t:t});}
+    else if(inTrash[o.fromTour]&&!/cancel|complete|done/i.test(o.status||""))gone.push(o);});
+  var g={},dup=[];(tours||[]).forEach(function(t){if(t&&t.code)(g[t.code.toUpperCase()]=g[t.code.toUpperCase()]||[]).push(t);});
+  Object.keys(g).forEach(function(c){if(g[c].length>1)dup.push(g[c]);});
+  return {stale:stale,gone:gone,dup:dup};
+}
+function opCodeCard(){
+  var x=opCodeIssues();if(!x.stale.length&&!x.gone.length&&!x.dup.length)return "";
+  var e=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  var h="<div class='card card-pad' style='margin-bottom:14px;border-left:4px solid var(--amber,#d68910)'><div class='eyebrow'>Tour codes to check</div>";
+  if(x.stale.length)h+="<p style='font-size:13px;margin:8px 0 6px'>"+x.stale.length+" operation(s) still show an old tour code:</p><ul style='margin:0 0 8px 18px;font-size:12.5px'>"+
+    x.stale.map(function(s){return "<li>"+e(s.o.tour)+": <b>"+e(s.o.tourId)+"</b> → <b>"+e(s.t.code)+"</b></li>";}).join("")+"</ul>"+
+    "<button class='btn btn-primary btn-sm' onclick='opFixStaleCodes()'>Update the code on these "+x.stale.length+" operation(s)</button>";
+  if(x.dup.length)h+="<p style='font-size:13px;margin:12px 0 6px'>Tours sharing one code (made on two devices at once):</p><ul style='margin:0 0 8px 18px;font-size:12.5px'>"+
+    x.dup.map(function(gr){return "<li><b>"+e(gr[0].code)+"</b>: "+gr.map(function(t){return e(t.name||t.id);}).join(" · ")+"</li>";}).join("")+"</ul>"+
+    "<button class='btn btn-primary btn-sm' onclick='tourFixDupCodes()'>Give the newer tour(s) the next free code</button>";
+  if(x.gone.length)h+="<p style='font-size:13px;margin:12px 0 6px'>Operation(s) whose tour is in the Trash — they still show in the guide and driver apps. Open each below to remove it, or restore its tour:</p><ul style='margin:0 0 0 18px;font-size:12.5px'>"+
+    x.gone.map(function(o){return "<li>"+e(o.tour)+" · "+e(o.dateDisplay||o.startISO||"")+" · "+e(o.status||"")+" · "+e(o.tourId||"")+"</li>";}).join("")+"</ul>";
+  return h+"</div>";
+}
+function opFixStaleCodes(){
+  var x=opCodeIssues().stale;if(!x.length)return;
+  if(!confirm("Update the tour code shown on "+x.length+" operation(s)?\n\n"+x.map(function(s){return "• "+s.o.tour+": "+s.o.tourId+" → "+s.t.code;}).join("\n")+"\n\nOnly the code on these operations changes; tours are not touched."))return;
+  var now=new Date().toISOString();
+  x.forEach(function(s){audit("operation","tour code updated",s.o.tour+": "+s.o.tourId+" → "+s.t.code);s.o.tourId=s.t.code;s.o.updatedAt=now;});
+  if(typeof syncOpShadows==="function")try{syncOpShadows();}catch(err){}
+  persistData();renderOperations();
+}
+function tourFixDupCodes(){
+  var d=opCodeIssues().dup;if(!d.length)return;
+  var mv=[];d.forEach(function(gr){gr.slice().sort(function(a,b){return _tnum(a.id)-_tnum(b.id);}).slice(1).forEach(function(t){mv.push(t);});});
+  if(!confirm("Give a new code to "+mv.length+" tour(s)?\n\n"+mv.map(function(t){return "• "+(t.name||t.id)+" (now "+t.code+")";}).join("\n")+"\n\nThe oldest tour keeps the code; the operations of the moved tours get the new code too."))return;
+  var now=new Date().toISOString();
+  mv.forEach(function(t){var old=t.code;delete t.code;ensureTourCodes();audit("tour","code changed",(t.name||"")+": "+old+" → "+t.code);t.updatedAt=now;
+    realOps().forEach(function(o){if(o.fromTour===t.id&&o.tourId===old){o.tourId=t.code;o.updatedAt=now;}});});
+  if(typeof syncOpShadows==="function")try{syncOpShadows();}catch(err){}
+  persistData();renderOperations();if(typeof renderTours==="function")renderTours();
+}
 function tourCode(t){if(!t)return "";if(!t.code)ensureTourCodes();return t.code||"";}
 /* Resolve a clean Tour ID from either a tour-id or whatever we stored on a record. */
 function tourCodeFromId(id){if(!id)return "";var t=(tours||[]).find(function(x){return x.id===id;});return t?tourCode(t):id;}
@@ -7779,9 +7835,14 @@ function restoreTrash(tid){
   var e=trash[i];
   if(e.kind==="tour"){
     if(tours.some(function(t){return t.id===e.data.id;})){alert("A tour with this ID already exists — restore skipped.");return;}
+    /* build 415: a code now used by another tour is not given back; the restored tour gets the next free code */
+    var _oc=e.data.code,_clash=_oc&&tours.find(function(t){return t&&String(t.code||"").toUpperCase()===String(_oc).toUpperCase();});
+    if(_clash)delete e.data.code;
     tours.push(e.data);
     (e.bookings||[]).forEach(function(b){if(!bookings.some(function(x){return x.id===b.id;}))bookings.push(b);});
     ensureTourCodes();
+    if(_clash){audit("tour","restored with a new code",(e.data.name||"")+": "+_oc+" → "+e.data.code+" ("+_oc+" is "+(_clash.name||"another tour")+")");
+      setTimeout(function(){alert("Restored as "+e.data.code+": its old code "+_oc+" is now used by "+(_clash.name||"another tour")+".");},40);}
   }else if(e.kind==="booking"){
     if(bookings.some(function(b){return b.id===e.data.id;})){alert("This booking already exists — restore skipped.");return;}
     bookings.push(e.data);
@@ -12317,7 +12378,7 @@ function viewOperations(){
       "<input class='input bk-search' id='opSearch' placeholder='Search tour, code, guest, guide, driver, vehicle…' oninput='opSearch(this.value)' style='max-width:320px'>"+
       "<div class='ops-acts' style='display:flex;gap:8px'><button class='btn btn-ghost btn-sm' onclick='syncOpsFromTours()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' style='width:14px;height:14px'><path d='M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.8-3.4L23 10M1 14l4.7 4.4A9 9 0 0 0 20.5 15'/></svg>Sync from Tours</button><button class='btn btn-primary btn-sm' onclick='openAddOp()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>Add Operation</button></div>"+
     "</div>"+
-    "<div class='ops-grid' id='opGrid'></div>"+
+    "<div id='opCodeCard'></div><div class='ops-grid' id='opGrid'></div>"+
   "</section>";
 }
 function opFilter(f,el){_opFilter=f;document.querySelectorAll("#opTabs .tab").forEach(x=>x.classList.remove("active"));if(el)el.classList.add("active");renderOperations();}
@@ -12342,6 +12403,7 @@ var _opQ="";
 function opSearch(q){_opQ=String(q||"").toLowerCase().trim();renderOperations();}
 function renderOperations(){
   var g=document.getElementById("opGrid");if(!g)return;
+  var _cc=document.getElementById("opCodeCard");if(_cc)try{_cc.innerHTML=opCodeCard();}catch(err){_cc.innerHTML="";} /* build 415 */
   var list=realOps().filter(function(o){return opMatchesFilter(o,_opFilter);}).filter(function(o){if(!_opQ)return true;var hay=[o.tourId,o.tour,o.clients,o.guide,o.driver,o.veh,o.stay,o.pickupLoc,o.status,(o.guides||[]).map(function(x){return x.name;}).join(" ")].join(" ").toLowerCase();return hay.indexOf(_opQ)>-1;}).sort(function(a,b){return (a.startISO||"").localeCompare(b.startISO||"");});
   g.innerHTML=list.length?list.map(opCard).join(""):"<div class='empty'>No operations in this view.</div>";
 }
