@@ -9,6 +9,10 @@
 // checked with auth.getUser()), or a server caller carrying a workspace lead
 // token (?t=...) resolved with resolve_lead_source. Provider secrets never reach
 // the browser; they live in `supabase secrets`.
+// The provider accounts (WhatsApp number, SMS sender, email sender) belong to ONE
+// company, so only that company's approved logins and lead token may use them:
+// NOTIFY_WORKSPACES (comma list, default "island-explorer"). A login of any other
+// registered company gets "not allowed" and nothing is sent in that company's name.
 //
 // Request (POST, JSON):
 //   { channel: "whatsapp" | "sms" | "email",
@@ -36,6 +40,8 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const env = (k: string) => (Deno.env.get(k) ?? "").trim();
+// Companies whose logins may send through these provider accounts.
+const ALLOWED_WS = (env("NOTIFY_WORKSPACES") || "island-explorer").split(",").map((s) => s.trim()).filter(Boolean);
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -137,20 +143,26 @@ async function sendEmail(to: To, subject: string, message: string): Promise<Resu
 }
 
 // ---- who is calling -----------------------------------------------------------
-async function callerAllowed(req: Request, url: URL): Promise<{ ok: boolean; who: string }> {
+async function callerAllowed(req: Request, url: URL): Promise<{ ok: boolean; who: string; denied?: boolean }> {
   const auth = req.headers.get("authorization") || "";
   if (/^Bearer\s+\S+/i.test(auth) && ANON_KEY) {
     try {
       const sb = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: auth } } });
       const { data } = await sb.auth.getUser();
-      if (data?.user?.id) return { ok: true, who: "user:" + (data.user.email || data.user.id) };
+      if (data?.user?.id) {
+        // which company this login belongs to (approved companies only), asked as the caller
+        const { data: ws } = await sb.rpc("my_workspace_slug");
+        if (typeof ws === "string" && ALLOWED_WS.includes(ws)) return { ok: true, who: "user:" + (data.user.email || data.user.id) };
+        return { ok: false, who: "", denied: true };
+      }
     } catch (_) { /* fall through */ }
   }
   const token = url.searchParams.get("t") || "";
   if (token) {
     const sb = createClient(SUPABASE_URL, SERVICE_KEY);
     const { data: src } = await sb.rpc("resolve_lead_source", { p_token: token });
-    if (src?.workspace) return { ok: true, who: "workspace:" + src.workspace };
+    if (src?.workspace && ALLOWED_WS.includes(src.workspace)) return { ok: true, who: "workspace:" + src.workspace };
+    if (src?.workspace) return { ok: false, who: "", denied: true };
   }
   return { ok: false, who: "" };
 }
@@ -166,6 +178,7 @@ Deno.serve(async (req) => {
     }
     if (req.method !== "POST") return J({ ok: false, error: "POST only" }, 405);
     const who = await callerAllowed(req, url);
+    if (who.denied) return J({ ok: false, error: "this company's messages are not sent from here (the WhatsApp/SMS/email accounts belong to another company)" }, 403);
     if (!who.ok) return J({ ok: false, error: "sign in to the console first (no valid session or token)" }, 401);
 
     const body = await req.json().catch(() => ({}));

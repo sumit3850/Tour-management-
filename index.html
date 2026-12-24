@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 409b</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 409c</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 409b</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 409c</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -4960,8 +4960,44 @@ function openDoc(u){
       return;
     }catch(e){alert("Couldn't open this document.");return;}
   }
+  /* A file in our own cloud Storage (guest passport / ID scans from the forms are in the
+     `uploads` folder) is opened with a sign-in link that works for 10 minutes, so the folder
+     can be private. If no such link can be made (not signed in, or no sign-in rule yet) the
+     file's own address is opened while the folder is still public, as before; once the folder
+     is private a short message says why the file cannot open. */
+  var ref=sbStorageRef(u);
+  if(ref){
+    var w=window.open("","_blank");
+    if(w){try{w.document.title="Opening…";w.document.body.innerHTML="<p style='font:15px system-ui,sans-serif;padding:24px;color:#345'>Opening the document…</p>";}catch(e){}}
+    (async function(){
+      var su=null;
+      try{var cl=sbClient();if(cl&&cl.storage){var r=await cl.storage.from(ref.bucket).createSignedUrl(ref.path,600);if(r&&!r.error&&r.data&&r.data.signedUrl)su=r.data.signedUrl;}}catch(e){}
+      var dest=su;
+      if(!dest){
+        /* No sign-in link: open the file's own address only if it still opens (the folder is
+           still public); if the folder is private, say so plainly instead of showing an error page. */
+        var ok=null;try{var hr=await fetch(u,{method:"HEAD",cache:"no-store"});ok=hr.ok;}catch(e){ok=null;}
+        if(ok===false){
+          var msg="This guest document is in a private folder, and this sign-in cannot open it yet. If you are signed in to the console, the Storage rule from guest-docs-private.sql has not been run yet.";
+          if(w){try{w.document.title="Document is private";w.document.body.innerHTML="<p style='font:15px system-ui,sans-serif;padding:24px;color:#345;max-width:560px'>"+msg+"</p>";}catch(e){}}else alert(msg);
+          return;
+        }
+        dest=u;
+      }
+      if(w){try{w.location.href=dest;}catch(e){window.open(dest,"_blank");}}else window.open(dest,"_blank");
+    })();
+    return;
+  }
   window.open(u,"_blank");
 }
+/* A public file address of this console's own cloud Storage → {bucket, path}; logos stay public. */
+function sbStorageRef(u){
+  var m=/^https:\/\/([^\/?#]+)\/storage\/v1\/object\/public\/([^\/?#]+)\/([^?#]+)$/.exec(String(u||""));
+  if(!m||m[2]==="logos")return null;
+  try{var c=sbConfig();if(!c||!c.url||new URL(c.url).host!==m[1])return null;return {bucket:decodeURIComponent(m[2]),path:decodeURIComponent(m[3])};}catch(e){return null;}
+}
+var _custDocs=[];
+function openCustDoc(i){var doc=_custDocs[i];if(doc)openDoc(typeof doc==="string"?doc:doc.url);}
 function openDriverDoc(i){var d=drivers[i];if(d)openDoc(d.licenseDoc||((d.documents&&d.documents[0]&&d.documents[0].url)||""));}
 function openGuideDoc(i){var g=externalGuides[i];if(g)openDoc(g.idDoc||((g.documents&&g.documents[0]&&g.documents[0].url)||""));}
 function openSubDocKey(subId,key){var s=(_submissions||[]).find(function(x){return x.id===subId;});if(s&&s.data)openDoc(s.data[key]);}
@@ -13352,7 +13388,8 @@ function viewCustomerDetail(name){
   var html="<div class='kv-list'>"+rows.filter(function(r){return r[1];}).map(function(r){return "<span class='k'>"+r[0]+"</span><span class='c'>:</span><span class='v'>"+r[1]+"</span>";}).join("")+"</div><div class='form-grid' style='margin-top:14px'>";
   var lifers=String(d.lifeList||"").split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
   if(lifers.length)html+="<div class='field full'><label>Life list · "+lifers.length+" lifers with us 🐦</label><div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:4px'>"+lifers.map(function(s){return "<span class='pill plain' style='font-size:11.5px'>"+s.replace(/</g,"&lt;")+"</span>";}).join("")+"</div></div>";
-  if(d.documents&&d.documents.length)html+="<div class='field full'><label>Documents</label><div>"+d.documents.map(function(doc){var u=(typeof doc==="string")?doc:doc.url;var nm=(typeof doc==="string")?"file":(doc.name||"file");return u?"<a href='"+u+"' target='_blank' style='color:var(--sea);margin-right:10px'>"+nm+"</a>":nm;}).join("")+"</div></div>";
+  _custDocs=(d.documents||[]).slice();
+  if(d.documents&&d.documents.length)html+="<div class='field full'><label>Documents</label><div>"+d.documents.map(function(doc,di){var u=(typeof doc==="string")?doc:doc.url;var nm=(typeof doc==="string")?"file":(doc.name||"file");return u?"<a href='#' onclick='event.preventDefault();openCustDoc("+di+")' style='color:var(--sea);margin-right:10px'>"+escH(nm)+"</a>":escH(nm);}).join("")+"</div></div>";
   html+="<div class='field full'><label>Bookings</label><div style='font-size:13px'>"+(rel.length?rel.map(function(b){var t=tours.find(function(x){return x.id===b.tour;});var _py=bkPayer(b);return (t?tourLabel(t):(b.customTour||"—"))+" · "+dShort(b.start)+" · "+(_py?"paid by "+String(_py.guest||"the main contact").replace(/</g,"&lt;")+" (group total "+fmt(bookingTotalCost(b))+")":fmt(bookingTotalCost(b)));}).join("<br>"):"—")+"</div></div>";
   html+="</div>";
   document.getElementById("modal").innerHTML="<div class='modal-head'><div><span class='eyebrow'>Customer</span><h2 style='font-size:20px;margin-top:4px;font-weight:700'>"+c.name+"</h2></div>"+XBTN+"</div><div class='modal-body'>"+html+"</div><div class='modal-foot'><button class='btn btn-ghost' onclick='closeModal()'>Close</button><button class='btn btn-primary' onclick=\"closeModal();editCustomer('"+c.name.replace(/'/g,"\\'")+"')\">Edit</button></div>";
