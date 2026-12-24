@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 409d</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 410</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 409d</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 410</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3025,6 +3025,12 @@ let leads=[];
    app the "self-healing" sync re-created every deleted lead & booking from the
    surviving submission rows. This list travels with the workspace instead. */
 let deletedSubs=[];
+/* build 410: guide/driver status updates and reservation replies are applied ONCE, on whichever
+   device sees them first. appliedSubs (the ids already applied) travels with the cloud copy, so
+   another device never applies them again. Messages older than subCutover (set when the first
+   build-410 console loaded) count as applied: every device had applied them before. */
+let appliedSubs=[];
+let subCutover="";
 /* Recently deleted (30-day trash): soft-deleted tours (with their bookings) and
    bookings, restorable from Tours → Trash. Purged automatically after 30 days. */
 let trash=[];
@@ -3051,6 +3057,8 @@ const STORE=[
   {k:"accBookings",arr:1,get:function(){return accBookings;},set:function(v){accBookings=v;}},
   {k:"leads",arr:1,get:function(){return leads;},set:function(v){leads=v;}},
   {k:"deletedSubs",arr:1,get:function(){return deletedSubs;},set:function(v){if(Array.isArray(v))deletedSubs=v;}},
+  {k:"appliedSubs",arr:1,get:function(){return appliedSubs;},set:function(v){if(Array.isArray(v))appliedSubs=v;}},
+  {k:"subCutover",get:function(){return subCutover;},set:function(v){subCutover=(typeof v==="string")?v:"";}},
   {k:"customers",arr:1,get:function(){return customers;},set:function(v){customers=v;}},
   {k:"vehicles",arr:1,get:function(){return vehicles;},set:function(v){vehicles=v;}},
   {k:"drivers",arr:1,get:function(){return drivers;},set:function(v){drivers=v;}},
@@ -4384,6 +4392,7 @@ function syncLocalLooksWiped(local,base){
     return n>=3&&Array.isArray(L)&&L.length===0;
   });
 }
+function _syncBaseHas(){return !!syncBaseLoad();} /* build 410: this device has seen the cloud copy */
 function syncBaseLoad(){try{var o=JSON.parse(localStorage.getItem(SYNC_BASE_KEY)||"null");var ws=(sbConfig()||{}).ws||"default";if(o&&o.ws===ws&&o.v===SYNC_V&&o.base)return o.base;}catch(e){}return null;}
 function syncBaseSave(base){try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify({v:SYNC_V,ws:(sbConfig()||{}).ws||"default",at:new Date().toISOString(),base:base}));}catch(e){try{console.warn("sync base not saved",e);}catch(_){}}}
 function syncUnchanged(r,bf){if(!bf)return false;var f=syncFields(r),ks=Object.keys(f),kb=Object.keys(bf);if(ks.length!==kb.length)return false;return ks.every(function(k){return f[k]===bf[k];});}
@@ -13104,6 +13113,38 @@ function saveSubmissionRow(s){var cl=sbClient();if(!(cl&&s&&s._rowid))return;
 function _procSet(){try{return JSON.parse(localStorage.getItem("ieo_processed")||"[]");}catch(e){return [];}}
 function subProcessed(id){if(!id)return false;return _procSet().indexOf(id)>-1;}
 function markSubProcessed(id){if(!id)return;var a=_procSet();if(a.indexOf(id)===-1){a.push(id);try{localStorage.setItem("ieo_processed",JSON.stringify(a));}catch(e){}}}
+/* build 410: applied once across devices (see appliedSubs) */
+function subApplied(s){if(!s||!s.id)return true;if((appliedSubs||[]).indexOf(s.id)>-1)return true;return !!subCutover&&String(s.created_at||"")<subCutover;}
+function markSubApplied(id){if(!id)return false;markSubProcessed(id);if((appliedSubs||[]).indexOf(id)>-1)return false;appliedSubs.push(id);return true;}
+/* Older guide/driver updates (the 14 days before subCutover) that this device never applied:
+   listed in the Inbox with Apply / Dismiss, so nothing that arrived just before the switch-over
+   is lost. Reservation replies are not listed: every device used to re-apply them on each load. */
+function subsMissedAtCutover(){
+  if(!subCutover)return [];var from=new Date(new Date(subCutover).getTime()-14*864e5).toISOString();
+  return (_submissions||[]).filter(function(s){return s&&s.type==="op_status_update"&&String(s.created_at||"")<subCutover&&String(s.created_at||"")>=from&&(appliedSubs||[]).indexOf(s.id)===-1&&!subProcessed(s.id);})
+    .sort(function(a,b){return String(a.created_at||"").localeCompare(String(b.created_at||""));});
+}
+function applyMissedSub(id){
+  var s=(_submissions||[]).find(function(x){return x.id===id;});if(!s)return;
+  var hit=applyOpUpdateList([s]);markSubApplied(s.id);
+  audit("operation","guide update applied",(s.name||"")+" · "+((s.data&&s.data.newStatus)||"")+(hit?"":" (operation not found)"));
+  persistData();if(typeof renderDashOps==="function")renderDashOps();renderRequests();
+}
+function dismissMissedSub(id){
+  var list=id?[id]:subsMissedAtCutover().map(function(s){return s.id;});
+  list.forEach(function(x){markSubApplied(x);});persistData();renderRequests();
+}
+function missedSubsCard(){
+  var m=subsMissedAtCutover();if(!m.length)return "";
+  var e=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  return "<div class='card card-pad' style='margin-bottom:14px;border-left:4px solid var(--amber,#c98a00)'><div class='eyebrow'>Guide and driver updates not applied</div>"+
+    "<p style='font-size:12.5px;color:var(--ink-soft);margin:6px 0 10px'>These arrived just before this build started applying updates once for every device. Apply the ones you still want; dismiss the rest.</p>"+
+    m.map(function(s){var d=s.data||{};var o=(ops||[]).find(function(x){return x.id===d.opId||x.id===String(d.opId||"").split("~")[0];});
+      return "<div class='list-row' style='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap'><div><b>"+e(s.name||"—")+"</b> · "+e(d.newStatus||"")+(d.reason?" · \u201c"+e(d.reason)+"\u201d":"")+
+        "<div style='font-size:12px;color:var(--ink-soft)'>"+e(o?((o.tourId?o.tourId+" · ":"")+(o.tourName||o.id)):"operation not found")+" · "+e(String(s.created_at||"").slice(0,16).replace("T"," "))+" UTC</div></div>"+
+        "<div style='display:flex;gap:6px'><button class='btn btn-primary btn-sm' onclick=\"applyMissedSub('"+e(s.id)+"')\">Apply</button><button class='btn btn-ghost btn-sm' onclick=\"dismissMissedSub('"+e(s.id)+"')\">Dismiss</button></div></div>";}).join("")+
+    (m.length>1?"<div style='margin-top:10px'><button class='btn btn-ghost btn-sm' onclick='dismissMissedSub()'>Dismiss all "+m.length+"</button></div>":"")+"</div>";
+}
 /* Deleted-submissions guard: a submission the user removed stays gone, even if its
    cloud row can't be deleted (legacy rows live inside a shared blob). */
 function _delSet(){try{return JSON.parse(localStorage.getItem("ieo_deleted_subs")||"[]");}catch(e){return [];}}
@@ -13153,6 +13194,8 @@ function loadSubmissions(force){
     var list=rows.map(function(row){var o=Object.assign({},row.data);o._rowid=row.id;return o;});
     var legacy=(r[1]&&r[1].data&&r[1].data.data&&r[1].data.data.list)||[];
     _submissions=list.concat(legacy).filter(function(s){return !subDeleted(s.id);}).sort(function(a,b){return (b.created_at||"").localeCompare(a.created_at||"");});
+    /* build 410: the switch-over moment is set once, by the first console that loads the cloud copy */
+    if(!subCutover&&typeof _syncBaseHas==="function"&&_syncBaseHas()){subCutover=new Date().toISOString();audit("settings","updates applied once","from "+subCutover);persistData();}
     applyReservationResponses();
     applyOpStatusUpdates();
     applyDriverTripLogs();
@@ -13165,6 +13208,7 @@ function loadSubmissions(force){
 function renderRequests(){
   var body=document.getElementById("reqBody");if(!body)return;
   var subs=(_submissions||[]).filter(function(s){return s.type!=="reservation_response"&&s.type!=="op_status_update"&&s.type!=="driver_trip_log"&&s.type!=="driver_trip_delete";});
+  var _missed=missedSubsCard(); /* build 410 */
   if(reqFrom||reqTo){
     subs=subs.filter(function(s){
       var d=(s.created_at||"").slice(0,10);
@@ -13173,9 +13217,9 @@ function renderRequests(){
       return true;
     });
   }
-  if(!subs.length){body.innerHTML="<div class='empty'>"+((reqFrom||reqTo)?"No submissions in this date range.":"No submissions yet. Share the forms from <b>Forms, Review &amp; Feedback</b> — entries appear here automatically.")+"</div>";return;}
+  if(!subs.length){body.innerHTML=_missed+"<div class='empty'>"+((reqFrom||reqTo)?"No submissions in this date range.":"No submissions yet. Share the forms from <b>Forms, Review &amp; Feedback</b> — entries appear here automatically.")+"</div>";return;}
   var TYPEN={interest:"Session registration",client:"Tour registration",guide:"Guide request",guidedir:"Guide registration",driver:"Driver registration"};
-  body.innerHTML=subs.map(function(s){
+  body.innerHTML=_missed+subs.map(function(s){
     var d=s.data||{};
     var rows="";
     var LBL={idNo:"ID number",licenseDoc:"Document",idDoc:"ID document",vehicles:"Vehicles",vehicle:"Vehicle",reg:"Reg. no.",seats:"Seats",license:"Licence no.",address:"Address",city:"City",state:"State",expertise:"Expertise",clientType:"Client type",organisation:"Organisation",notes:"Notes",message:"Message",tourCode:"Tour ID",tourId:"Tour ID",hotel:"Hotel / pickup point",participants:"Participants",activity:"Tour activity",dates:"Preferred dates",declAccepted:"Declaration accepted",emergencyName:"Emergency contact name",emergencyPhone:"Emergency contact phone",dob:"Date of birth",gender:"Gender",idType:"ID type",idExpiry:"ID expiry",arrival:"Arrival",departure:"Departure",diet:"Dietary",room:"Room preference",medical:"Medical / mobility",nationality:"Nationality",lifeList:"Life list",tourId:"Tour ID",start_date:"Start date",end_date:"End date",party:"Party size",name:"Name",phone:"Phone",email:"Email",country:"Country"};
@@ -13692,8 +13736,16 @@ function resSummary(){
 }
 function applyReservationResponses(){
   var changed=false;
-  (_submissions||[]).filter(function(s){return s.type==="reservation_response";}).forEach(function(s){
+  /* build 410: each reply is applied once (appliedSubs), oldest first, so the latest reply counts */
+  if(!subCutover)return;
+  var reps=(_submissions||[]).filter(function(s){return s.type==="reservation_response"&&!subApplied(s);});
+  reps.sort(function(a,b){return String(a.created_at||"").localeCompare(String(b.created_at||""));});
+  /* only the latest new reply per reservation acts; earlier ones in the same batch are just marked applied */
+  var lastFor={};reps.forEach(function(s){var d=s.data||{};if(d.rid)lastFor[d.rid]=s.id;});
+  reps.forEach(function(s){
     var d=s.data||{};var r=reservations.find(function(x){return x.id===d.rid;});if(!r)return;
+    if(markSubApplied(s.id))changed=true;
+    if(lastFor[d.rid]!==s.id)return;
     if(d.by)r.respondedBy=d.by;
     if(d.response==="review"&&r.stage==="proposed"){r.stage="review";r.reviewedAt=r.reviewedAt||s.created_at;changed=true;}
     else if(d.response==="accepted"&&r.stage!=="confirmed"){r.stage="confirmed";r.acceptedAt=r.acceptedAt||s.created_at;if(!r.reviewedAt)r.reviewedAt=s.created_at;updateTourGuideFromReservation(r);opFromReservation(r);changed=true;}
@@ -13723,9 +13775,18 @@ function guideHasAuthority(o,name){
   return !anyLead&&e.primary;
 }
 function applyOpStatusUpdates(){
+  /* build 410: once for every device (appliedSubs), not once per device */
+  if(!subCutover)return;
+  var updates=(_submissions||[]).filter(function(s){return s.type==="op_status_update"&&!subProcessed(s.id)&&!subApplied(s);});
+  if(!updates.length)return;
+  applyOpUpdateList(updates);
+  persistData();renderDashOps();
+}
+/* Applies the given updates oldest first; marks each one applied once its operation is found
+   (one for an operation this device does not have yet stays waiting). Returns true if any applied. */
+function applyOpUpdateList(updates){
   var changed=false;
-  var updates=(_submissions||[]).filter(function(s){return s.type==="op_status_update"&&!subProcessed(s.id);});
-  updates.sort(function(a,b){return (a.created_at||"").localeCompare(b.created_at||"");});
+  updates=updates.slice().sort(function(a,b){return (a.created_at||"").localeCompare(b.created_at||"");});
   updates.forEach(function(s){
     var d=s.data||{};var o=ops.find(function(x){return x.id===d.opId;});
     var shadow=null;if(o&&o.shadowOf){shadow=o;o=ops.find(function(x){return x.id===shadow.shadowOf;})||null;}
@@ -13768,10 +13829,10 @@ function applyOpStatusUpdates(){
         }
       }
       changed=true;
+      markSubApplied(s.id);
     }
-    markSubProcessed(s.id);
   });
-  if(changed){persistData();renderDashOps();}
+  return changed;
 }
 /* A driver's self-logged trip, submitted from driver-app.html — added to tripLogs
    so it appears under Logistics > Daily Activity exactly like an owner-entered trip. */
