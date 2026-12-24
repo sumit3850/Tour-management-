@@ -59,6 +59,7 @@ const SB_URL=(window.APP_CONFIG&&window.APP_CONFIG.supabase&&window.APP_CONFIG.s
 const SB_KEY=(window.APP_CONFIG&&window.APP_CONFIG.supabase&&window.APP_CONFIG.supabase.key)||"sb_publishable_IyJJjmOHgA-dbCMH19oY3Q_GzLoZ2ss";
 const rid=new URLSearchParams(location.search).get("rid")||"";
 const WORKSPACE=new URLSearchParams(location.search).get("ws")||"island-explorer";
+const LINKCODE=new URLSearchParams(location.search).get("k")||""; /* build 412: the link's secret code */
 var sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){}
 function showErr(m){var b=document.getElementById("err");b.textContent=m;b.style.display="block";}
 function dmy(s){if(!s)return "—";var d=new Date(s);if(isNaN(d))return s;function p(n){return(n<10?"0":"")+n;}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();}
@@ -94,7 +95,11 @@ async function submitResp(){
   var by=(document.getElementById("gname")||{}).value||"";
   var rec={id:"S"+Date.now()+Math.floor(Math.random()*100000),type:"reservation_response",status:"new",name:by,created_at:new Date().toISOString(),workspace:WORKSPACE,data:{rid:rid,response:chosen,by:by}};
   try{
-    var up=await sb.from("workspaces").insert({id:"sub_"+rec.id,data:rec,updated_at:rec.created_at});
+    var up=null;
+    /* build 412: a link with a code sends the reply through the cloud check; otherwise (or if the
+       check is not set up) the plain reply is sent and waits in the console for a check */
+    if(LINKCODE){var ck=await sb.rpc("submit_reservation_reply",{p_ws:WORKSPACE,p_rid:rid,p_token:LINKCODE,p_response:chosen,p_by:by});if(ck&&!ck.error&&ck.data&&ck.data.ok)up={error:null};}
+    if(!up)up=await sb.from("workspaces").insert({id:"sub_"+rec.id,data:rec,updated_at:rec.created_at});
     if(up.error){showErr("Could not send: "+up.error.message);return;}
     document.getElementById("body").style.display="none";
     document.getElementById("success").style.display="block";

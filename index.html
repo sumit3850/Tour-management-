@@ -2542,7 +2542,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 411</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 412</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2551,7 +2551,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 411</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 412</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3031,6 +3031,10 @@ let deletedSubs=[];
    build-410 console loaded) count as applied: every device had applied them before. */
 let appliedSubs=[];
 let subCutover="";
+/* build 412: once app-messages.sql is installed (this is its install time), only CHECKED guide/driver
+   updates, trip logs and reservation replies (rows "sub_v_…", made by the cloud after checking the
+   phone + code or the link code) are applied by themselves; any other waits in the Inbox. */
+var _appCheckSince=null;
 /* Recently deleted (30-day trash): soft-deleted tours (with their bookings) and
    bookings, restorable from Tours → Trash. Purged automatically after 30 days. */
 let trash=[];
@@ -13115,6 +13119,7 @@ function subProcessed(id){if(!id)return false;return _procSet().indexOf(id)>-1;}
 function markSubProcessed(id){if(!id)return;var a=_procSet();if(a.indexOf(id)===-1){a.push(id);try{localStorage.setItem("ieo_processed",JSON.stringify(a));}catch(e){}}}
 /* build 410: applied once across devices (see appliedSubs) */
 function subApplied(s){if(!s||!s.id)return true;if((appliedSubs||[]).indexOf(s.id)>-1)return true;return !!subCutover&&String(s.created_at||"")<subCutover;}
+function subTrusted(s){if(!_appCheckSince)return true;return String((s&&s._rowid)||"").indexOf("sub_v_")===0;}
 function markSubApplied(id){if(!id)return false;markSubProcessed(id);if((appliedSubs||[]).indexOf(id)>-1)return false;appliedSubs.push(id);return true;}
 /* Older guide/driver updates (the 14 days before subCutover) that this device never applied:
    listed in the Inbox with Apply / Dismiss, so nothing that arrived just before the switch-over
@@ -13133,6 +13138,43 @@ function applyMissedSub(id){
 function dismissMissedSub(id){
   var list=id?[id]:subsMissedAtCutover().map(function(s){return s.id;});
   list.forEach(function(x){markSubApplied(x);});persistData();renderRequests();
+}
+/* build 412: messages that did not come through the cloud check, waiting for the owner */
+var CHECK_TYPES={op_status_update:"Status update",reservation_response:"Reservation reply",driver_trip_log:"Trip log",driver_trip_delete:"Trip delete request"};
+function subsUnchecked(){
+  if(!_appCheckSince)return [];
+  return (_submissions||[]).filter(function(s){return s&&CHECK_TYPES[s.type]&&!subTrusted(s)&&!subApplied(s)&&!subProcessed(s.id);})
+    .sort(function(a,b){return String(a.created_at||"").localeCompare(String(b.created_at||""));});
+}
+function applyUnchecked(id){
+  var s=(_submissions||[]).find(function(x){return x.id===id;});if(!s)return;
+  var hit=false;
+  if(s.type==="op_status_update")hit=applyOpUpdateList([s]);
+  else if(s.type==="reservation_response")hit=applyReplyList([s]);
+  else if(s.type==="driver_trip_log"){hit=applyTripLogList([s]);saveLogs();}
+  else if(s.type==="driver_trip_delete"){hit=applyTripDeleteList([s]);saveLogs();}
+  markSubApplied(s.id);
+  audit("inbox","unchecked message applied",(CHECK_TYPES[s.type]||s.type)+" · "+(s.name||"")+(hit?"":" (nothing matched)"));
+  persistData();if(typeof renderDashOps==="function")renderDashOps();renderRequests();
+}
+function dismissUnchecked(id){
+  var list=id?[id]:subsUnchecked().map(function(s){return s.id;});
+  list.forEach(function(x){markSubApplied(x);});
+  audit("inbox","unchecked message dismissed",list.length+" message(s)");persistData();renderRequests();
+}
+function uncheckedSubsCard(){
+  var m=subsUnchecked();if(!m.length)return "";
+  var e=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  return "<div class='card card-pad' style='margin-bottom:14px;border-left:4px solid var(--coral,#c0392b)'><div class='eyebrow'>Waiting for your check</div>"+
+    "<p style='font-size:12.5px;color:var(--ink-soft);margin:6px 0 10px'>These were sent without the guide's or driver's code check (an app not yet updated, an old reply link, or someone else). Apply only the ones you recognise.</p>"+
+    m.map(function(s){var d=s.data||{};
+      var what=s.type==="op_status_update"?((d.newStatus||"")+(d.reason?" · \u201c"+e(d.reason)+"\u201d":"")+" · op "+e(d.opId||"")):
+        s.type==="reservation_response"?((d.response||"")+" · reservation "+e(d.rid||"")):
+        s.type==="driver_trip_log"?((d.date||"")+" · "+(d.startKm||"")+"–"+(d.endKm||"")+" km"):("trip "+e(d.tripId||d.fromSub||""));
+      return "<div class='list-row' style='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap'><div><b>"+e(CHECK_TYPES[s.type])+"</b> · "+e(s.name||"—")+" · "+e(what)+
+        "<div style='font-size:12px;color:var(--ink-soft)'>"+e(String(s.created_at||"").slice(0,16).replace("T"," "))+" UTC (time as sent)</div></div>"+
+        "<div style='display:flex;gap:6px'><button class='btn btn-primary btn-sm' onclick=\"applyUnchecked('"+e(s.id)+"')\">Apply</button><button class='btn btn-ghost btn-sm' onclick=\"dismissUnchecked('"+e(s.id)+"')\">Dismiss</button></div></div>";}).join("")+
+    (m.length>1?"<div style='margin-top:10px'><button class='btn btn-ghost btn-sm' onclick='dismissUnchecked()'>Dismiss all "+m.length+"</button></div>":"")+"</div>";
 }
 function missedSubsCard(){
   var m=subsMissedAtCutover();if(!m.length)return "";
@@ -13194,8 +13236,10 @@ function loadSubmissions(force){
   });
   Promise.all([
     rowsP,
-    cl.from("workspaces").select("data").eq("id","ieo_submissions").maybeSingle()
+    cl.from("workspaces").select("data").eq("id","ieo_submissions").maybeSingle(),
+    Promise.resolve(cl.rpc("app_message_check_since")).then(function(x){return x;},function(){return {error:1};})
   ]).then(function(r){
+    var _cs=(r[2]&&!r[2].error&&r[2].data)?new Date(r[2].data):null;_appCheckSince=(_cs&&!isNaN(_cs))?_cs.toISOString():null; /* build 412 */
     if(_lt&&_lt.steps&&!_lt.steps.subs){_ltMark("subs",_ts,null);_lt.steps.subs.kb=Math.round(_bytes/1024);try{localStorage.setItem("ieo_loadtrace",JSON.stringify(_lt));}catch(e){}}
     /* An RLS/permission failure used to be silently coerced to an empty inbox —
        indistinguishable from "no submissions yet". Surface it instead. */
@@ -13222,7 +13266,7 @@ function loadSubmissions(force){
 function renderRequests(){
   var body=document.getElementById("reqBody");if(!body)return;
   var subs=(_submissions||[]).filter(function(s){return s.type!=="reservation_response"&&s.type!=="op_status_update"&&s.type!=="driver_trip_log"&&s.type!=="driver_trip_delete";});
-  var _missed=missedSubsCard(); /* build 410 */
+  var _missed=uncheckedSubsCard()+missedSubsCard(); /* builds 410 and 412 */
   if(reqFrom||reqTo){
     subs=subs.filter(function(s){
       var d=(s.created_at||"").slice(0,10);
@@ -13717,7 +13761,41 @@ function opGuidePick(prefix){var sel=document.getElementById(prefix+"_guide");va
 function opGuideValue(prefix){var sel=document.getElementById(prefix+"_guide");if(!sel)return "";if(sel.value==="custom"){var c=document.getElementById(prefix+"_guidecustom");return (c&&c.value.trim())||"";}return sel.value;}
 function rsGuidePick(){var s=document.getElementById("rs_guide");var by=document.getElementById("rs_by");if(s&&by&&!by.value)by.value=s.value;}
 function etGuidePick(){var sel=document.getElementById("et_guideAlloted");if(!sel)return;var g=externalGuides.find(function(x){return x.name===sel.value;});if(!g)return;var ph=document.getElementById("et_guidephone"),em=document.getElementById("et_guideemail");if(ph)ph.value=g.phone||ph.value;if(em)em.value=g.email||em.value;}
-function respondLink(rid){var base=location.href.split("#")[0].replace(/[^/]*$/,"");return base+"respond.html?rid="+rid+"&ws="+encodeURIComponent(wsTag());}
+/* build 412: a reply link carries a secret code (k); the reservation stores only its SHA-256
+   fingerprint, which the cloud checks. The code is remembered on this device so re-sharing reuses it;
+   another device makes a new one (replies to the older link then wait in the Inbox for a check). */
+function sha256hex(str){
+  var K=[],H=[],p=2,n=0,i,j;var fr=function(x){return ((x-Math.floor(x))*4294967296)|0;};
+  while(n<64){var pr=true;for(var q=2;q*q<=p;q++)if(p%q===0){pr=false;break;}if(pr){if(n<8)H[n]=fr(Math.pow(p,1/2));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
+  var s=unescape(encodeURIComponent(String(str))),l=s.length,W=[];
+  for(i=0;i<l;i++)W[i>>2]|=(s.charCodeAt(i)&255)<<(24-(i%4)*8);
+  W[l>>2]|=0x80<<(24-(l%4)*8);W[(((l+8)>>6)<<4)+15]=l*8;
+  var rr=function(b,x){return (x>>>b)|(x<<(32-b));};
+  for(j=0;j<W.length;j+=16){
+    var w=[];for(i=0;i<16;i++)w[i]=W[j+i]|0;
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<64;i++){
+      if(i>=16){var x15=w[i-15],x2=w[i-2];w[i]=(w[i-16]+(rr(7,x15)^rr(18,x15)^(x15>>>3))+w[i-7]+(rr(17,x2)^rr(19,x2)^(x2>>>10)))|0;}
+      var t1=(h+(rr(6,e)^rr(11,e)^rr(25,e))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((rr(2,a)^rr(13,a)^rr(22,a))+((a&b)^(a&c)^(b&c)))|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(x){return ("00000000"+(x>>>0).toString(16)).slice(-8);}).join("");
+}
+function resLinkCode(r){
+  if(!r)return "";var map={};try{map=JSON.parse(localStorage.getItem("ieo_res_codes")||"{}")||{};}catch(e){}
+  var k=map[r.id];
+  if(!k||!r.tokenHash||sha256hex(k)!==r.tokenHash){
+    var a=new Uint8Array(12);try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<12;i++)a[i]=Math.floor(Math.random()*256);}
+    k=Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+    r.tokenHash=sha256hex(k);r.updatedAt=new Date().toISOString();map[r.id]=k;
+    try{localStorage.setItem("ieo_res_codes",JSON.stringify(map));}catch(e){}
+    persistData();
+  }
+  return k;
+}
+function respondLink(rid){var base=location.href.split("#")[0].replace(/[^/]*$/,"");var r=(reservations||[]).find(function(x){return x.id===rid;});var k=resLinkCode(r);return base+"respond.html?rid="+rid+"&ws="+encodeURIComponent(wsTag())+(k?"&k="+k:"");}
 function shareReservation(id,via){
   var r=reservations.find(function(x){return x.id===id;});if(!r)return;
   var dates=dShort(r.date)+(r.endDate?" – "+dShort(r.endDate):"");
@@ -13752,7 +13830,11 @@ function applyReservationResponses(){
   var changed=false;
   /* build 410: each reply is applied once (appliedSubs), oldest first, so the latest reply counts */
   if(!subCutover)return;
-  var reps=(_submissions||[]).filter(function(s){return s.type==="reservation_response"&&!subApplied(s);});
+  var reps=(_submissions||[]).filter(function(s){return s.type==="reservation_response"&&!subApplied(s)&&subTrusted(s);});
+  if(applyReplyList(reps)){persistData();if(document.getElementById("resKanban"))renderReservations();renderTours&&renderTours();renderCalendar&&renderCalendar();}
+}
+function applyReplyList(reps){
+  var changed=false;reps=reps.slice();
   reps.sort(function(a,b){return String(a.created_at||"").localeCompare(String(b.created_at||""));});
   /* only the latest new reply per reservation acts; earlier ones in the same batch are just marked applied */
   var lastFor={};reps.forEach(function(s){var d=s.data||{};if(d.rid)lastFor[d.rid]=s.id;});
@@ -13765,7 +13847,7 @@ function applyReservationResponses(){
     else if(d.response==="accepted"&&r.stage!=="confirmed"){r.stage="confirmed";r.acceptedAt=r.acceptedAt||s.created_at;if(!r.reviewedAt)r.reviewedAt=s.created_at;updateTourGuideFromReservation(r);opFromReservation(r);changed=true;}
     else if(d.response==="declined"&&r.stage!=="declined"){r.stage="declined";r.declined=true;r.declinedAt=s.created_at;changed=true;}
   });
-  if(changed){persistData();if(document.getElementById("resKanban"))renderReservations();renderTours&&renderTours();renderCalendar&&renderCalendar();}
+  return changed;
 }
 /* A guide's status update / withdraw-decline reason, submitted from ops-guide.html.
    _submissions is sorted NEWEST-first; apply OLDEST-first so that if a guide sent
@@ -13791,7 +13873,7 @@ function guideHasAuthority(o,name){
 function applyOpStatusUpdates(){
   /* build 410: once for every device (appliedSubs), not once per device */
   if(!subCutover)return;
-  var updates=(_submissions||[]).filter(function(s){return s.type==="op_status_update"&&!subProcessed(s.id)&&!subApplied(s);});
+  var updates=(_submissions||[]).filter(function(s){return s.type==="op_status_update"&&!subProcessed(s.id)&&!subApplied(s)&&subTrusted(s);});
   if(!updates.length)return;
   applyOpUpdateList(updates);
   persistData();renderDashOps();
@@ -13851,8 +13933,11 @@ function applyOpUpdateList(updates){
 /* A driver's self-logged trip, submitted from driver-app.html — added to tripLogs
    so it appears under Logistics > Daily Activity exactly like an owner-entered trip. */
 function applyDriverTripLogs(){
-  var changed=false;
-  var logs=(_submissions||[]).filter(function(s){return s.type==="driver_trip_log"&&!subProcessed(s.id);});
+  var logs=(_submissions||[]).filter(function(s){return s.type==="driver_trip_log"&&!subProcessed(s.id)&&!subApplied(s)&&subTrusted(s);});
+  if(applyTripLogList(logs)){saveLogs();if(document.getElementById("logBody"))renderLog("Daily vehicle activity");}
+}
+function applyTripLogList(logs){
+  var changed=false;logs=logs.slice();
   logs.sort(function(a,b){return (a.created_at||"").localeCompare(b.created_at||"");});
   logs.forEach(function(s){
     var d=s.data||{};
@@ -13867,14 +13952,17 @@ function applyDriverTripLogs(){
     }
     markSubProcessed(s.id);
   });
-  if(changed){saveLogs();if(document.getElementById("logBody"))renderLog("Daily vehicle activity");}
+  return changed;
 }
 /* A driver's request to delete their own logged trip — drivers can only ever
    INSERT new rows (RLS locks anon writes to insert-only), so a delete has to be a
    request the console applies, same pattern as an op status update. */
 function applyDriverTripDeletes(){
+  var reqs=(_submissions||[]).filter(function(s){return s.type==="driver_trip_delete"&&!subProcessed(s.id)&&!subApplied(s)&&subTrusted(s);});
+  if(applyTripDeleteList(reqs)){saveLogs();if(document.getElementById("logBody"))renderLog("Daily vehicle activity");}
+}
+function applyTripDeleteList(reqs){
   var changed=false;
-  var reqs=(_submissions||[]).filter(function(s){return s.type==="driver_trip_delete"&&!subProcessed(s.id);});
   reqs.forEach(function(s){
     var d=s.data||{};
     var before=tripLogs.length;
@@ -13882,7 +13970,7 @@ function applyDriverTripDeletes(){
     if(tripLogs.length!==before)changed=true;
     markSubProcessed(s.id);
   });
-  if(changed){saveLogs();if(document.getElementById("logBody"))renderLog("Daily vehicle activity");}
+  return changed;
 }
 /* When a guide accepts, set that guide as the lead on the matching tour + dates */
 function updateTourGuideFromReservation(r){
