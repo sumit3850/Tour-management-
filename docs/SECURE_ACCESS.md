@@ -455,9 +455,11 @@ Two remaining causes if it's still slow after re-running this SQL:
    per-record tables above aren't set up) and every full sync in the app. If you
    haven't created the `driver-details` / `guide-ids` Storage buckets from
    `docs/DATABASE_SCHEMA.md`'s upload flow yet, every licence/ID photo is embedded
-   as inline base64 text instead of a separate file. **Creating those two public
-   Storage buckets** (Storage → New bucket → public) makes new uploads store as
-   small links instead.
+   as inline base64 text instead of a separate file. **Do not create them as
+   public buckets**: a file in a public bucket opens for anyone who has its
+   address, without signing in. Licence and ID photos stay inside the protected
+   form message until a private setup like `supabase/saas/guest-docs-private.sql`
+   (which does this for the guest forms' `uploads` bucket) is prepared for them.
 
 ## Multi-leg tours (different vehicle/driver per date range)
 

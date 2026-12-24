@@ -194,7 +194,8 @@ async function uploadDocs(inputId,bucket,prefix){
   setProgress(3,"Preparing documents…");
   for(var i=0;i<el.files.length;i++){
     setProgress(5+Math.round(i/total*88),"Uploading "+(i+1)+" of "+total+"…");
-    var f=el.files[i];var path=prefix+Date.now()+"_"+i+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    /* forms/<company>/<time>_<n>_<name>: the company folder lets only that company's signed-in team open the file */
+    var f=el.files[i];var path=prefix+(String(WORKSPACE).toLowerCase().replace(/[^a-z0-9-]/g,"")||"unknown")+"/"+Date.now()+"_"+i+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     var done=false;
     /* Prefer a Storage bucket if it exists (keeps full quality + real URLs) */
     try{
@@ -207,7 +208,7 @@ async function uploadDocs(inputId,bucket,prefix){
       if(!dataUrl&&f.size<=1200000)dataUrl=await readDataURL(f);
       if(dataUrl){out.push({name:f.name,url:dataUrl});done=true;}
     }
-    if(!done)out.push({name:f.name,note:"too large — create a public '"+bucket+"' bucket in Supabase Storage for full-size files"});
+    if(!done)out.push({name:f.name,note:"too large to attach — ask the guest to send it on WhatsApp"});
   }
   return out;
 }
