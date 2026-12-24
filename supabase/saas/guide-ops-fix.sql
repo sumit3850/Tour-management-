@@ -17,6 +17,8 @@
 -- thing the console writes), find the guide / driver across every company's
 -- workspace row by phone + code, and return that workspace id so the apps tag
 -- their status updates correctly. Idempotent — safe to re-run.
+-- Undo: guide-ops-fix-undo.sql (puts the three sign-in functions back as they
+-- were before build 419; run login-codes-undo.sql first if that file was run).
 -- ============================================================================
 
 -- Which workspace rows may serve a login: rows registered to a company, plus
