@@ -30,6 +30,11 @@ language sql security definer set search_path = public as $$
      and (w.id = 'island-explorer' or exists (select 1 from orgs o where o.workspace = w.id))
    order by (w.id = 'island-explorer') desc, w.updated_at desc;
 $$;
+-- Only the login functions below (which run as the database owner) may use this list.
+-- A new function can be called by anyone through the public API unless this is revoked,
+-- and this one returns every company's full data. Revoked by the owner on 24 Dec 2026
+-- (see login-workspaces-revoke.sql); kept here so re-running this file never reopens it.
+revoke execute on function public._login_workspaces() from public, anon, authenticated;
 
 create or replace function public.guide_login(p_phone text, p_code text)
 returns jsonb
