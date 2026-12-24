@@ -519,6 +519,18 @@ html.dark .op-date{color:#f0a3ad}
 .op-sub-row>div label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:4px}
 .op-sub-row .input{width:100%}
 .op-sub-row>button{flex:0 0 auto;align-self:flex-end}
+/* build 423: a stay in the operation form is one compact card */
+.op-stay-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:10px 12px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.op-stay-row>div{min-width:0}
+.op-stay-row label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:4px}
+.op-stay-row .input{width:100%;min-width:0;box-sizing:border-box;height:40px}
+.op-stay-row .st-r2{grid-column:1/-1;display:flex;gap:10px;align-items:flex-end}
+.op-stay-row select.input.op-stay-sel{padding-right:32px;text-overflow:ellipsis}
+.op-stay-row .st-rooms{flex:0 0 96px}
+.op-stay-row .st-note{flex:1 1 auto}
+.op-stay-row .st-del{flex:0 0 auto;box-sizing:border-box;height:40px;width:42px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--coral);cursor:pointer}
+.op-stay-row .st-del:hover{border-color:#e6b5a8;background:var(--coral-soft)}
+@media(max-width:600px){.op-stay-row{grid-template-columns:repeat(2,minmax(0,1fr))}.op-stay-row .st-rooms{flex-basis:76px}.op-stay-row .st-del,.op-stay-row .input{height:42px}}
 .kmline{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:11px;padding:12px 14px;margin:4px 0 4px}
 .kmline .lab{font-size:12px;color:var(--ink-soft)}
 .kmline .big{font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-left:auto;color:var(--sea)}
@@ -2567,7 +2579,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 422</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 423</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2576,7 +2588,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 422</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 423</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3745,14 +3757,18 @@ function stayNameOptions(sel){
 function opStayRowHtml(s){
   s=s||{};
   var known=(accommodations||[]).some(function(a){return a.name===s.stay;});
-  return "<div class='op-stay-row op-sub-row'>"+
+  /* build 423: one compact card per stay — dates, stay and custom stay on the first line;
+     rooms, notes and remove on the second. Same fields and values as before. */
+  return "<div class='op-stay-row'>"+
     "<div><label>Check-in</label><input class='input op-stay-start' type='date' value='"+(s.start||"")+"'></div>"+
     "<div><label>Check-out</label><input class='input op-stay-end' type='date' value='"+(s.end||"")+"'></div>"+
     "<div><label>Stay</label><select class='input op-stay-sel'>"+stayNameOptions(known?s.stay:"")+"</select></div>"+
     "<div><label>or custom stay</label><input class='input op-stay-custom' value='"+((!known&&s.stay)?String(s.stay).replace(/'/g,"&#39;"):"")+"' placeholder='Type a name'></div>"+
-    "<div style='flex:0 1 90px;min-width:80px'><label>Rooms</label><input class='input mono op-stay-rooms' type='number' min='0' value='"+(s.rooms!=null?s.rooms:"")+"' placeholder='—'></div>"+
-    "<div class='wide'><label>Notes</label><input class='input op-stay-note' value='"+String(s.note||"").replace(/'/g,"&#39;")+"' placeholder='Meal plan, room type, special requests…'></div>"+
-    "<button type='button' onclick='this.closest(\".op-stay-row\").remove()' style='padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--coral);font-weight:700;cursor:pointer'>✕</button>"+
+    "<div class='st-r2'>"+
+      "<div class='st-rooms'><label>Rooms</label><input class='input mono op-stay-rooms' type='number' min='0' value='"+(s.rooms!=null?s.rooms:"")+"' placeholder='—'></div>"+
+      "<div class='st-note'><label>Notes</label><input class='input op-stay-note' value='"+String(s.note||"").replace(/'/g,"&#39;")+"' placeholder='Meal plan, room type, special requests…'></div>"+
+      "<button type='button' class='st-del' title='Remove this stay' aria-label='Remove this stay' onclick='this.closest(\".op-stay-row\").remove()'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6M10 11v6M14 11v6'/></svg></button>"+
+    "</div>"+
   "</div>";
 }
 function addOpStayRow(prefix,s){var box=document.getElementById(prefix+"_stays");if(!box)return;box.insertAdjacentHTML("beforeend",opStayRowHtml(s));}
