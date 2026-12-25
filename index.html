@@ -497,6 +497,12 @@ html.dark .op-date{color:#f0a3ad}
 .tg-plan-h{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--surface-2);font-weight:700}
 .tg-pl{padding:7px 12px;border-top:1px solid var(--line);line-height:1.5}
 .tg-pl .m{color:var(--ink-soft)}
+/* build 424: operation-only guides / guides leaving the operation, in Edit tour */
+.tg-opx{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:4px 12px;font-size:12.5px;background:var(--surface)}
+.tg-opx-r{padding:7px 0;line-height:1.5}.tg-opx-r+.tg-opx-r{border-top:1px solid var(--line)}
+.tg-opx-k{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--sea-soft);color:var(--sea);margin-right:4px}
+.tg-opx-k.warn{background:var(--coral-soft);color:var(--coral)}
+.tg-opx .m{color:var(--ink-soft);font-size:12px}
 /* Repeatable sub-rows (vehicle/driver legs, additional stays) — flex-wrap so
    each field keeps a sane min width and the row reflows to 2/1 columns on
    narrow phones instead of overflowing off-screen. */
@@ -2579,7 +2585,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 423</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 424</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2588,7 +2594,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 423</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 424</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -3683,12 +3689,16 @@ function applyOpForm(o,prefix){
 function opSyncSessions(o,t,prune){
   var dates=tourAllDates(t);
   var gs=tourGuides(t);
+  /* build 424: an operation-only guide keeps their dates and amounts */
+  var onT={};gs.forEach(function(g){if(g&&g.name)onT[guideKey(g.name)]=1;});
+  var extra={};(o.guides||[]).forEach(function(g){if(g&&g.name&&!onT[guideKey(g.name)])extra[guideKey(g.name)]=1;});
   var rate=function(g){var gd=guideEntryDates(t,g);return (g.feeManual&&parseFloat(g.fee)>0)?Math.round(parseFloat(g.fee)/Math.max(gd.length,1)):guideEntryRate(t,g);};
   var have={};(o.sessions||[]).forEach(function(x){if(x&&x.date)have[x.date]=x;});
   var out=dates.map(function(d){
     var x=have[d]||{date:d,work:"",guides:[],amount:""};
     var old={};(x.guides||[]).forEach(function(e){if(e&&e.name)old[e.name]=e;});
     x.guides=gs.filter(function(g){return g.name&&g.name!=="—"&&guideEntryDates(t,g).indexOf(d)>=0;}).map(function(g){var e=old[g.name];return {name:g.name,role:(e&&e.role)||g.role||"Lead",amount:(e&&e.manual)?e.amount:(rate(g)||""),manual:!!(e&&e.manual)};});
+    Object.keys(old).forEach(function(n){if(extra[guideKey(n)]&&!x.guides.some(function(e){return guideKey(e.name)===guideKey(n);}))x.guides.push(old[n]);});
     var p=x.guides.find(function(e){return e.name===(gs[0]||{}).name;})||{};x.amount=(p.amount!=null?p.amount:"");x.amountManual=!!p.manual;
     return x;
   });
@@ -3699,7 +3709,23 @@ function opSyncSessions(o,t,prune){
 /* Mirror the tour's guide entries onto its operation: the first is the guide the
    operation is filed under, the rest go to o.guides — each with role, working
    dates, per-day amount and total, so the guide app can show a dated plan. */
+/* build 424: guides on an operation who were never on its tour (added on the
+   operation form) are kept when the tour is saved, with their role, fee and dates.
+   A guide who was on the tour before an Edit-tour save and is not on it after it
+   was removed on purpose, and leaves the operation too. */
+var _tourGuidesBefore={};
+function guideKey(n){return String(n||"").trim().toLowerCase();}
+function opOnlyGuides(o,t,before){
+  var on={};tourGuides(t).forEach(function(g){if(g&&g.name&&g.name!=="—")on[guideKey(g.name)]=1;});
+  var was={};(before||[]).forEach(function(n){was[guideKey(n)]=1;});
+  var main={name:o.guide,role:o.guideRole||"Lead",fee:o.guideFee,dates:o.guideDates||[],perDay:o.guidePerDay||0,sessionType:o.guideSessionType||"",phone:o.guidePhone||""};
+  if(o.guideRanges&&o.guideRanges.length)main.ranges=o.guideRanges;
+  var seen={};
+  return [main].concat(o.guides||[]).filter(function(g){var k=guideKey(g&&g.name);if(!k||k==="—"||on[k]||was[k]||seen[k])return false;seen[k]=1;return true;});
+}
 function opApplyTourGuides(o,t){
+  var before=_tourGuidesBefore[t.id]||[];delete _tourGuidesBefore[t.id];
+  var keep=opOnlyGuides(o,t,before).map(function(g){return JSON.parse(JSON.stringify(g));});
   var gs=tourGuides(t);var g0=gs[0]||{};
   var pack=function(g){var c=guideContact(g.name,g);var p={name:g.name||"",role:g.role||"Lead",sessionType:g.sessionType||"",dates:guideEntryDates(t,g),perDay:guideEntryRate(t,g),fee:guideEntryFee(t,g),phone:c.phone,email:c.email};
     /* build 422: a group-tour guide's date ranges travel with the operation (and the guide app) */
@@ -3708,7 +3734,7 @@ function opApplyTourGuides(o,t){
   var p0=pack(g0);
   o.guide=p0.name||"—";o.guideRole=p0.role;o.guideFee=p0.fee;o.guideDates=p0.dates;o.guidePerDay=p0.perDay;o.guideSessionType=p0.sessionType;o.guidePhone=p0.phone||o.guidePhone||"";
   if(p0.ranges)o.guideRanges=p0.ranges;else delete o.guideRanges;
-  o.guides=gs.slice(1).map(pack);
+  o.guides=gs.slice(1).map(pack).concat(keep);
 }
 function opLegRowHtml(l){
   l=l||{};
@@ -15554,6 +15580,7 @@ function tourGuidesFieldHtml(pre,t){
     "<div id='"+pre+"_guides'>"+list.map(function(g,i){return tgRowHtml(pre,g,i);}).join("")+"</div>"+
     "<button type='button' onclick=\"tgAdd('"+pre+"')\" style='padding:8px 13px;border:1px dashed var(--sea);border-radius:10px;background:#eef5fd;color:var(--sea);font-weight:700;font-size:12.5px;cursor:pointer'>+ Add guide</button>"+
     "<div class='tg-plan' id='"+pre+"_guideplan' style='display:none'></div>"+
+    "<div class='tg-opx' id='"+pre+"_opextra' style='display:none'></div>"+
   "</div>";
 }
 /* build 422: one date range inside a guide box — from, to, role, session type and its rate-sheet amount */
@@ -15654,7 +15681,27 @@ function tgHint(fee){var row=fee.closest(".tg-row");var h=row.querySelector(".tg
   tgPlan(row.getAttribute("data-pre"));}
 /* build 422: "Who does what" under the guide boxes of a group tour — one line per
    guide and date range: dates · role · session type · fee (rate/day × days). */
+/* build 424: in Edit tour, name the operation's guides who stay (added on the
+   operation, not on the tour) and those who leave it with this save. */
+function tgOpExtras(pre){
+  var box=document.getElementById(pre+"_opextra");if(!box)return;
+  var tid=pre==="et"?(document.getElementById("modal")||{dataset:{}}).dataset.tid:"";var t=tid&&(tours||[]).find(function(x){return x.id===tid;});
+  var o=t&&realOps().find(function(x){return x.fromTour===t.id;});
+  if(!o){box.style.display="none";box.innerHTML="";return;}
+  var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var form={};document.querySelectorAll("#"+pre+"_guides .tg-row").forEach(function(r){var n=tgRowName(r);if(n)form[guideKey(n)]=1;});
+  var saved=tourGuides(t).map(function(g){return g.name;}).filter(function(n){return n&&n!=="—";});
+  var opAll=[{name:o.guide,role:o.guideRole,fee:o.guideFee}].concat(o.guides||[]).filter(function(g){return g&&g.name&&g.name!=="—";});
+  var stay=opOnlyGuides(o,t,saved).filter(function(g){return !form[guideKey(g.name)];});
+  var leave=opAll.filter(function(g){var k=guideKey(g.name);return !form[k]&&saved.some(function(n){return guideKey(n)===k;});});
+  if(!stay.length&&!leave.length){box.style.display="none";box.innerHTML="";return;}
+  var line=function(g){return "<b>"+esc(g.name)+"</b> · "+esc(g.role||"Lead")+(parseFloat(g.fee)>0?" · "+fmt(parseFloat(g.fee)):"");};
+  box.style.display="block";
+  box.innerHTML=(stay.length?"<div class='tg-opx-r'><span class='tg-opx-k'>On the operation only</span> "+stay.map(line).join(", ")+"<div class='m'>Added on the operation, not on this tour. They stay on the operation and in their guide app when you save. To remove them, edit the operation.</div></div>":"")+
+    (leave.length?"<div class='tg-opx-r'><span class='tg-opx-k warn'>Leaves the operation</span> "+leave.map(line).join(", ")+"<div class='m'>Taken off this tour above, so saving also takes them off the operation and their guide app.</div></div>":"");
+}
 function tgPlan(pre){
+  tgOpExtras(pre);
   var box=document.getElementById(pre+"_guideplan");if(!box)return;
   if(((document.getElementById(pre+"_ttype")||{}).value==="session")){box.style.display="none";box.innerHTML="";return;}
   var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
@@ -15858,6 +15905,7 @@ function saveEditTour(){
   t.status=document.getElementById("et_status").value;
   t.start=start;t.end=end;
   t.cap=Math.max(parseInt(document.getElementById("et_cap").value)||1,1);
+  _tourGuidesBefore[t.id]=tourGuides(t).map(function(g){return g.name;}); /* build 424 */
   applyTourGuides(t,collectTourGuides("et"));
   t.pickup=document.getElementById("et_pickup").value||"—";
   t.startLoc=t.startLoc||"—";
