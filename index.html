@@ -503,6 +503,29 @@ html.dark .op-date{color:#f0a3ad}
 .tg-opx-k{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--sea-soft);color:var(--sea);margin-right:4px}
 .tg-opx-k.warn{background:var(--coral-soft);color:var(--coral)}
 .tg-opx .m{color:var(--ink-soft);font-size:12px}
+/* build 425: group quotation table, one row per group (amounts read from the left, as on every document) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.gqv-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.gqv-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.gqv-t th{font-size:10.5px;font-weight:700;color:var(--ink-soft);text-align:left;vertical-align:bottom;padding:10px 4px;border-bottom:1px solid var(--line);background:var(--surface-2);line-height:1.3;white-space:nowrap;letter-spacing:.03em}
+.gqv-t td{padding:6px 4px;border-top:1px solid var(--line-soft);text-align:left}
+.gqv-t th.gqv-n,.gqv-t td.gqv-n{position:sticky;left:0;z-index:1;padding-left:12px}
+.gqv-t td.gqv-n{background:var(--surface)}
+.gqv-t .input.gqv-in{width:100%;min-width:92px;height:40px;padding:8px 7px;font-size:13.5px;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.gqv-t .input.gqv-size{width:56px;height:40px;padding:8px 8px;font-size:13.5px;font-weight:700;box-sizing:border-box}
+.gqv-t th.gqv-gross{min-width:112px}
+.gqv-t th.gqv-g{color:var(--sea)}.gqv-t td.gqv-g .input{font-weight:700;color:var(--sea);background:var(--sea-soft)}
+.gqv-t th.gqv-p{color:#8a5c00}.gqv-t td.gqv-p .input{font-weight:700;color:#7a5200;background:var(--amber-soft)}
+html.dark .gqv-t th.gqv-p,html.dark .gqv-t td.gqv-p .input{color:#f6c56a}
+.gqv-t td.gqv-d .input{color:var(--forest)}.gqv-t td.gqv-o .input{color:#b45309}html.dark .gqv-t td.gqv-o .input{color:#f0a868}
+.gqv-t th.gqv-x,.gqv-t td.gqv-x{width:40px;padding-right:8px}
+.gqv-fee{display:block;margin:0 0 6px;font:700 12px/1.2 inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--sea);background:var(--surface);color:var(--sea);cursor:pointer;white-space:nowrap}
+.gqv-fee[aria-pressed=true]{background:#f2b632;border-color:#f2b632;color:#2d2000}
+.gqv-fee:focus-visible,.gqv-del:focus-visible{outline:3px solid #f2b632;outline-offset:1px}
+.gqv-del{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--coral);cursor:pointer;font-weight:700}
+.gqv-del:hover{background:var(--coral-soft)}.gqv-del:disabled{opacity:.35;cursor:default;background:var(--surface)}
+.gqv-bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:10px}
+.gqv-help{font-size:12px;color:var(--ink-soft);flex:1 1 260px}
 /* Repeatable sub-rows (vehicle/driver legs, additional stays) — flex-wrap so
    each field keeps a sane min width and the row reflows to 2/1 columns on
    narrow phones instead of overflowing off-screen. */
@@ -2585,7 +2608,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 424</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 425</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2594,7 +2617,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 424</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 425</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -8738,6 +8761,11 @@ function docChargeBar(on){
   if(!on||!body)return;
   var rec=docCurRec(body);if(!rec)return;
   var inv=docIsInvoice(body);
+  if(!inv&&docGqvTable(body)){ /* build 425 */
+    var barG=document.createElement("div");barG.id="docChargeBar";barG.className="doc-charge-bar";
+    barG.innerHTML="<div>Change any amount in a row and the rest of that row follows: GST, grand total, per person cost, deposit and pending amount. Nothing is added on top. Change the % in the deposit heading and every deposit follows.</div>";
+    body.parentNode.insertBefore(barG,body);return;
+  }
   var feePct=platformFeePct(rec.clientType),gOk=docGstApplies(rec),rate=parseFloat(payCfg.gstRate)||0;
   var parts=[];
   if(inv&&docIsNewInvoice(body)){
@@ -8927,14 +8955,59 @@ function docQuoteFill(c,pct){if(c&&c.dep==null&&c.total!=null&&pct!=null&&isFini
 function docIsInvoice(root){return /Invoice\s*#/i.test(root.innerText||root.textContent||"");}
 /* Prime the memory of "what the figures were" when a document opens, fixing
    any stale pending figure at the same time. */
+/* build 425: Edit quotation on the one-row-per-group table — changing any amount in a row
+   works out the rest of that row (GST, grand total, per person cost, deposit, pending).
+   Nothing is added on top. The boot-time figure check never calls this. */
+function docGqvTable(root){return root&&root.querySelector?root.querySelector("table.gqv"):null;}
+function docRecalcGqv(root,prev,live){
+  var t=docGqvTable(root);if(!t||!t.tBodies[0])return null;
+  var rate=parseFloat(t.getAttribute("data-gst"))||0;
+  var pct=parseFloat(t.getAttribute("data-pct"));
+  var dth=t.querySelector("th[data-k='dep']");var pm=dth&&docCellText(dth).match(/\(\s*([\d.]+)\s*%\s*\)/);if(pm)pct=parseFloat(pm[1]);
+  if(!isFinite(pct))pct=0;
+  var pctMoved=!!(prev&&prev.pct!=null&&prev.pct!==pct);
+  var focus=live?docFocusCell(root):null;var changed=0;
+  var K=["gross","cgst","sgst","igst","grand","pp","dep","pend"],AMT={gross:1,cgst:1,sgst:1,igst:1,grand:1,pp:1};
+  var rows=[];
+  Array.prototype.forEach.call(t.tBodies[0].rows,function(tr,i){
+    var cell={};Array.prototype.forEach.call(tr.children,function(td){var k=td.getAttribute("data-k");if(k)cell[k]=td;});
+    var v={};["n"].concat(K).forEach(function(k){v[k]=cell[k]?docNum(cell[k]):null;});
+    var p=(prev&&prev.rows&&prev.rows[i])||null;
+    var snap=function(){var tax=(v.igst!=null?v.igst:(v.cgst||0)+(v.sgst||0));return {n:v.n,gross:v.gross,cgst:v.cgst,sgst:v.sgst,igst:v.igst,tax:tax,grand:v.grand,pp:v.pp,dep:v.dep,pend:v.pend};};
+    if(!p){rows.push(snap());return;}
+    var typed=null;K.forEach(function(k){if(typed==null&&cell[k]&&v[k]!=null&&v[k]!==p[k])typed=k;});
+    var n=(v.n>=1)?Math.round(v.n):(p.n||1);
+    if(typed==null&&n===p.n&&!pctMoved){rows.push(snap());return;}
+    var gross=p.gross;
+    if(typed==="gross")gross=v.gross;
+    else if(typed==="cgst"||typed==="sgst")gross=rate>0?v[typed]/(rate/200):p.gross;
+    else if(typed==="igst")gross=rate>0?v.igst/(rate/100):p.gross;
+    else if(typed==="grand")gross=v.grand/(1+rate/100);
+    else if(typed==="pp")gross=v.pp*n/(1+rate/100);
+    if(gross==null||!isFinite(gross)){rows.push(snap());return;}
+    gross=gqvR2(gross);
+    var tax=rate>0?Math.round(gross*rate)/100:0,half=Math.round(tax*50)/100;
+    var grand=Math.round(Math.round((gross+tax)*100)/100);
+    var dep=v.dep;
+    if(typed==="dep")dep=Math.min(v.dep,grand);
+    else if(typed==="pend")dep=Math.max(0,gqvR2(grand-v.pend));
+    else if(AMT[typed]||pctMoved||dep==null)dep=Math.round(grand*pct/100);
+    var out={n:n,gross:gross,cgst:half,sgst:half,igst:tax,tax:tax,grand:grand,pp:gqvR2(grand/n),dep:dep,pend:gqvR2(grand-dep)};
+    K.forEach(function(k){var c=cell[k];if(!c||c===focus)return;var txt=fmtD(out[k]);if(docCellText(c)!==txt){c.textContent=txt;changed++;}});
+    rows.push(out);
+  });
+  return {kind:"gqv",rows:rows,pct:pct,gstRate:rate,changed:changed};
+}
 function docPrimeMath(){
   var body=document.getElementById("quotationBody");if(!body)return;
+  if(!docIsInvoice(body)&&docGqvTable(body)){_docPrev=docRecalcGqv(body,null,false);return;}
   var r=docIsInvoice(body)?docRecalcInvoice(body,null,false):docRecalcQuote(body,null,false);
   _docPrev=r;
 }
 var _docLiveT=null;
 function docLiveMath(){
   var body=document.getElementById("quotationBody");if(!body||body.getAttribute("contenteditable")!=="true")return;
+  if(!docIsInvoice(body)&&docGqvTable(body)){var gv=docRecalcGqv(body,_docPrev,true);if(gv)_docPrev=gv;return;}
   var r=docIsInvoice(body)?docRecalcInvoice(body,_docPrev,true):docRecalcQuote(body,_docPrev,true);
   if(r&&docMoneyChanged(r,_docPrev)&&docEnsureCharges(body,_docPrev,r)){var r2=docIsInvoice(body)?docRecalcInvoice(body,r,true):docRecalcQuote(body,docRedoPrev(r),true);if(r2)r=r2;docChargeBar(true);}
   if(r)_docPrev=r;
@@ -8972,6 +9045,16 @@ function docSyncFigures(){
       inv.accommodation=lineAmt(inv,"Accommodation");inv.travel=lineAmt(inv,"Transportation and Logistics","Travel and Logistics");inv.food=lineAmt(inv,"Food and Water Bottles","Food");inv.entry=lineAmt(inv,"Entry Fee","Entry tickets");inv.ship=lineAmt(inv,"Ship tickets");inv.guide=lineAmt(inv,"Guide Fee");inv.referral=lineAmt(inv,"Referral amount");
     }
     return r;
+  }
+  if(docGqvTable(body)){ /* build 425 */
+    var gv=docRecalcGqv(body,_docPrev,false);if(!gv)return null;_docPrev=gv;
+    var w=gv.rows.filter(function(x){return x.gross!=null&&x.n>=1;})[0];
+    if(typeof _curQuote!=="undefined"&&_curQuote){
+      if(w){_curQuote.total=w.gross;_curQuote.perPerson=gqvR2(w.gross/w.n);_curQuote.ppIncl=w.pp;_curQuote.grand=w.grand;_curQuote.gstAmount=w.tax;_curQuote.gstRate=gv.gstRate;
+        if(w.dep!=null)_curQuote.deposit=w.dep;if(w.pend!=null)_curQuote.pending=w.pend;_curQuote.participants=w.n;}
+      _curQuote.depositPct=gv.pct;
+    }
+    return gv;
   }
   var q=docRecalcQuote(body,_docPrev,false);if(!q)return null;
   if(docMoneyChanged(q,_docPrev)&&docEnsureCharges(body,_docPrev,q)){var q2=docRecalcQuote(body,docRedoPrev(q),false);if(q2)q=q2;}
@@ -10063,7 +10146,7 @@ function viewGroupQuote(){
       "<div class='cost-grid gq-simple'>"+
         "<div class='field'><label>Tour"+hint("(fills the prices, dates and client type)")+"</label>"+tourSearchBox("gqFromTour")+"<select class='input' id='gqFromTour' onchange='gqPickTour(this.value)'>"+docTourListOptions(_gqFromTour)+"</select></div>"+
         "<div class='field'><label>Guest"+hint("(type a name or pick one)")+"</label><input class='input' id='qcName' list='gqGuestList' placeholder='Guest name' autocomplete='off' value='"+(qClient.name||"").replace(/'/g,"&#39;")+"' oninput='gqReadClient()' onchange='gqGuestTyped(this.value)'><datalist id='gqGuestList'>"+docGuestDatalist()+"</datalist></div>"+
-        "<div class='field'><label>Group sizes"+hint("(one column each)")+"</label><input class='input mono' id='gqSizes' value='"+(gqSizes.join(", ")||"2, 4, 6, 8")+"' placeholder='2, 4, 6, 8' onchange='gqReadSizes();renderGroupQuote()'></div>"+
+        "<div class='field'><label>Group sizes"+hint(gqMode==="group"?"(one row each)":"(one column each)")+"</label><input class='input mono' id='gqSizes' value='"+(gqSizes.join(", ")||"2, 4, 6, 8")+"' placeholder='2, 4, 6, 8' onchange='gqReadSizes();renderGroupQuote()'></div>"+
       "</div>"+
       "<details class='gq-more'"+(gqMode==="session"?" open":"")+"><summary><span>More options</span><span class='s'>session tours · rate card · title · dates · client type · GST No. · address · deposit</span><svg viewBox='0 0 24 24'><path d='M6 9l6 6 6-6'/></svg></summary>"+
       "<div class='cost-grid' style='margin-top:12px'>"+
@@ -10221,7 +10304,7 @@ function savePayDetails(){
    overridden too; pending is always total − deposit. Generate uses the edits. */
 var gqEditMode=false;
 var gqOverrides={};    /* {size:{perPerson,total,deposit}} */
-function gqResetEdits(){gqOverrides={};}
+function gqResetEdits(){gqOverrides={};gqRowEdits={};}
 function gqToggleEdit(){gqEditMode=!gqEditMode;renderGroupQuote();}
 function applyGqOverrides(rows,pct){
   return rows.map(function(rw){
@@ -10252,6 +10335,116 @@ function gqCellEdit(size,field,val){
   set("gqc_dep_"+size,rw.deposit,true);
   set("gqc_pen_"+size,(rw.total!=null&&rw.deposit!=null)?rw.total-rw.deposit:null,false);
   var rb=document.getElementById("gqResetBtn");if(rb)rb.style.display=Object.keys(gqOverrides).length?"":"none";
+}
+/* ---- build 425: group quotation table, one row per group ----------------------------
+   Group size | Gross tour price | CGST | UTGST (or IGST) | Grand total (incl. GST) |
+   Per person cost (incl. GST) = grand total ÷ group size | Deposit (the tier %) | Pending.
+   Typing any amount in a row works out the rest of that row. "+ Add x%" puts the platform
+   fee (Billing → Tax & charges, by client type) inside the gross tour price of every
+   group at once; pressed again it comes off. The fee is never added a second time and
+   never printed on its own. Session quotations keep their own table. */
+var gqFeeOn=false;
+var gqRowEdits={};   /* {size:{base,dep}} — base = the gross tour price before the fee */
+function gqvR2(x){return Math.round((x+Number.EPSILON)*100)/100;}
+function gqvFeePct(){return platformFeePct(gqType==="foreign"?"Foreigner":"Indian");}
+function gqvPctTxt(p){return String(Math.round((+p||0)*100)/100);}
+function gqvCalc(base,n,pct,depSet){
+  if(base==null||!isFinite(base))return {size:n,base:null};
+  var fp=gqFeeOn?gqvFeePct():0;
+  var gross=gqvR2(base*(1+fp/100));
+  var g=gstBreakup(gross,qClient.gst);
+  var grand=Math.round(g?g.grand:gross);
+  var dep=(depSet!=null)?Math.min(depSet,grand):Math.round(grand*pct/100);
+  return {size:n,base:base,feePct:fp,fee:gqvR2(gross-base),gross:gross,gst:g,cgst:g?g.cgst:0,sgst:g?g.sgst:0,igst:g?g.igst:0,tax:g?g.tax:0,grand:grand,pp:gqvR2(grand/n),dep:dep,pend:gqvR2(grand-dep)};
+}
+function gqvRows(q){
+  return q.rows.map(function(rw){
+    var e=gqRowEdits[rw.size]||{};
+    var base=(e.base!=null)?e.base:(rw.total!=null?rw.total:null);
+    return gqvCalc(base,rw.size,q.pct,e.dep);
+  });
+}
+/* the amount columns, as the GST setting and the client's GST No. make them */
+function gqvCols(pct){
+  var g=gstBreakup(100,qClient.gst);
+  var c=[{k:"gross",h:"Gross tour price",l:"Gross tour price"}];
+  if(g){if(g.inter)c.push({k:"igst",h:"IGST<br>"+gqvPctTxt(g.rate)+"%",l:"IGST"});
+    else{c.push({k:"cgst",h:"CGST<br>"+gqvPctTxt(g.rate/2)+"%",l:"CGST"});c.push({k:"sgst",h:utgstLabel()+"<br>"+gqvPctTxt(g.rate/2)+"%",l:utgstLabel()});}}
+  c.push({k:"grand",h:"Grand total"+(g?"<br>(incl. GST)":""),l:"Grand total",cls:"g"});
+  c.push({k:"pp",h:"Per person cost"+(g?"<br>(incl. GST)":""),l:"Per person cost",cls:"p"});
+  c.push({k:"dep",h:"Deposit to confirm<br>("+gqvPctTxt(pct)+"%)",l:"Deposit",cls:"d"});
+  c.push({k:"pend",h:"Pending amount",l:"Pending amount",cls:"o"});
+  return c;
+}
+/* a typed amount → the gross tour price before the fee */
+function gqvBaseFrom(k,v,n){
+  var g=gstBreakup(100,qClient.gst);var rate=g?g.rate:0;var gross=null;
+  if(k==="gross")gross=v;
+  else if(k==="cgst"||k==="sgst")gross=rate>0?v/(rate/200):null;
+  else if(k==="igst")gross=rate>0?v/(rate/100):null;
+  else if(k==="grand")gross=v/(1+rate/100);
+  else if(k==="pp")gross=v*n/(1+rate/100);
+  if(gross==null||!isFinite(gross))return null;
+  return gross/(1+(gqFeeOn?gqvFeePct():0)/100);
+}
+function gqvInput(el){
+  var i=+el.getAttribute("data-i"),k=el.getAttribute("data-k"),n=gqSizes[i];if(!n)return;
+  var raw=String(el.value).replace(/[^0-9.]/g,"");if(raw===""||isNaN(+raw))return;var v=+raw;
+  var cur=gqvRows(gqCollect())[i];
+  var e=gqRowEdits[n]=gqRowEdits[n]||{};
+  if(k==="dep"||k==="pend"){if(cur.base==null)return;e.dep=(k==="dep")?Math.min(v,cur.grand):Math.max(0,gqvR2(cur.grand-v));}
+  else{var b=gqvBaseFrom(k,v,n);if(b==null)return;e.base=b;delete e.dep;}
+  gqvFill(el);
+}
+function gqvFill(skip){
+  var rows=gqvRows(gqCollect());
+  rows.forEach(function(r,i){["gross","cgst","sgst","igst","grand","pp","dep","pend"].forEach(function(k){
+    var e=document.getElementById("gqv_"+k+"_"+i);if(!e||e===skip)return;e.value=(r.base==null)?"":fmtD(r[k]);});});
+  var rb=document.getElementById("gqResetBtn");if(rb)rb.style.display=Object.keys(gqRowEdits).length?"":"none";
+}
+function gqvSetSizes(arr){
+  var seen={},out=[];(arr||[]).forEach(function(n){n=parseInt(n,10);if(n>=1&&n<=99&&!seen[n]){seen[n]=1;out.push(n);}});
+  out.sort(function(a,b){return a-b;});gqSizes=out.slice(0,12);
+  Object.keys(gqRowEdits).forEach(function(k){if(gqSizes.indexOf(+k)<0)delete gqRowEdits[k];});
+  var f=document.getElementById("gqSizes");if(f)f.value=gqSizes.join(", ");
+}
+function gqvSize(i,v){
+  var n=parseInt(v,10),old=gqSizes[i];
+  if(!(n>=1&&n<=99)||(n!==old&&gqSizes.indexOf(n)>=0)){renderGroupQuote();return;}
+  var arr=gqSizes.slice();arr[i]=n;delete gqRowEdits[old];gqvSetSizes(arr);renderGroupQuote();
+}
+function gqvAdd(){
+  if(gqSizes.length>=12){alert("Up to 12 groups on one quotation.");return;}
+  var n=gqSizes.length?Math.max.apply(null,gqSizes)+1:2;
+  if(n>99){n=1;while(gqSizes.indexOf(n)>=0)n++;}
+  gqvSetSizes(gqSizes.concat([n]));renderGroupQuote();
+  var el=document.getElementById("gqv_n_"+gqSizes.indexOf(n));if(el){el.focus();el.select();}
+}
+function gqvDel(i){if(gqSizes.length<2)return;delete gqRowEdits[gqSizes[i]];gqvSetSizes(gqSizes.filter(function(x,j){return j!==i;}));renderGroupQuote();}
+function gqvFee(){gqFeeOn=!gqFeeOn;Object.keys(gqRowEdits).forEach(function(k){delete gqRowEdits[k].dep;if(gqRowEdits[k].base==null)delete gqRowEdits[k];});renderGroupQuote();}
+/* the on-screen table (every amount can be typed over) */
+function gqvScreenHtml(q){
+  var rows=gqvRows(q),cols=gqvCols(q.pct),fp=gqvFeePct();
+  var feeBtn=fp>0?"<button type='button' class='gqv-fee' id='gqvFee' aria-pressed='"+(gqFeeOn?"true":"false")+"' onclick='gqvFee()' title='"+(gqFeeOn?"Take the "+gqvPctTxt(fp)+"% platform fee off every group":"Add the "+gqvPctTxt(fp)+"% platform fee to the gross tour price of every group")+"'>"+(gqFeeOn?"− Remove ":"+ Add ")+gqvPctTxt(fp)+"%</button>":"";
+  var head="<tr><th class='gqv-n'>Group size</th>"+cols.map(function(c){return "<th class='gqv-"+(c.cls||c.k)+"'>"+(c.k==="gross"?feeBtn:"")+c.h+"</th>";}).join("")+"<th class='gqv-x'><span class='sr-only'>Remove</span></th></tr>";
+  var body=rows.map(function(r,i){
+    return "<tr><td class='gqv-n'><input class='input gqv-size' id='gqv_n_"+i+"' type='number' min='1' max='99' inputmode='numeric' value='"+r.size+"' aria-label='Group size' onchange='gqvSize("+i+",this.value)'></td>"+
+      cols.map(function(c){return "<td class='gqv-"+(c.cls||c.k)+"'><input class='input gqv-in' id='gqv_"+c.k+"_"+i+"' data-k='"+c.k+"' data-i='"+i+"' inputmode='decimal' autocomplete='off' placeholder='—' aria-label='"+c.l+", group of "+r.size+"' value='"+(r.base==null?"":fmtD(r[c.k]))+"' oninput='gqvInput(this)' onfocus='this.select()' onblur='gqvFill()'></td>";}).join("")+
+      "<td class='gqv-x'><button type='button' class='gqv-del' title='Remove this group' aria-label='Remove the group of "+r.size+"' onclick='gqvDel("+i+")'"+(rows.length<2?" disabled":"")+">✕</button></td></tr>";
+  }).join("");
+  return "<div class='card-pad'>"+
+    "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px'>"+
+      "<div><div class='h-sec'>"+q.title+"</div><div style='font-size:12px;color:var(--ink-soft)'>"+q.durLabel+" · "+(q.type==="foreign"?"Foreign":"Indian")+" clients</div></div>"+
+      "<div class='btn-pair'>"+
+        "<button class='btn btn-ghost' id='gqResetBtn' style='"+(Object.keys(gqRowEdits).length?"":"display:none")+"' onclick='gqResetEdits();renderGroupQuote()' title='Discard the typed amounts and go back to the rate card'>Reset edits</button>"+
+        "<button class='btn btn-primary' onclick='generateGroupQuotation()'><svg viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6'/></svg>Generate quotation</button>"+
+      "</div>"+
+    "</div>"+
+    "<div class='gqv-wrap'><table class='gqv-t'><thead>"+head+"</thead><tbody>"+body+"</tbody></table></div>"+
+    "<div class='gqv-bar'><button type='button' class='btn btn-ghost btn-sm' onclick='gqvAdd()'>+ Add group</button>"+
+      "<span class='gqv-help'>Type in any amount and the rest of that row follows. Per person cost = grand total ÷ group size. Typed amounts apply to <b>this quotation only</b>; the rate card is not changed.</span></div>"+
+    gqTermsCard(q)+
+  "</div>";
 }
 function setGqType(t){gqType=(t==="foreign")?"foreign":"indian";gqResetEdits();renderGroupQuote();}
 /* Views are mounted once at startup, so a mode flip re-renders just its section. */
@@ -10314,6 +10507,9 @@ function invPickSession(v){
 }
 function gqReadSizes(){
   var el=document.getElementById("gqSizes");if(!el)return;
+  if(gqMode==="group"){ /* build 425: one row per group, up to 12; typed amounts of the groups kept stay */
+    var ga=String(el.value).split(/[^0-9]+/).map(function(x){return parseInt(x,10);});
+    gqvSetSizes(ga);if(!gqSizes.length)gqvSetSizes([2,4,6,8]);return;}
   var arr=String(el.value).split(/[^0-9]+/).map(function(x){return parseInt(x,10);})
     .filter(function(n){return n>=1&&n<=10;});
   /* unique + sorted, cap at 6 columns so the table stays printable */
@@ -10510,6 +10706,7 @@ function renderGroupQuote(){
   if(typeof fillPayDetails==="function")fillPayDetails();
 
   var q=gqCollect();
+  if(q.mode==="group"){r.innerHTML=gqvScreenHtml(q);renderSavedQuotes();return;} /* build 425 */
   var headCells=q.rows.map(function(rw){return "<th style='text-align:right;padding:10px 12px'>"+rw.size+" pax</th>";}).join("");
   /* read-only text cell, or a live-math input in edit mode */
   var txtCell=function(v,color,id){return "<td style='text-align:right;padding:10px 12px;font-variant-numeric:tabular-nums"+(color?";color:"+color:"")+"'"+(id?" id='"+id+"'":"")+">"+(v!=null?fmt(v):"—")+"</td>";};
@@ -10556,14 +10753,27 @@ function gqTermsCard(q){
   }).join("");
   return "<div style='margin-top:16px;padding:14px;border:1px solid var(--line-soft);border-radius:10px'>"+
     "<div style='font-weight:700;font-size:13px;margin-bottom:8px'>Payment Terms</div>"+rows+
-    "<div style='font-size:11px;color:var(--ink-soft);margin-top:8px'>Deposit amounts above use "+q.pct+"% of the total tour price"+(q.departure?" · departure "+dmy(new Date(q.departure+"T00:00:00")):"")+"."+(function(){var fp=platformFeePct(q.type==="foreign"?"Foreigner":"Indian"),gr=parseFloat(payCfg.gstRate)||0;return (fp>0||gr>0)?" The quotation adds "+(fp>0?"a "+fp+"% platform fee":"")+(fp>0&&gr>0?" and ":"")+(gr>0?gr+"% GST":"")+" on top and takes the deposit on the grand total.":"";})()+"</div>"+
+    "<div style='font-size:11px;color:var(--ink-soft);margin-top:8px'>"+(q.mode==="group"?"Deposit amounts above use "+q.pct+"% of the grand total"+(q.departure?" · departure "+dmy(new Date(q.departure+"T00:00:00")):"")+". "+(gqvFeePct()>0?"The "+gqvPctTxt(gqvFeePct())+"% platform fee is "+(gqFeeOn?"inside":"not in")+" the gross tour price"+(gqFeeOn?"":" (press + Add "+gqvPctTxt(gqvFeePct())+"% to put it in)")+"; it never prints on its own.":""):"Deposit amounts above use "+q.pct+"% of the total tour price"+(q.departure?" · departure "+dmy(new Date(q.departure+"T00:00:00")):"")+"."+(function(){var fp=platformFeePct(q.type==="foreign"?"Foreigner":"Indian"),gr=parseFloat(payCfg.gstRate)||0;return (fp>0||gr>0)?" The quotation adds "+(fp>0?"a "+fp+"% platform fee":"")+(fp>0&&gr>0?" and ":"")+(gr>0?gr+"% GST":"")+" on top and takes the deposit on the grand total.":"";})())+"</div>"+
   "</div>";
+}
+/* build 425: the printed group table — one row per group, amounts as columns */
+function gqvDocTable(q,rows,due){
+  var cols=gqvCols(q.pct);var g=gstBreakup(100,qClient.gst);
+  var th="text-align:left;padding:9px 8px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:11px;font-weight:700;line-height:1.3;vertical-align:bottom";
+  var tint={g:";background:#d8ede0;color:#0f4430",p:";background:#fbeecb;color:#6b4700"};
+  var td="text-align:left;padding:9px 8px;border-bottom:1px solid #eef4f0;white-space:nowrap;font-variant-numeric:tabular-nums";
+  var cs={g:";background:#f1f8f4;font-weight:700;color:#15563c",p:";background:#fff8e6;font-weight:700;color:#6b4700",d:";color:#1f7a54;font-weight:600",o:";color:#b45309"};
+  var head="<tr><th data-k='n' style='"+th+";text-align:left'>Group size</th>"+cols.map(function(c){return "<th data-k='"+c.k+"' style='"+th+(tint[c.cls]||"")+"'>"+c.h+(c.k==="dep"&&due?"<div style='font-size:10px;color:#c0392b;font-weight:700;margin-top:2px'>pay by "+dDash(due)+"</div>":"")+"</th>";}).join("")+"</tr>";
+  var body=rows.filter(function(r){return r.base!=null;}).map(function(r){return "<tr><td data-k='n' style='"+td+";text-align:left;font-weight:700'>"+r.size+"</td>"+cols.map(function(c){return "<td data-k='"+c.k+"' style='"+td+(cs[c.cls]||"")+"'>"+fmtD(r[c.k])+"</td>";}).join("")+"</tr>";}).join("");
+  return "<div style='overflow-x:auto'><table class='gqv' data-gst='"+(g?g.rate:0)+"' data-inter='"+(g&&g.inter?1:0)+"' data-pct='"+q.pct+"' style='width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2efe8;border-radius:10px;overflow:hidden;margin-bottom:6px'><thead>"+head+"</thead><tbody>"+body+"</tbody></table></div>"+
+    "<div style='font-size:11px;color:#5a6b62;margin:0 0 16px'>Per person cost = grand total ÷ group size.</div>";
 }
 function generateGroupQuotation(){
   var q=gqCollect();
-  var valid=q.rows.filter(function(rw){return rw.total!=null;});
+  var _gv=(q.mode==="group"),_vr=_gv?gqvRows(q):null; /* build 425 */
+  var valid=_gv?_vr.filter(function(r){return r.base!=null;}):q.rows.filter(function(rw){return rw.total!=null;});
   if(!valid.length){
-    alert(q.mode==="session"?"Enter the price per person for this session first.":"No costing data for this tour / client type. Pick another tour or add rates in the Cost Calculator.");
+    alert(q.mode==="session"?"Enter the price per person for this session first.":"No price yet. Type a price in at least one group, or pick a rate card that has prices.");
     return;
   }
   var isSess=q.mode==="session";
@@ -10582,7 +10792,7 @@ function generateGroupQuotation(){
   /* platform fee + GST on top of the tour price; the deposit is taken on the grand total */
   var _fp=platformFeePct(q.type==="foreign"?"Foreigner":"Indian");
   var _calc=function(rw){if(rw.total==null)return {fee:null,gst:null,grand:null,dep:rw.deposit};var fee=Math.round(rw.total*_fp)/100;var g=gstBreakup(rw.total+fee,qClient.gst);var grand=Math.round(g?g.grand:(rw.total+fee));var edited=rw.deposit!=null&&Math.abs(rw.deposit-Math.round(rw.total*q.pct/100))>1;var dep=edited?rw.deposit:Math.round(grand*q.pct/100);return {fee:fee,gst:g,grand:grand,dep:dep};};
-  q.rows.forEach(function(rw){var c=_calc(rw);rw.fee=c.fee;rw.gst=c.gst;rw.grand=c.grand;if(c.dep!=null)rw.deposit=c.dep;});
+  if(!_gv)q.rows.forEach(function(rw){var c=_calc(rw);rw.fee=c.fee;rw.gst=c.gst;rw.grand=c.grand;if(c.dep!=null)rw.deposit=c.dep;});
   var _g0=q.rows[0]&&q.rows[0].gst;
   var _v0=valid[0]||{};var _pend0=(_v0.grand!=null&&_v0.deposit!=null)?_v0.grand-_v0.deposit:null;
   var _ft=(tours||[]).find(function(x){return x.id===_gqFromTour;});var _tc=_ft?tourCode(_ft):"";
@@ -10590,6 +10800,10 @@ function generateGroupQuotation(){
     participants:_v0.size,total:_v0.total,perPerson:_v0.perPerson,fee:_v0.fee||0,feePct:_fp,gstRate:_g0?_g0.rate:0,gstAmount:(_v0.gst?_v0.gst.tax:0),grand:_v0.grand,depositPct:q.pct,deposit:_v0.deposit,pending:_pend0,
     /* carried so an accepted quote can seed a matching invoice */
     costKey:q.key,typeRaw:q.type,invMode:q.mode,basis:(q.basis||""),pp:(isSess?(parseFloat(gqSessPP)||0):null),pax:_v0.size,startISO:(q.departure||""),endISO:(q.end||""),dueDate:autoDueFor(isSess,q.departure||"")};
+  /* build 425: the record's figures are the first group's; the gross tour price carries the
+     fee when it was added (an invoice made from this quotation starts from that price) */
+  if(_gv){var _w=valid[0];_curQuote.participants=_w.size;_curQuote.pax=_w.size;_curQuote.total=_w.gross;_curQuote.perPerson=gqvR2(_w.gross/_w.size);_curQuote.ppIncl=_w.pp;
+    _curQuote.fee=0;_curQuote.feePct=(gqFeeOn?gqvFeePct():0);_curQuote.gstRate=_w.gst?_w.gst.rate:0;_curQuote.gstAmount=_w.tax;_curQuote.grand=_w.grand;_curQuote.deposit=_w.dep;_curQuote.pending=_w.pend;}
   var headCells=q.rows.map(function(rw){return "<th style='text-align:right;padding:10px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:11px;text-transform:uppercase;letter-spacing:.05em'>"+rw.size+" guest"+(rw.size===1?"":"s")+"</th>";}).join("");
   var cell=function(v){return "<td style='text-align:right;padding:10px 12px;border-bottom:1px solid #eef4f0;font-variant-numeric:tabular-nums'>"+(v!=null?fmt(v):"—")+"</td>";};
   var perRow=q.rows.map(function(rw){return cell(rw.perPerson);}).join("");
@@ -10631,6 +10845,7 @@ function generateGroupQuotation(){
             mi("Pending amount due",dueText)+
           "</div>"+
         "</div>"+
+        (_gv?gqvDocTable(q,_vr,_curQuote.dueDate):
         "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2efe8;border-radius:10px;overflow:hidden;margin-bottom:16px'>"+
           "<thead><tr><th style='text-align:left;padding:10px 12px;background:#e9f4ee;color:#15563c;border-bottom:1px solid #d3e7db;font-size:11px;text-transform:uppercase;letter-spacing:.05em'>Group size</th>"+headCells+"</tr></thead>"+
           "<tbody>"+
@@ -10640,7 +10855,7 @@ function generateGroupQuotation(){
             "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Deposit to confirm ("+q.pct+"%)"+(_curQuote.dueDate?"<div style='font-size:11px;color:#c0392b;font-weight:700;margin-top:2px'>pay by "+dDash(_curQuote.dueDate)+"</div>":"")+"</td>"+depRow+"</tr>"+
             "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Pending amount</td>"+pendRow+"</tr>"+
           "</tbody>"+
-        "</table></div>"+
+        "</table></div>")+
         policyDocHTML(isSess?"session":"group",{tier:q.tier&&q.tier.id})+
       "</div>"+quotePage2HTML()+
     "</div>"+
@@ -10663,6 +10878,9 @@ var _gqSharePayload=null;
 function gqShareArg(q,qid){
   _gqSharePayload={qid:qid,title:(q.mode==="session"?q.label:q.title),type:q.type,pct:q.pct,nights:q.nights,mode:q.mode,dur:q.durLabel,
     rows:q.rows.map(function(rw){return {size:rw.size,perPerson:rw.perPerson,total:rw.total,deposit:rw.deposit};})};
+  /* build 425: group quotations share the grand total and the per person cost with GST */
+  if(q.mode==="group"){_gqSharePayload.v2=true;_gqSharePayload.gst=!!gstBreakup(100,qClient.gst);
+    _gqSharePayload.rows=gqvRows(q).filter(function(r){return r.base!=null;}).map(function(r){return {size:r.size,grand:r.grand,pp:r.pp,deposit:r.dep,total:r.grand};});}
   return ""; /* onclick takes no argument any more */
 }
 function shareGroupQuoteWhatsApp(enc){
@@ -10672,6 +10890,7 @@ function shareGroupQuoteWhatsApp(enc){
   if(!q&&enc){try{q=JSON.parse(decodeURIComponent(enc));}catch(e){}}
   if(!q)return;
   var lines=q.rows.filter(function(rw){return rw.total!=null;}).map(function(rw){
+    if(q.v2)return 'Group of '+rw.size+': '+fmtD(rw.pp)+' per person · Grand total '+fmtD(rw.grand)+(q.gst?' (incl. GST)':'')+' · Deposit '+fmtD(rw.deposit);
     return rw.size+' guests: '+fmt(rw.perPerson)+'/person · Total '+fmt(rw.total)+' · Deposit '+fmt(rw.deposit);
   });
   var text=encodeURIComponent(
