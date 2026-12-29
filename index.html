@@ -2610,7 +2610,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 426</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 427</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2619,7 +2619,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 426</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 427</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -9224,6 +9224,14 @@ function quoteMetaRow(qid,today,validUntil,departure,client,dueDate,tourCode){
     [["Quotation To","<span class='doc-client'>"+name+"</span>"],["Address",esc(client.address)],["GST No.",esc(client.gst)]],
     [["Quotation #",qid]].concat(tourCode?[["Tour ID",esc(tourCode)]]:[]).concat([["Date",today],["Valid Until",validUntil]]));
 }
+/* build 427: the rate-card quotation (Tour costing) takes its deposit terms from the saved group
+   payment terms (Policies & terms), never a fixed 50%. It has no departure date, so its texts list
+   every situation, and its amount rows use the first one (booking furthest ahead). The balance is
+   due as many days before departure as the full-payment situation starts (15 by default). */
+function quoteTierLines(){
+  return (GQ_TIERS||[]).map(function(t){var lab=String(t.label||(t.pct+"%"));return t.text+": "+(+t.pct>=100?"full payment ("+lab+")":lab+" deposit");});
+}
+function quoteBalanceDays(){var t=(GQ_TIERS||[]).find(function(x){return +x.pct>=100;});return (t&&t.max>0&&t.max<99999)?t.max:15;}
 function generateQuotation(){
   const sel = calcSelection();
   if(!sel.d){ alert("Select a tour first to generate a quotation."); return; }
@@ -9245,12 +9253,15 @@ function generateQuotation(){
   const feePct=platformFeePct(clientType),feeAmt=Math.round(qTotal*feePct)/100;
   const qGst=gstBreakup(qTotal+feeAmt,qClient.gst);
   const qGrand=Math.round(qGst?qGst.grand:(qTotal+feeAmt));
+  const _t0=GQ_TIERS[0]||{id:"",pct:50,text:""},depPct=+_t0.pct||0,qDep=Math.round(qGrand*depPct/100); /* build 427 */
+  const _e=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  const depLabel='Deposit to confirm ('+depPct+'%)'+(_t0.text?' · '+_e(_t0.text.charAt(0).toLowerCase()+_t0.text.slice(1)):'');
   _curQuote={qid:qid,kind:"tour",tour:tourName,title:tourName,clientType:clientType,pax:pax,client:JSON.parse(JSON.stringify(qClient)),date:today,validUntil:validUntil,departure:"",savedId:null,
-    participants:pax,total:qTotal,perPerson:d.perPerson,fee:feeAmt,feePct:feePct,gstRate:qGst?qGst.rate:0,gstAmount:qGst?qGst.tax:0,grand:qGrand,depositPct:50,deposit:Math.round(qGrand*0.5),pending:qGrand-Math.round(qGrand*0.5)};
+    participants:pax,total:qTotal,perPerson:d.perPerson,fee:feeAmt,feePct:feePct,gstRate:qGst?qGst.rate:0,gstAmount:qGst?qGst.tax:0,grand:qGrand,depositPct:depPct,deposit:qDep,pending:qGrand-qDep};
   const chargeRows=(feePct>0?row(feeLabel(feePct),feeAmt):"")+
     (qGst?(qGst.inter?row('IGST @ '+qGst.rate+'%',qGst.igst):row('CGST @ '+(qGst.rate/2)+'%',qGst.cgst)+row('SGST/UTGST @ '+(qGst.rate/2)+'%',qGst.sgst)):"")+
     ((feePct>0||qGst)?`<tr class="qtot"><td style="padding:11px 12px;font-size:14px"><b>Grand total${qGst?' (incl. GST)':''}</b></td><td style="padding:11px 12px;text-align:right;font-size:15px;font-weight:700">${fmt(qGrand)}</td></tr>`:"")+
-    row('Deposit to confirm (50%)',Math.round(qGrand*0.5))+row('Pending amount',qGrand-Math.round(qGrand*0.5));
+    row(depLabel,qDep)+row('Pending amount · due '+quoteBalanceDays()+' days before departure',qGrand-qDep);
 
   const html = `
     <div class="modal-head">
@@ -9302,7 +9313,7 @@ function generateQuotation(){
           </tfoot>
         </table>
 
-        ${policyDocHTML("group")}
+        ${policyDocHTML("group",{tier:_t0.id})}
 
         <div style="margin-top:20px;padding:14px;background:var(--surface-2);border-radius:10px;display:flex;align-items:center;gap:12px">
           <div style="width:40px;height:40px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px">SK</div>
@@ -9343,7 +9354,9 @@ function shareQuotationWhatsApp(qid, tourName, pricePerPerson, pax) {
     'Group Size: ' + pax + ' guests\n' +
     'Price Per Person: ' + pricePerPerson + '\n\n' +
     '*Includes:* Private vehicle, forest permits, lodge stay, meals, expert guiding\n\n' +
-    'To confirm: 50% deposit required\n' +
+    'To confirm, deposit by how far ahead you book:\n' +
+    quoteTierLines().map(function(l){return '\u2022 '+l+'\n';}).join('') +   /* build 427 */
+    'Balance due ' + quoteBalanceDays() + ' days before departure\n' +
     'Valid for 14 days\n\n' +
     'Contact: Sumit Kumar\n+91 99332 02175'
   );
@@ -9368,8 +9381,9 @@ function shareQuotationEmail(qid, tourName, pricePerPerson, pax) {
     '\u2022 Expert birding guide\n' +
     '\u2022 Ferry transfers\n\n' +
     'TERMS\n' +
-    '\u2022 50% deposit to confirm\n' +
-    '\u2022 Balance due 30 days before departure\n' +
+    '\u2022 Deposit to confirm, by how far ahead you book:\n' +
+    quoteTierLines().map(function(l){return '   \u2013 '+l+'\n';}).join('') +   /* build 427 */
+    '\u2022 Balance due ' + quoteBalanceDays() + ' days before departure\n' +
     '\u2022 Valid for 14 days\n\n' +
     'To proceed with booking, please reply to this email or WhatsApp us at +91 99332 02175.\n\n' +
     'Best regards,\n' +
