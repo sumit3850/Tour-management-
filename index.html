@@ -2610,7 +2610,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 427</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 428</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2619,7 +2619,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 427</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 428</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -8960,6 +8960,19 @@ function docIsInvoice(root){return /Invoice\s*#/i.test(root.innerText||root.text
 /* build 425: Edit quotation on the one-row-per-group table — changing any amount in a row
    works out the rest of that row (GST, grand total, per person cost, deposit, pending).
    Nothing is added on top. The boot-time figure check never calls this. */
+/* build 428: quotations show no red "pay by <date>" line. Quotations saved before keep it in their
+   stored record; it is left out only where the quotation is shown, printed or copied. Invoices keep
+   their own "Pay by". Narrow match: a div/span inside a table cell holding just "pay by <date>". */
+function docStripPayBy(root){
+  if(!root||!root.querySelectorAll)return 0;var n=0;
+  Array.prototype.slice.call(root.querySelectorAll("td div,th div,td span,th span")).forEach(function(el){
+    if(el.children.length)return;if(/^\s*pay by\s+\S+\s*$/i.test(el.textContent||"")){el.parentNode.removeChild(el);n++;}});
+  return n;
+}
+function docStripPayByHtml(html){
+  html=String(html||"");if(!/pay by/i.test(html))return html;
+  var t=document.createElement("template");t.innerHTML=html;return docStripPayBy(t.content)?t.innerHTML:html;
+}
 function docGqvTable(root){return root&&root.querySelector?root.querySelector("table.gqv"):null;}
 function docRecalcGqv(root,prev,live){
   var t=docGqvTable(root);if(!t||!t.tBodies[0])return null;
@@ -9456,6 +9469,7 @@ function printQuotation() {
   var isInv=/Invoice\s*#/i.test(body.innerText||body.textContent||"");
   if(isInv&&typeof invFinalizeView==="function")invFinalizeView();
   try{docSyncFigures();}catch(e){}
+  if(!isInv){try{docStripPayBy(body);}catch(e){}} /* build 428: no "pay by" line on a printed quotation */
   var payHtml=""; /* build 426: quotations print without the payment information pages (bank, QR, pay online); invoices carry their own */
   /* A printed / downloaded document always lives in its folder: save it first if it isn't yet. */
   try{if(isInv){if(typeof _curInvoice!=="undefined"&&_curInvoice&&!_curInvoice.savedId)saveCurrentInvoice();}else{if(typeof _curQuote!=="undefined"&&_curQuote&&!_curQuote.savedId)saveCurrentQuote();}}catch(e){}
@@ -10790,7 +10804,7 @@ function gqvDocTable(q,rows,due){
   var tint={g:";background:#d8ede0;color:#0f4430",p:";background:#fbeecb;color:#6b4700"};
   var td="text-align:left;padding:9px 8px;border-bottom:1px solid #eef4f0;white-space:nowrap;font-variant-numeric:tabular-nums";
   var cs={g:";background:#f1f8f4;font-weight:700;color:#15563c",p:";background:#fff8e6;font-weight:700;color:#6b4700",d:";color:#1f7a54;font-weight:600",o:";color:#b45309"};
-  var head="<tr><th data-k='n' style='"+th+";text-align:left'>Group size</th>"+cols.map(function(c){return "<th data-k='"+c.k+"' style='"+th+(tint[c.cls]||"")+"'>"+c.h+(c.k==="dep"&&due?"<div class='gqv-due' style='font-size:10px;color:#c0392b;font-weight:700;margin-top:2px;white-space:nowrap'>pay by "+dDash(due)+"</div>":"")+"</th>";}).join("")+"</tr>";
+  var head="<tr><th data-k='n' style='"+th+";text-align:left'>Group size</th>"+cols.map(function(c){return "<th data-k='"+c.k+"' style='"+th+(tint[c.cls]||"")+"'>"+c.h+"</th>";}).join("")+"</tr>"; /* build 428: no "pay by" line under the deposit heading */
   var body=rows.filter(function(r){return r.base!=null;}).map(function(r){return "<tr><td data-k='n' style='"+td+";text-align:left;font-weight:700'>"+r.size+"</td>"+cols.map(function(c){return "<td data-k='"+c.k+"' style='"+td+(cs[c.cls]||"")+"'>"+fmtD(r[c.k])+"</td>";}).join("")+"</tr>";}).join("");
   return "<div style='overflow-x:auto'><table class='gqv' data-gst='"+(g?g.rate:0)+"' data-inter='"+(g&&g.inter?1:0)+"' data-pct='"+q.pct+"' style='width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2efe8;border-radius:10px;overflow:hidden;margin-bottom:6px'><thead>"+head+"</thead><tbody>"+body+"</tbody></table></div>"+
     "<div style='font-size:11px;color:#5a6b62;margin:0 0 16px'>Per person cost = grand total ÷ group size.</div>";
@@ -10879,7 +10893,7 @@ function generateGroupQuotation(){
             "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0;color:#5a6b62'>Price per person</td>"+perRow+"</tr>"+
             "<tr style='background:#f5faf7'><td style='padding:10px 12px;border-bottom:1px solid #eef4f0;font-weight:700'>Total "+(isSess?"session":"tour")+" price</td>"+totRow+"</tr>"+
             feeRowH+gstRowsH+grandRowH+
-            "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Deposit to confirm ("+q.pct+"%)"+(_curQuote.dueDate?"<div style='font-size:11px;color:#c0392b;font-weight:700;margin-top:2px'>pay by "+dDash(_curQuote.dueDate)+"</div>":"")+"</td>"+depRow+"</tr>"+
+            "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Deposit to confirm ("+q.pct+"%)"+"</td>"+depRow+"</tr>"+ /* build 428: no "pay by" line */
             "<tr><td style='padding:10px 12px;border-bottom:1px solid #eef4f0'>Pending amount</td>"+pendRow+"</tr>"+
           "</tbody>"+
         "</table></div>")+
@@ -11025,6 +11039,7 @@ function openSavedQuote(id){
     "<div class='modal-head'><div><div class='eyebrow'>Saved quotation</div><div class='h-sec' id='qhTitle' title='Press Edit quotation to rename'>"+rec.tour+"</div><div style='font-size:12px;color:var(--ink-soft);margin-top:2px'><span id='qhNo'>"+rec.qid+"</span> · "+rec.date+"</div></div>"+XBTN+"</div>"+
     "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+refreshDocTerms(refreshDocMeta(refreshDocReg(rec.html||""),quoteMetaRow(rec.qid,rec.date,rec.validUntil,rec.departure,{name:rec.guest,address:rec.address,gst:rec.gst},"",rec.tourCode||"")),(rec.kind==="session"||rec.invMode==="session")?"session":"group",{tier:(function(){var ts=(rec.kind==="session"||rec.invMode==="session")?SQ_TIERS:GQ_TIERS;var t=ts.find(function(x){return +x.pct===+rec.depositPct;});return t&&t.id;})()})+"</div>"+/* build 426: no payment page */"</div>"+
     foot;
+  try{docStripPayBy(document.getElementById('quotationBody'));}catch(e){} /* build 428: shown only, the record keeps its stored copy */
   openScrim();
   _docPrev=null;docPrimeMath();
 }
@@ -11050,6 +11065,7 @@ function duplicateSavedQuote(id){
   var _o=_pd(r.date),_v=_pd(r.validUntil),_span=(_o&&_v)?Math.max(1,Math.round((_v-_o)/864e5)):14,_t=new Date();c.date=_dd(_t);c.validUntil=(c.kind==="group"&&c.startISO)?_dd(quoteValidUntil("group",c.startISO)):_dd(new Date(_t.getTime()+_span*864e5));c.savedAt=now;c.updatedAt=now;
   delete c.acceptedAt;delete c.sentAt;delete c.restored;delete c.convertedTo;
   if(c.html&&r.qid)c.html=String(c.html).split(r.qid).join(no);
+  if(c.html)c.html=docStripPayByHtml(c.html); /* build 428: the new copy has no "pay by" line */
   if(n)quoteSeq=Math.max(parseInt(quoteSeq,10)||0,n);
   quotationLog.unshift(c);audit("quotation","copied",r.qid+" → "+no);
   persistData();renderSavedQuotes();setTimeout(function(){editSavedQuote(c.id);},60);
