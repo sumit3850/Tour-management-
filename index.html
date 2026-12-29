@@ -146,6 +146,8 @@ html.dark .cat[style*="--cc"]{background:color-mix(in srgb,var(--cc) 32%,transpa
 #quotationBody .pay-amt,#payPage .pay-amt{font-size:26px !important;font-weight:700;letter-spacing:-.01em}#quotationBody .pay-h,#payPage .pay-h{font-size:14px !important}#quotationBody .inv-ro{font-size:11px !important;font-weight:400 !important;color:#5a6b62 !important;white-space:normal !important;font-family:'Inter',system-ui,sans-serif !important}#quotationBody table.itbl .ln-sub{white-space:normal !important}#quotationBody table.itbl{max-width:100%}@media(max-width:600px){#quotationBody table.itbl td,#quotationBody table.itbl th{padding-left:5px !important;padding-right:5px !important}#quotationBody table.itbl td:nth-child(2){overflow-wrap:anywhere}#quotationBody table.itbl td:nth-child(3){font-size:10.5px !important}#quotationBody table.itbl th{letter-spacing:0 !important}}
 /* amounts and their column headings read from the left on every document */
 #quotationBody td,#quotationBody th,#payPage td,#payPage th,#quotationBody input,#quotationBody .inv-amt{text-align:left !important}
+/* build 426: the group table's headings in a smaller size so they stay on two or three lines */
+#quotationBody table.gqv th,#quotationBody table.gqv th *{font-size:11px !important;line-height:1.3 !important;letter-spacing:0 !important}#quotationBody table.gqv th .gqv-due{font-size:10px !important;white-space:nowrap}#quotationBody table.gqv th,#quotationBody table.gqv td{padding:7px 6px !important}
 .gq-table td,.gq-table th,.gq-table input{text-align:left !important}
 #quotationBody img,#payPage img{font-size:0 !important}
 .doc-kv{border-collapse:collapse;font-size:13px;align-self:flex-start;display:block}.doc-kv td{border:0 !important;background:transparent !important}
@@ -2608,7 +2610,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Install app
       </button>
       <div id="lgInstallHint" style="display:none;font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5"></div>
-      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 425</span></div>
+      <div class="lg-foot"><span id="brandFootName">Island Explorer Birding Tours</span> · <span id="lgBuild">build 426</span></div>
       <div class="lg-dev">Designed &amp; developed by <b>Dr. Sumit Kumar Rao</b><br><a href="tel:+919933202175">+91 99332 02175</a> · <a href="mailto:info@islandexplorer.in">info@islandexplorer.in</a></div>
     </div>
   </div>
@@ -2617,7 +2619,7 @@ html.dark .tour-card .tc-when.soon{background:#1e2a4d;border-color:#2b3a66;color
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-logo" id="brandSideLogo" src="assets/logo.png" alt="" onerror="if(this.src.indexOf('logo.png')>-1){this.src='assets/logo.jpg';}else{this.style.display='none';}">
-      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 425</span></div>
+      <div class="brand-meta" style="min-width:0"><div class="name" id="brandSideName">Island Explorer Birding Tours</div><div class="sub">Ops Console</div><span class="build-badge" id="sideBuild">build 426</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="nav-foot"><div class="av">SK</div><div style="flex:1;min-width:0"><div class="who">Sumit Kumar</div><div class="role">Owner</div><div class="uid" id="navUid"></div></div><button class="iconbtn" onclick="logout()" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
@@ -8787,7 +8789,7 @@ function docChargeBar(on){
 function docQuoteAddGstToday(){
   var body=document.getElementById("quotationBody");if(!body||typeof _curQuote==="undefined"||!_curQuote)return;
   var oldD=String(_curQuote.date||""),oldV=String(_curQuote.validUntil||"");
-  var nd=dmy(new Date()),nv=dmy(new Date(Date.now()+14*864e5));
+  var nd=dmy(new Date()),nv=dmy(quoteValidUntil(_curQuote.kind,_curQuote.startISO||"")); /* build 426 */
   var walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT,null);var n;var hits=[];while((n=walker.nextNode()))hits.push(n);
   hits.forEach(function(t){var v=t.nodeValue;if(oldD&&v.indexOf(oldD)>-1)v=v.split(oldD).join(nd);if(oldV&&v.indexOf(oldV)>-1)v=v.split(oldV).join(nv);if(v!==t.nodeValue)t.nodeValue=v;});
   _curQuote.date=nd;_curQuote.validUntil=nv;
@@ -9206,6 +9208,14 @@ function docKvGrid(left,right){
   for(var i=0;i<n;i++){rows+="<tr>"+(left[i]?docKvCell(left[i][0],left[i][1]):"<td></td><td></td><td></td>")+(right[i]?docKvCell(right[i][0],right[i][1],{nowrap:true}):"<td></td><td></td><td></td>")+"</tr>";}
   return "<table class='doc-kv' style='width:100%;margin-bottom:18px;table-layout:auto'><tbody>"+rows+"</tbody></table>";
 }
+/* build 426: a group quotation is valid until 15 days before departure (21-11-2027 for a
+   06-12-2027 departure), never earlier than the day it is made. With no departure date it
+   stays 14 days from today, as before. Session and rate-card quotations keep 14 days. */
+function quoteValidUntil(kind,startISO){
+  var t=new Date();t.setHours(0,0,0,0);
+  if(kind==="group"&&startISO){var d=new Date(String(startISO).slice(0,10)+"T00:00:00");if(!isNaN(d)){d.setDate(d.getDate()-15);return d<t?t:d;}}
+  return new Date(t.getTime()+14*864e5);
+}
 function quoteMetaRow(qid,today,validUntil,departure,client,dueDate,tourCode){
   client=client||{};
   var esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
@@ -9389,7 +9399,8 @@ function toggleQuoteEdit(){
 /* Print/PDF must reuse the same light-green tabular design shown in the modal —
    so we clone the quotation div's outerHTML (id + its own scoped <style> + inline
    styles all travel with it), not just innerHTML which drops the id and background. */
-/* Page 2 of every printed QUOTATION: how to pay. Built ENTIRELY from the
+/* Not used on quotations since build 426 (the owner took the payment pages off quotations).
+   Page 2 of every printed QUOTATION: how to pay. Built ENTIRELY from the
    Payment details the operator saves in Tour costing (payCfg, synced per
    workspace) — nothing is hard-coded. Sections left empty don't print; if
    nothing at all is filled in, the quotation stays a single page. */
@@ -9431,7 +9442,7 @@ function printQuotation() {
   var isInv=/Invoice\s*#/i.test(body.innerText||body.textContent||"");
   if(isInv&&typeof invFinalizeView==="function")invFinalizeView();
   try{docSyncFigures();}catch(e){}
-  var payHtml=isInv?"":paymentPageHTML();
+  var payHtml=""; /* build 426: quotations print without the payment information pages (bank, QR, pay online); invoices carry their own */
   /* A printed / downloaded document always lives in its folder: save it first if it isn't yet. */
   try{if(isInv){if(typeof _curInvoice!=="undefined"&&_curInvoice&&!_curInvoice.savedId)saveCurrentInvoice();}else{if(typeof _curQuote!=="undefined"&&_curQuote&&!_curQuote.savedId)saveCurrentQuote();}}catch(e){}
   /* The browser's "Save as PDF" takes the file name from the page title:
@@ -9461,6 +9472,8 @@ function printQuotation() {
 #quotationBody .pay-amt,#payPage .pay-amt{font-size:26px !important;font-weight:700;letter-spacing:-.01em}#quotationBody .pay-h,#payPage .pay-h{font-size:14px !important}#quotationBody .inv-ro{font-size:11px !important;font-weight:400 !important;color:#5a6b62 !important;white-space:normal !important;font-family:'Inter',system-ui,sans-serif !important}#quotationBody table.itbl .ln-sub{white-space:normal !important}#quotationBody table.itbl{max-width:100%}@media(max-width:600px){#quotationBody table.itbl td,#quotationBody table.itbl th{padding-left:5px !important;padding-right:5px !important}#quotationBody table.itbl td:nth-child(2){overflow-wrap:anywhere}#quotationBody table.itbl td:nth-child(3){font-size:10.5px !important}#quotationBody table.itbl th{letter-spacing:0 !important}}
 /* amounts and their column headings read from the left on every document */
 #quotationBody td,#quotationBody th,#payPage td,#payPage th,#quotationBody input,#quotationBody .inv-amt{text-align:left !important}
+/* build 426: the group table's headings in a smaller size so they stay on two or three lines */
+#quotationBody table.gqv th,#quotationBody table.gqv th *{font-size:11px !important;line-height:1.3 !important;letter-spacing:0 !important}#quotationBody table.gqv th .gqv-due{font-size:10px !important;white-space:nowrap}#quotationBody table.gqv th,#quotationBody table.gqv td{padding:7px 6px !important}
 .gq-table td,.gq-table th,.gq-table input{text-align:left !important}
         .doc-kv{border-collapse:collapse;font-size:13px;display:block}.doc-kv td{border:0 !important;background:transparent !important}
         .doc-kv tbody{display:grid;grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content minmax(0,1fr);align-items:start}
@@ -9493,9 +9506,9 @@ function printQuotation() {
         @media print{
           @page{size:A4 portrait;margin:8mm 10mm}
           body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-          /* Natural letter layout (like the approved sample): the document keeps
-             its on-screen size, centred on A4, shrinking only if it would spill
-             past one page. The payment page always starts on its own page. */
+          /* build 426: a quotation prints at 176 mm wide and is never shrunk; a long one
+             runs on to page 2, with no table or policy box split across pages. */
+          body:not(.inv-print) #quotationBody .pol-box{break-inside:avoid;page-break-inside:avoid}
           #quotationBody,#payPage{margin:0 auto;padding:4px 10px !important}
           #payPage{page-break-before:always}
           /* invoice: page 1 ends after Includes; payment details and terms open page 2 */
@@ -9524,7 +9537,7 @@ function printQuotation() {
         el.setAttribute('data-fitted','1');
         var px=function(mm){return mm*96/25.4;};
         /* invoices print at full size on as many pages as needed (page 1 ends at
-           Includes); quotations keep the one-page fit */
+           Includes); quotations print at full size too (build 426) */
         el.style.width=isInv?'188mm':'176mm';el.style.maxWidth=el.style.width;
         var inc=isInv?el.querySelector('.doc-inc'):null;
         if(inc){
@@ -9536,7 +9549,7 @@ function printQuotation() {
           p1.style.zoom=Math.min(px(274)/Math.max(1,p1.scrollHeight),1);
           p2.style.zoom=Math.max(0.78,Math.min(px(274)/Math.max(1,p2.scrollHeight),1));
         }else{
-          var z=isInv?1:Math.min(px(276)/el.scrollHeight, 1);
+          var z=1; /* build 426: quotations no longer shrink to fit one page */
           el.style.zoom=z;
         }
         var pp=printWindow.document.getElementById('payPage');
@@ -10209,11 +10222,11 @@ function migratePayAccounts(){
   if(payCfg.xHolder||payCfg.xAcc){var x={id:"PA"+Date.now().toString(36)+"x",kind:"x",name:(payCfg.xBank||"International")+(payCfg.xMethod?" · "+payCfg.xMethod:""),holder:payCfg.xHolder||"",method:payCfg.xMethod||"",acc:payCfg.xAcc||"",routing:payCfg.xRouting||"",routingType:payCfg.xRoutingType||"",bank:payCfg.xBank||"",addr:payCfg.xAddr||""};payAccounts.push(x);payCfg.printX=x.id;made=true;}
   if(made&&typeof persistData==="function")persistData();
 }
-/* Quotation page 2 — Payment Information: saved bank accounts + pay-online details.
+/* Payment details (invoices; quotations carried them on page 2 until build 425): saved bank accounts + pay-online details.
    Lives in Tour costing → Billing & instructions. */
 function payDetailsCard(){
   return "<div class='card card-pad' style='margin-top:16px'>"+
-    "<div class='eyebrow'>Quotation · page 2</div><div class='h-sec' style='margin-bottom:6px'>Payment details</div>"+
+    "<div class='eyebrow'>Invoices</div><div class='h-sec' style='margin-bottom:6px'>Payment details</div>"+
     payAccountsFormHTML("in")+
     payAccountsFormHTML("x")+
     "<div class='eyebrow' style='margin:14px 0 8px'>Pay online</div>"+
@@ -10763,7 +10776,7 @@ function gqvDocTable(q,rows,due){
   var tint={g:";background:#d8ede0;color:#0f4430",p:";background:#fbeecb;color:#6b4700"};
   var td="text-align:left;padding:9px 8px;border-bottom:1px solid #eef4f0;white-space:nowrap;font-variant-numeric:tabular-nums";
   var cs={g:";background:#f1f8f4;font-weight:700;color:#15563c",p:";background:#fff8e6;font-weight:700;color:#6b4700",d:";color:#1f7a54;font-weight:600",o:";color:#b45309"};
-  var head="<tr><th data-k='n' style='"+th+";text-align:left'>Group size</th>"+cols.map(function(c){return "<th data-k='"+c.k+"' style='"+th+(tint[c.cls]||"")+"'>"+c.h+(c.k==="dep"&&due?"<div style='font-size:10px;color:#c0392b;font-weight:700;margin-top:2px'>pay by "+dDash(due)+"</div>":"")+"</th>";}).join("")+"</tr>";
+  var head="<tr><th data-k='n' style='"+th+";text-align:left'>Group size</th>"+cols.map(function(c){return "<th data-k='"+c.k+"' style='"+th+(tint[c.cls]||"")+"'>"+c.h+(c.k==="dep"&&due?"<div class='gqv-due' style='font-size:10px;color:#c0392b;font-weight:700;margin-top:2px;white-space:nowrap'>pay by "+dDash(due)+"</div>":"")+"</th>";}).join("")+"</tr>";
   var body=rows.filter(function(r){return r.base!=null;}).map(function(r){return "<tr><td data-k='n' style='"+td+";text-align:left;font-weight:700'>"+r.size+"</td>"+cols.map(function(c){return "<td data-k='"+c.k+"' style='"+td+(cs[c.cls]||"")+"'>"+fmtD(r[c.k])+"</td>";}).join("")+"</tr>";}).join("");
   return "<div style='overflow-x:auto'><table class='gqv' data-gst='"+(g?g.rate:0)+"' data-inter='"+(g&&g.inter?1:0)+"' data-pct='"+q.pct+"' style='width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2efe8;border-radius:10px;overflow:hidden;margin-bottom:6px'><thead>"+head+"</thead><tbody>"+body+"</tbody></table></div>"+
     "<div style='font-size:11px;color:#5a6b62;margin:0 0 16px'>Per person cost = grand total ÷ group size.</div>";
@@ -10779,7 +10792,7 @@ function generateGroupQuotation(){
   var isSess=q.mode==="session";
   var qid=peekQuoteNo();
   var today=dmy(new Date());
-  var validUntil=dmy(new Date(Date.now()+14*864e5));
+  var validUntil=dmy(quoteValidUntil(isSess?"session":"group",q.departure||"")); /* build 426 */
   var depText=q.departure?dmy(new Date(q.departure+"T00:00:00")):"";
   var endText=q.end?dmy(new Date(q.end+"T00:00:00")):"";
   /* Payment due date: group tours must clear the balance before the "100% required"
@@ -10857,7 +10870,7 @@ function generateGroupQuotation(){
           "</tbody>"+
         "</table></div>")+
         policyDocHTML(isSess?"session":"group",{tier:q.tier&&q.tier.id})+
-      "</div>"+quotePage2HTML()+
+      "</div>"+ /* build 426: no payment information page on quotations */
     "</div>"+
     "<div class='modal-foot' style='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap'>"+
       "<button class='btn btn-ghost' onclick='closeModal()'>Close</button>"+
@@ -10996,7 +11009,7 @@ function openSavedQuote(id){
   "</div>";
   document.getElementById('modal').innerHTML=
     "<div class='modal-head'><div><div class='eyebrow'>Saved quotation</div><div class='h-sec' id='qhTitle' title='Press Edit quotation to rename'>"+rec.tour+"</div><div style='font-size:12px;color:var(--ink-soft);margin-top:2px'><span id='qhNo'>"+rec.qid+"</span> · "+rec.date+"</div></div>"+XBTN+"</div>"+
-    "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+refreshDocTerms(refreshDocMeta(refreshDocReg(rec.html||""),quoteMetaRow(rec.qid,rec.date,rec.validUntil,rec.departure,{name:rec.guest,address:rec.address,gst:rec.gst},"",rec.tourCode||"")),(rec.kind==="session"||rec.invMode==="session")?"session":"group",{tier:(function(){var ts=(rec.kind==="session"||rec.invMode==="session")?SQ_TIERS:GQ_TIERS;var t=ts.find(function(x){return +x.pct===+rec.depositPct;});return t&&t.id;})()})+"</div>"+quotePage2HTML()+"</div>"+
+    "<div class='modal-body' style='padding:0'><div id='quotationBody' class='inv-host' style='padding:24px;background:#fff;color:#20302b'>"+refreshDocTerms(refreshDocMeta(refreshDocReg(rec.html||""),quoteMetaRow(rec.qid,rec.date,rec.validUntil,rec.departure,{name:rec.guest,address:rec.address,gst:rec.gst},"",rec.tourCode||"")),(rec.kind==="session"||rec.invMode==="session")?"session":"group",{tier:(function(){var ts=(rec.kind==="session"||rec.invMode==="session")?SQ_TIERS:GQ_TIERS;var t=ts.find(function(x){return +x.pct===+rec.depositPct;});return t&&t.id;})()})+"</div>"+/* build 426: no payment page */"</div>"+
     foot;
   openScrim();
   _docPrev=null;docPrimeMath();
@@ -11020,7 +11033,7 @@ function duplicateSavedQuote(id){
   var n=parseInt((String(no).match(/Q-?(\d+)\s*$/i)||[])[1],10)||0;
   var c=JSON.parse(JSON.stringify(r)),now=new Date().toISOString();
   c.id="Q"+n+"-"+Date.now().toString(36);c.qid=no;c.status="Draft";var _d2=function(x){return String(x).padStart(2,"0");},_dd=function(d){return _d2(d.getDate())+"/"+_d2(d.getMonth()+1)+"/"+d.getFullYear();},_pd=function(t){var m=String(t||"").match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;};
-  var _o=_pd(r.date),_v=_pd(r.validUntil),_span=(_o&&_v)?Math.max(1,Math.round((_v-_o)/864e5)):14,_t=new Date();c.date=_dd(_t);c.validUntil=_dd(new Date(_t.getTime()+_span*864e5));c.savedAt=now;c.updatedAt=now;
+  var _o=_pd(r.date),_v=_pd(r.validUntil),_span=(_o&&_v)?Math.max(1,Math.round((_v-_o)/864e5)):14,_t=new Date();c.date=_dd(_t);c.validUntil=(c.kind==="group"&&c.startISO)?_dd(quoteValidUntil("group",c.startISO)):_dd(new Date(_t.getTime()+_span*864e5));c.savedAt=now;c.updatedAt=now;
   delete c.acceptedAt;delete c.sentAt;delete c.restored;delete c.convertedTo;
   if(c.html&&r.qid)c.html=String(c.html).split(r.qid).join(no);
   if(n)quoteSeq=Math.max(parseInt(quoteSeq,10)||0,n);
@@ -15502,7 +15515,7 @@ function payOnlineCard(){
   var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;");};
   var qr=payCfg.upiQr||"";
   return "<div class='card card-pad bl-card'>"+
-    "<div class='eyebrow'>2 · Pay online</div><div class='h-sec'>UPI, QR code and payment link</div><div class='bl-sub'>Shown in the Payment details block of invoices and on quotation page 2.</div>"+
+    "<div class='eyebrow'>2 · Pay online</div><div class='h-sec'>UPI, QR code and payment link</div><div class='bl-sub'>Shown in the Payment details block of invoices.</div>"+
     "<div class='form-grid'>"+
       "<div class='field'><label>UPI ID</label><input class='input mono' id='pd_upi' value='"+esc(payCfg.upi)+"' placeholder='name@bank'></div>"+
       "<div class='field'><label>Payment link</label><input class='input' id='pd_link' value='"+esc(payCfg.payPage)+"' placeholder='https://razorpay.me/@yourcompany'></div>"+
@@ -15520,7 +15533,7 @@ function payOnlineCard(){
 }
 function bankAccountsCard(){
   return "<div class='card card-pad bl-card'>"+
-    "<div class='eyebrow'>3 · Bank accounts</div><div class='h-sec'>Bank transfer details</div><div class='bl-sub'>The account ticked as default prints on invoices and on quotation page 2. Keep one for India and one for international transfers.</div>"+
+    "<div class='eyebrow'>3 · Bank accounts</div><div class='h-sec'>Bank transfer details</div><div class='bl-sub'>The account ticked as default prints on invoices. Keep one for India and one for international transfers.</div>"+
     "<div class='bl-two'><div class='bl-col'>"+payAccountsFormHTML("in")+"</div><div class='bl-col'>"+payAccountsFormHTML("x")+"</div></div>"+
   "</div>";
 }
